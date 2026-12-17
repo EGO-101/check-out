@@ -1,0 +1,30 @@
+// @ts-check
+/**
+ * E2E runner: build → start the local server on a free port with a throw-away data
+ * directory (path contains a space) → run Playwright on the installed Google Chrome
+ * (channel "chrome") → write docs/evidence/e2e-results.json (+ junit).
+ * No external network: every request outside 127.0.0.1 is aborted by the specs.
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { startServer } from '../apps/api/server.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const b = spawnSync(process.execPath, [path.join(root, 'tools', 'build.mjs')], { stdio: 'inherit' });
+if (b.status !== 0) process.exit(b.status ?? 1);
+
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e '));
+const srv = await startServer({ port: 0, dataDir, quiet: true });
+process.env.BASE_URL = srv.origin;
+// async spawn: the in-process server must keep serving while Playwright runs
+const cli = path.join(root, 'node_modules', '@playwright', 'test', 'cli.js');
+const code = await new Promise((resolve) => {
+  const child = spawn(process.execPath, [cli, 'test', '-c', 'tests/e2e/playwright.config.mjs', ...process.argv.slice(2)], { cwd: root, stdio: 'inherit', env: process.env });
+  child.on('exit', (c) => resolve(c ?? 1));
+});
+await srv.close();
+fs.rmSync(dataDir, { recursive: true, force: true });
+process.exit(code);

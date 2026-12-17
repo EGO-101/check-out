@@ -1,0 +1,345 @@
+{
+  "generatedAt": "2026-12-17T11:28:42.745Z",
+  "analysisVersion": "checkout-analysis 2.0.0",
+  "fixtureSha256": "997c3c42c9bca7cd892753700b3d6b8af06ff3b889e243ddc56ca495907b70f1",
+  "total": 24,
+  "passed": 24,
+  "rows": [
+    {
+      "id": "C1",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C2",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C3",
+      "expected": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C4",
+      "expected": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C5",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C6",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C7",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C8",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C9",
+      "expected": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": false,
+        "view": "S19"
+      },
+      "got": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": false,
+        "view": "S19"
+      },
+      "pass": true
+    },
+    {
+      "id": "C10",
+      "expected": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": false,
+        "view": "S19"
+      },
+      "got": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": false,
+        "view": "S19"
+      },
+      "pass": true
+    },
+    {
+      "id": "C11",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "pass": true
+    },
+    {
+      "id": "C12",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "pass": true
+    },
+    {
+      "id": "C13",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C14",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C15",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "pass": true
+    },
+    {
+      "id": "C16",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "S17"
+      },
+      "pass": true
+    },
+    {
+      "id": "C17",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C18",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C19",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C20",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C21",
+      "expected": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C22",
+      "expected": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "got": {
+        "urgentAdvance": true,
+        "paymentBeforeControl": true,
+        "view": "S03"
+      },
+      "pass": true
+    },
+    {
+      "id": "C23",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    },
+    {
+      "id": "C24",
+      "expected": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "got": {
+        "urgentAdvance": false,
+        "paymentBeforeControl": false,
+        "view": "ASK"
+      },
+      "pass": true
+    }
+  ]
+}

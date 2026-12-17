@@ -1,0 +1,161 @@
+:root[data-theme="dark"] {
+  --surface: #0d1726;
+  --surface-2: #101e30;
+  --text: #f4efea;
+  --muted: #b3bfce;
+  --line: #354359;
+  --action: #edbd8c;
+  --action-text: #24160f;
+  --action-hover: #ffd0a2;
+  --evidence: #192638;
+  --caution: #36291f;
+  --stop-bg: #35212a;
+  --stop: #ff9d98;
+  --focus: #ffca97;
+}
+
+body {
+  min-height: 100vh;
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 12% 20%, #132742 0, transparent 53%), #080e19;
+}
+
+.site-head { border-bottom: 1px solid #253144; background: #0a111d; }
+.site-head-inner, .workspace { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+.site-head-inner { display: flex; align-items: center; justify-content: space-between; min-height: 84px; gap: 12px; }
+.site-brand { display: flex; align-items: center; gap: 12px; }
+.site-brand img { filter: drop-shadow(0 3px 12px #d0544f55); }
+.site-brand strong { display: block; font-size: 20px; line-height: 23px; letter-spacing: .07em; }
+.site-brand small { display: block; color: #d9b28e; font-size: 9px; line-height: 15px; letter-spacing: .22em; }
+
+.quick-tools { position: relative; z-index: 2; }
+.quick-tools[hidden], .sample[hidden] { display: none; }
+.quick-tools summary, .quick-menu button, .sample-button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+}
+.quick-tools summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #46516a;
+  border-radius: 11px;
+  background: #131e2e;
+  list-style: none;
+}
+.quick-tools summary::-webkit-details-marker { display: none; }
+.quick-tools summary:hover, .quick-tools[open] summary { border-color: #ba9270; }
+[data-icon] { display: inline-flex; align-items: center; color: #e9af81; }
+.quick-menu {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto auto;
+  width: max-content;
+  padding: 6px;
+  background: #131e2e;
+  border: 1px solid #4d5365;
+  border-radius: 13px;
+  box-shadow: 0 14px 30px #0008;
+}
+.quick-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+}
+.quick-menu button:hover { background: #243145; }
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: 22px;
+  padding-block: clamp(24px, 5vw, 68px);
+}
+.intro, #checker { border: 1px solid #455168; border-radius: 24px; box-shadow: 0 22px 60px #02061255; }
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 550px;
+  padding: clamp(20px, 3.2vw, 45px);
+  border-top-color: #b18d70;
+  background: linear-gradient(180deg, #0b1727e0 0%, #0a142495 57%, #0b14234d 100%),
+    url('./midnight-ribbon.webp') 43% center / cover, #101f35;
+}
+.intro-content { padding-block: 16px; }
+.intro h1 {
+  font-size: clamp(34px, 5vw, 68px);
+  font-weight: 720;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.intro h1 em { display: inline-block; color: #ffd3a6; font-style: normal; }
+.intro p { max-width: 31ch; margin-top: 20px; color: #dae0e9; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.55; }
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 38px;
+  padding: 10px;
+  border: 1px solid #b3917377;
+  border-radius: 15px;
+  background: #0b1627ed;
+}
+.sample-icon { justify-content: center; width: 40px; height: 40px; border: 1px solid #705142; border-radius: 11px; background: #352837; }
+.sample-copy { flex: 1; min-width: 135px; }
+.sample-copy strong, .sample-copy small { display: block; }
+.sample-copy strong { font-size: 14px; line-height: 20px; }
+.sample-button { min-height: 44px; padding: 8px 10px; border: 1px solid #7e6251; border-radius: 9px; background: #251f28; color: #ffd2a5; }
+.sample-button:hover { background: #3c2c32; }
+.sample-button span { margin-left: 4px; }
+
+#checker { overflow: hidden; background: linear-gradient(155deg, #142238, #0d1625 50%); padding: clamp(8px, 1.2vw, 18px); }
+#checker .panel-head { display: none; }
+#checker .demo-banner { margin-top: 10px; border: 1px solid #36465a; background: #182638; color: #d8e2ee; }
+#checker .demo-banner .icon { color: #e9b589; }
+#checker .panel-body { padding-bottom: 16px; }
+#checker .view { gap: 14px; }
+#checker h2 { letter-spacing: -.035em; font-size: clamp(23px, 2.45vw, 30px); line-height: 1.2; }
+#checker textarea, #checker input[type="text"] { background: #0b1524; }
+#checker textarea::placeholder { color: #9dacbf; opacity: 1; }
+#checker textarea { min-height: 116px; }
+#checker .btn-secondary:hover { background: #1b2a40; }
+#checker .btn-primary { background-image: linear-gradient(110deg, #ffd4a8, #e8a675); }
+#checker .btn-primary:disabled { color: #e1c6ac; background: #382f32; border-color: #765b4b; opacity: 1; }
+#checker .btn-primary:not(:disabled):hover { background-image: linear-gradient(110deg, #ffdfbd, #f1b587); }
+#checker .preview { align-self: flex-start; }
+#checker #entry-h + p + .stack > .btn { min-height: 54px; border-style: dashed; border-color: #8d715e; }
+#checker #entry-h + p + .stack > .btn .icon { color: #edbd8c; }
+#checker .verdict { padding: 14px; }
+#checker .verdict + h3 { margin-top: 2px; color: #f5cb9e; }
+
+@media (max-width: 720px) {
+  .site-head-inner, .workspace { width: min(100% - 28px, 550px); }
+  .site-head-inner { min-height: 68px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 14px; }
+  .intro { min-height: 0; padding: 18px; background-position: center, center 60%; }
+  .intro-content { padding-block: 6px; }
+  .intro h1 { font-size: clamp(32px, 8.5vw, 51px); }
+  .intro p { margin-top: 12px; }
+  .sample { margin-top: 15px; }
+  #checker { padding: 6px; }
+}
+
+@media (max-width: 370px) {
+  .site-brand strong { font-size: 16px; }
+  .site-brand { gap: 8px; }
+  .site-brand img { width: 34px; height: 34px; }
+  .quick-tools summary { gap: 6px; padding-inline: 8px; }
+}

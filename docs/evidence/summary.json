@@ -1,0 +1,1054 @@
+{
+  "generatedAt": "2026-12-16T17:38:46.560Z",
+  "build": "83f2179cad8cd601",
+  "buildInfo": {
+    "hash": "83f2179cad8cd601",
+    "files": 56,
+    "bytes": 31959918
+  },
+  "unit": {
+    "total": 65,
+    "pass": 65,
+    "fail": 0
+  },
+  "e2e": {
+    "total": 17,
+    "pass": 17,
+    "fail": 0
+  },
+  "groups": {
+    "T01": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice",
+        "unit: [M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form",
+        "e2e: [M04.01][T01] sample chat → risk card, original quote, ask for link",
+        "fixture: kanal holatlari 24/24"
+      ],
+      "note": ""
+    },
+    "T02": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M04.02][T02] Cyrillic variant equals Latin; reversed order is not pay-first",
+        "fixture: kanal holatlari 24/24"
+      ],
+      "note": ""
+    },
+    "T03": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M04.03][T03] urgent advance Latin + Cyrillic → two evidences, safe reply",
+        "fixture: kanal holatlari 24/24"
+      ],
+      "note": ""
+    },
+    "T04": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M04.04][T04] negation, question and discount are not demands",
+        "unit: [M04.08][T04] reported speech with warning → need_info not risk",
+        "e2e: [M04.04][T04] negation/question texts → no risk verdict",
+        "fixture: kanal holatlari 24/24"
+      ],
+      "note": ""
+    },
+    "T05": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M04.05][T05] both rules + sample link → no missing-link question",
+        "unit: [M04.10][T01-T05] synthetic channel cases C1–C24 (lab/channel-cases.json copy) pass",
+        "fixture: kanal holatlari 24/24"
+      ],
+      "note": ""
+    },
+    "T06": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M04.06][T06] emoji, apostrophes, newlines, mixed script: every slice equals quote",
+        "unit: [M04.06][T06] empty and over-limit input → invalid_input, no positive verdict, no silent cut"
+      ],
+      "note": ""
+    },
+    "T07": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M04.07][T07] local analysis failure → error, values null, no verdict",
+        "unit: [M05.06][T07] source adapter timeout/error → explicit status, never a match"
+      ],
+      "note": ""
+    },
+    "T08": {
+      "status": "BLOCKED",
+      "automated": {
+        "pass": 0,
+        "fail": 0,
+        "total": 0
+      },
+      "tests": [],
+      "note": "Haqiqiy Chrome’da ikonka bosish → captureVisibleTab avtomatik sinovda bajarilmadi (brended Chrome --load-extension ni o‘chirgan; foydalanuvchi imo-ishorasi kerak). Qo‘riqchi mantiq T09 da soxta chrome API bilan sinalgan. “Chrome tasdiqlandi” deb yozilmaydi."
+    },
+    "T09": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M02.03][T09] scan needs fresh grant; tab switch / navigation / reuse cancel it",
+        "unit: [M02.04][T09] page changing during capture discards the image",
+        "unit: [M02.05][T09] browser-internal pages cannot be scanned"
+      ],
+      "note": ""
+    },
+    "T10": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M03.04][T10] OCR: uncertain digits / low-confidence tokens flagged for confirmation",
+        "e2e: [M03.01][T10] OCR on a synthetic image: raw + editable text, flagged number must be confirmed"
+      ],
+      "note": ""
+    },
+    "T11": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M03.02][T11] file type sniffed from bytes, not extension; limits fixed",
+        "e2e: [M03.02][T11] non-image file → reason shown, nothing analysed"
+      ],
+      "note": ""
+    },
+    "T12": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M05.01][T12] full URL → host only shown, query/fragment dropped, nothing opened",
+        "unit: [M05.05][T12] credentials and non-http schemes rejected",
+        "e2e: [M05.01][T12] URL is compared locally: host only, nothing opened, no query sent"
+      ],
+      "note": ""
+    },
+    "T13": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M05.02][T13] look-alike domain is a mismatch, not a match",
+        "unit: [M05.03][T13] @handle gives no ownership verdict; private invite is not forwarded",
+        "unit: [M05.04][T13] two channels in one text → two candidates (user must choose)"
+      ],
+      "note": ""
+    },
+    "T14": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M11.01][T14] health and static: CSP, nosniff, no-store, loopback origin",
+        "e2e: [M14.05][T14] API down → deal page shows failure, never success"
+      ],
+      "note": ""
+    },
+    "T15": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M12.02][T15] logs contain no bodies, cookies, csrf, ids or amounts",
+        "unit: [M06.06][T15] history off by default; on → only time+type; limits; clear",
+        "e2e: [M06.06][T15] history is opt-in and stores time + type only"
+      ],
+      "note": ""
+    },
+    "T16": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M11.02][T16] session cookie is HttpOnly + SameSite=Strict; GET without session → null, no 401 noise",
+        "unit: [M11.07][T16] unknown routes / scenarios / path traversal refused",
+        "e2e: [M06.07][T16] no real payment fields anywhere; demo marks visible"
+      ],
+      "note": ""
+    },
+    "T17": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M07.02][T17] offer validation: same role, bad amount, currency, windows",
+        "unit: [M07.04][T17] seller not creator / personal account / bot not admin → no offer, no hold"
+      ],
+      "note": ""
+    },
+    "T18": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M07.01][T18] termsHash is canonical and changes with any term",
+        "unit: [M08.02][T18] one consent is not enough; stale terms/version refused; revise = new offer, consents reset"
+      ],
+      "note": ""
+    },
+    "T19": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M09.06][T19] channel rename keeps same id and terms hash"
+      ],
+      "note": ""
+    },
+    "T20": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M09.02][T20] buyer only administrator → wait, payout 0",
+        "e2e: [M09.02][T20][T21] path 1: admin ≠ owner waits; owner + window → exactly one release"
+      ],
+      "note": ""
+    },
+    "T21": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M08.01][T21] transition table: finals are terminal, unknown pairs denied",
+        "unit: [M09.03][T21] buyer creator: wait for dispute window, then exactly one release → released",
+        "e2e: [M09.02][T20][T21] path 1: admin ≠ owner waits; owner + window → exactly one release"
+      ],
+      "note": ""
+    },
+    "T22": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M09.04][T22] third-party creator / channel id change / telegram timeout → review, no money moves"
+      ],
+      "note": ""
+    },
+    "T23": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M09.07][T23] bot rights lost → review; restoring does not finish on old evidence"
+      ],
+      "note": ""
+    },
+    "T24": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M09.01][T24] hold confirmation checks signature, deal, ref, amount, currency, length",
+        "unit: [M09.08][T24] bad hold confirmations never reach held"
+      ],
+      "note": ""
+    },
+    "T25": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M09.05][T25] boundary: one second before and after hold expiry",
+        "unit: [M08.08][T25] hold expiring before send → review, no release"
+      ],
+      "note": ""
+    },
+    "T26": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M09.09][T26] continuous no-transfer history → one refund after windows",
+        "unit: [M09.10][T26] history gap → review instead of refund; timeout reading → review",
+        "e2e: [M09.09][T26] path 2: no transfer by deadline → exactly one refund"
+      ],
+      "note": ""
+    },
+    "T27": {
+      "status": "PASS",
+      "automated": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      },
+      "tests": [
+        "unit: [M11.05][T27] Idempotency-Key: same request replays, different body conflicts",
+        "unit: [M10.01][T27] duplicate and re-emitted partner events do not create a second effect"
+      ],
+      "note": ""
+    },
+    "T28": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M10.02][T28] lost release response → reconciling → same key query → released once"
+      ],
+      "note": ""
+    },
+    "T29": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M11.06][T29] migration upgrade 001 → 002 keeps data",
+        "unit: [M10.03][T29] crash after outbox write → new process recovers, one effect",
+        "unit: [M10.04][T29] two workers on the same outbox → one claim, one partner effect"
+      ],
+      "note": ""
+    },
+    "T30": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M10.05][T30] late contrary event after final → recorded conflict, no opposite operation"
+      ],
+      "note": ""
+    },
+    "T31": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M11.08][T31] full path over HTTP: dispute before payout blocks both directions",
+        "unit: [M10.06][T31] dispute saved before worker send → no release, no refund (both orders)",
+        "e2e: [M10.06][T31] path 3: dispute before payout → release 0, refund 0"
+      ],
+      "note": ""
+    },
+    "T32": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M10.07][T32] dispute after dispatch is kept; party cannot resolve; operator needs reason"
+      ],
+      "note": ""
+    },
+    "T33": {
+      "status": "PASS",
+      "automated": {
+        "pass": 3,
+        "fail": 0,
+        "total": 3
+      },
+      "tests": [
+        "unit: [M11.03][T33] CSRF and Origin enforced on every mutation",
+        "unit: [M11.04][T33] another session cannot open my deal (404, no data)",
+        "unit: [M08.05][T33] one active deal per channel; other session cannot read the deal"
+      ],
+      "note": ""
+    },
+    "T34": {
+      "status": "PASS",
+      "automated": {
+        "pass": 1,
+        "fail": 0,
+        "total": 1
+      },
+      "tests": [
+        "unit: [M08.07][T34] real provider switch refused; personal account never verified"
+      ],
+      "note": ""
+    },
+    "T35": {
+      "status": "PASS",
+      "automated": {
+        "pass": 6,
+        "fail": 0,
+        "total": 6
+      },
+      "tests": [
+        "e2e: [M12.01][T35] layout 360px: no horizontal overflow on check, result and deal",
+        "e2e: [M12.01][T35] layout 390px: no horizontal overflow on check, result and deal",
+        "e2e: [M12.01][T35] layout 400px: no horizontal overflow on check, result and deal",
+        "e2e: [M12.01][T35] layout 1366px: no horizontal overflow on check, result and deal",
+        "e2e: [M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus return",
+        "e2e: [M12.03][T35] dark theme renders and 200% zoom keeps content reachable"
+      ],
+      "note": ""
+    },
+    "T36": {
+      "status": "PARTIAL",
+      "automated": {
+        "pass": 0,
+        "fail": 0,
+        "total": 0
+      },
+      "tests": [],
+      "note": "Oddiy web va panel bir xil komponent (packages/ui/panel.js). Telefon/Windows overlay — kelajak pilot, va’da qilinmaydi. Chrome yon paneli haqiqiy brauzerda qo‘lda ko‘rilmadi."
+    },
+    "T37": {
+      "status": "PASS",
+      "automated": {
+        "pass": 4,
+        "fail": 0,
+        "total": 4
+      },
+      "tests": [
+        "unit: [M02.07][T37] manifest: only sidePanel + activeTab, no host permissions, no remote code in CSP",
+        "unit: [M14.02][T37] third-party notices list every vendored component with licence",
+        "unit: [M14.03][T37] built vendor files match their recorded SHA-256 and source",
+        "unit: [M14.04][T37] no secrets or local data in the source tree that ships"
+      ],
+      "note": "lint: manifest faqat sidePanel+activeTab, masofaviy kod yo‘q; THIRD_PARTY_NOTICES.md; dist/vendor/MANIFEST.json checksumlari; sirlar skaneri."
+    },
+    "T38": {
+      "status": "PASS",
+      "automated": {
+        "pass": 0,
+        "fail": 0,
+        "total": 0
+      },
+      "tests": [],
+      "note": "Muzlatilgan baholash bajarildi (nazorat mustaqil). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas."
+    },
+    "T39": {
+      "status": "NOT RUN",
+      "automated": {
+        "pass": 0,
+        "fail": 0,
+        "total": 0
+      },
+      "tests": [],
+      "note": "Rozilik bilan 10 kishilik pilot o‘tkazilmadi. Haqiqiy kuzatuv yo‘q."
+    },
+    "T40": {
+      "status": "NOT RUN",
+      "automated": {
+        "pass": 0,
+        "fail": 0,
+        "total": 0
+      },
+      "tests": [],
+      "note": "Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da."
+    },
+    "T41": {
+      "status": "PASS",
+      "automated": {
+        "pass": 4,
+        "fail": 0,
+        "total": 4
+      },
+      "tests": [
+        "unit: [M15.01][T41] labour and three volumes reproduce the sheet",
+        "unit: [M15.02][T41] unknown partner tariff is never 0",
+        "unit: [M15.03][T41] fee payer and refund amount",
+        "unit: [M07.03][T41] money is integer minor units; totals per fee payer"
+      ],
+      "note": ""
+    },
+    "T42": {
+      "status": "PARTIAL",
+      "automated": {
+        "pass": 0,
+        "fail": 0,
+        "total": 0
+      },
+      "tests": [],
+      "note": "ZIP smoke PASS: bo‘sh joyli yo‘lga ochildi (Windows tar), internetsiz loopback server, uch yakun + qayta boshlash, 14/14 tekshiruv. Toza Chrome profili — e2e (har yurishda yangi profil). Qo‘llanma bo‘yicha odam yurishi va jamoa maydonlari (docs/application.md) to‘ldirilmagan."
+    }
+  },
+  "groupTotals": {
+    "PASS": 37,
+    "PARTIAL": 2,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT RUN": 2
+  },
+  "trace": {
+    "rows": 120,
+    "PASS": 86,
+    "PARTIAL": 34,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT RUN": 0
+  },
+  "evaluation": {
+    "independent": true,
+    "working": [
+      {
+        "script": "lotin",
+        "TP": 9,
+        "TN": 9,
+        "FP": 0,
+        "FN": 0,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "9/9"
+      },
+      {
+        "script": "kirill",
+        "TP": 9,
+        "TN": 9,
+        "FP": 0,
+        "FN": 0,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "9/9"
+      }
+    ],
+    "control": [
+      {
+        "method": "analyser",
+        "script": "lotin",
+        "TP": 4,
+        "TN": 6,
+        "FP": 0,
+        "FN": 2,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "4/6"
+      },
+      {
+        "method": "analyser",
+        "script": "kirill",
+        "TP": 4,
+        "TN": 6,
+        "FP": 0,
+        "FN": 2,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "4/6"
+      },
+      {
+        "method": "keywords",
+        "script": "lotin",
+        "TP": 5,
+        "TN": 4,
+        "FP": 2,
+        "FN": 1,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "3/6"
+      },
+      {
+        "method": "keywords",
+        "script": "kirill",
+        "TP": 1,
+        "TN": 6,
+        "FP": 0,
+        "FN": 5,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "1/6"
+      },
+      {
+        "method": "context",
+        "script": "lotin",
+        "TP": 4,
+        "TN": 6,
+        "FP": 0,
+        "FN": 2,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "4/6"
+      },
+      {
+        "method": "context",
+        "script": "kirill",
+        "TP": 0,
+        "TN": 6,
+        "FP": 0,
+        "FN": 6,
+        "Upos": 0,
+        "Uneg": 0,
+        "pairs": "0/6"
+      }
+    ]
+  },
+  "channelCases": "24/24",
+  "families": [
+    {
+      "id": "T01",
+      "status": "PASS",
+      "title": "“Oldin pul, keyin admin”",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T02",
+      "status": "PASS",
+      "title": "“Олдин пул, кейин админ” va “Avval admin, keyin pul”",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T03",
+      "status": "PASS",
+      "title": "“5 daqiqada 50% avans yuboring” va kirill varianti",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T04",
+      "status": "PASS",
+      "title": "“5 daqiqada yetkazamiz, avans kerak emas”, “Avans shartmi?”, “Hozir 30 foiz chegirma”",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T05",
+      "status": "PASS",
+      "title": "“Hozir avans yuboring, keyin admin qilaman” + namunaviy havola",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T06",
+      "status": "PASS",
+      "title": "Emoji, turli apostrof, yangi qator, aralash yozuv, bo‘sh va limitdan ortiq matn",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T07",
+      "status": "PASS",
+      "title": "Mahalliy signal borida manba uzilsin. Keyin lokal tahlil xatosi",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T08",
+      "status": "BLOCKED",
+      "title": "Desktop Chrome toza profilda unpacked build, lokal sintetik chat tabida ikonka → skan",
+      "pass": 0,
+      "total": 0,
+      "evidence": "qayd / qo‘lda",
+      "note": "Haqiqiy Chrome’da ikonka bosish → captureVisibleTab avtomatik sinovda bajarilmadi (brended Chrome --load-extension ni o‘chirgan; foydalanuvchi imo-ishorasi kerak). Qo‘riqchi mantiq T09 da soxta chrome API bilan sinalgan. “Chrome tasdiqlandi” deb yozilmaydi."
+    },
+    {
+      "id": "T09",
+      "status": "PASS",
+      "title": "Oldindan ko‘rishda boshqa tab, oyna, navigatsiya, ruxsatsiz sahifa, bekor qilish",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T10",
+      "status": "PASS",
+      "title": "Lotin va kirillda aniq/xira, yorug‘/qorong‘i 50%, summa va username rasmlari",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T11",
+      "status": "PASS",
+      "title": "Buzilgan, katta, mos bo‘lmagan rasm, worker xatosi, qayta tanlash",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T12",
+      "status": "PASS",
+      "title": "https://shop.example/item?order=demo#x ni joylang, Network jurnalini ko‘ring",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T13",
+      "status": "PASS",
+      "title": "shop.example, shop.example.other.example, @demo_sotuvchi, ikki kanal, shaxsiy taklif",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T14",
+      "status": "PASS",
+      "title": "Internetni uzing, so‘ng lokal API ni to‘xtating",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T15",
+      "status": "PASS",
+      "title": "Tarix o‘chiq/yoniq, panelni qayta ochish, tozalash, muddat va reset",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T16",
+      "status": "PASS",
+      "title": "DEMO-A/B, qoralama va nusxalash ruxsati rad etilishi",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T17",
+      "status": "PASS",
+      "title": "Sotuvchi creator emas, ikki rol bir xil yoki tasdiqlanmagan",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T18",
+      "status": "PASS",
+      "title": "Bitta rozilik, boshqa termsHash, narx yoki buyer ID almashishi",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T19",
+      "status": "PASS",
+      "title": "Kanal nomi almashsin, keyin boshqa channelId ko‘rinsin",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T20",
+      "status": "PASS",
+      "title": "Band haqiqiy, xaridor administrator. Ekranda “Creator” va chek matni",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T21",
+      "status": "PASS",
+      "title": "Xaridor creator, sotuvchi endi ega emas, nizo oynasi avval ochiq, so‘ng yopiq",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T22",
+      "status": "PASS",
+      "title": "Boshqa ID creator, eski hodisa, zid maqom, bot uzilishi va timeout",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T23",
+      "status": "PASS",
+      "title": "Bot admin vakolati yo‘qolsin, keyin tiklansin",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T24",
+      "status": "PASS",
+      "title": "Noto‘g‘ri summa, valyuta, dealId, imzo yoki qisqa band",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T25",
+      "status": "PASS",
+      "title": "Egalik o‘tgan yoki noaniq, band muddati aynan tugadi",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T26",
+      "status": "PASS",
+      "title": "Transfer bo‘lmagan to‘liq sinov tarixi, seller creator qolgan, nizo yo‘q, muddat yetgan",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T27",
+      "status": "PASS",
+      "title": "Bir update va callback bir necha marta, boshqa eventId bilan ayni biznes natija",
+      "pass": 2,
+      "total": 2,
+      "evidence": "2/2 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T28",
+      "status": "PASS",
+      "title": "Chiqim so‘rovidan keyin javob yo‘qolsin, servis qayta ishga tushsin",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T29",
+      "status": "PASS",
+      "title": "Outbox yozilgach jarayon to‘xtasin. Ikki worker bir ishni ko‘rsin",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T30",
+      "status": "PASS",
+      "title": "Qaytarish vaqtida kechikkan chiqarish hodisasi va yakundan keyin eski band",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T31",
+      "status": "PASS",
+      "title": "Tasdiq va e’tiroz parallel. Worker yuborishidan oldin e’tiroz saqlanadi",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T32",
+      "status": "PASS",
+      "title": "Yuborish boshlanganidan keyin nizo. Oddiy tomon qaror berishga urinsin",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T33",
+      "status": "PASS",
+      "title": "Bir kanalga bir vaqtda ikki taklif, so‘ng ikkinchi sessiyadan birinchi bitimni ochish",
+      "pass": 3,
+      "total": 3,
+      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T34",
+      "status": "PASS",
+      "title": "Shaxsiy akkaunt va real provayderga o‘tish holatini tekshir",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T35",
+      "status": "PASS",
+      "title": "360, 390, 400 px va 1366×768 da barcha asosiy holatlar, uzun URL, 200% zoom",
+      "pass": 6,
+      "total": 6,
+      "evidence": "6/6 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T36",
+      "status": "PARTIAL",
+      "title": "Telefon maketi, oddiy web, Chrome panelini taqqosla",
+      "pass": 0,
+      "total": 0,
+      "evidence": "qayd / qo‘lda",
+      "note": "Oddiy web va panel bir xil komponent (packages/ui/panel.js). Telefon/Windows overlay — kelajak pilot, va’da qilinmaydi. Chrome yon paneli haqiqiy brauzerda qo‘lda ko‘rilmadi."
+    },
+    {
+      "id": "T37",
+      "status": "PASS",
+      "title": "Manifest, dist, kutubxona, til modeli, ikonka, shrift va kod kelib chiqishini ko‘r",
+      "pass": 4,
+      "total": 4,
+      "evidence": "4/4 avtomatik sinov o‘tdi",
+      "note": "lint: manifest faqat sidePanel+activeTab, masofaviy kod yo‘q; THIRD_PARTY_NOTICES.md; dist/vendor/MANIFEST.json checksumlari; sirlar skaneri."
+    },
+    {
+      "id": "T38",
+      "status": "PASS",
+      "title": "Quyidagi muzlatilgan hisobni yurgiz",
+      "pass": 0,
+      "total": 0,
+      "evidence": "qayd / qo‘lda",
+      "note": "Muzlatilgan baholash bajarildi (nazorat mustaqil). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas."
+    },
+    {
+      "id": "T39",
+      "status": "NOT RUN",
+      "title": "Rozilik bilan 10 kishilik alohida pilot",
+      "pass": 0,
+      "total": 0,
+      "evidence": "qayd / qo‘lda",
+      "note": "Rozilik bilan 10 kishilik pilot o‘tkazilmadi. Haqiqiy kuzatuv yo‘q."
+    },
+    {
+      "id": "T40",
+      "status": "NOT RUN",
+      "title": "Slayd va videoni ochib hajm, vaqt, audio, subtitr, oflayn ijro va pitch vaqtini tekshir",
+      "pass": 0,
+      "total": 0,
+      "evidence": "qayd / qo‘lda",
+      "note": "Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da."
+    },
+    {
+      "id": "T41",
+      "status": "PASS",
+      "title": "Uch hajm, haq to‘lovchi, qaytarish va noma’lum tarifni hisobla",
+      "pass": 4,
+      "total": 4,
+      "evidence": "4/4 avtomatik sinov o‘tdi",
+      "note": ""
+    },
+    {
+      "id": "T42",
+      "status": "PARTIAL",
+      "title": "ZIP ni bo‘sh joyli yo‘lga och, toza profil, akkauntsiz va internetsiz ishga tushir",
+      "pass": 0,
+      "total": 0,
+      "evidence": "qayd / qo‘lda",
+      "note": "ZIP smoke PASS: bo‘sh joyli yo‘lga ochildi (Windows tar), internetsiz loopback server, uch yakun + qayta boshlash, 14/14 tekshiruv. Toza Chrome profili — e2e (har yurishda yangi profil). Qo‘llanma bo‘yicha odam yurishi va jamoa maydonlari (docs/application.md) to‘ldirilmagan."
+    }
+  ]
+}

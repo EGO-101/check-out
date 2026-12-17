@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz-Latn" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080e19">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>CHECK-OUT · Xabar va skrinshot tekshiruvi</title>
+  <link rel="icon" href="./checkout-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./packages/ui/app.css">
+  <link rel="stylesheet" href="./checker.css">
+  <script src="./vendor/tesseract/tesseract.min.js" defer></script>
+  <script type="module" src="./checker.js"></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="site-head-inner">
+      <div class="site-brand">
+        <img src="./checkout-mark.svg" width="42" height="42" alt="">
+        <div><strong>CHECK-OUT</strong><small>BY PARADOX CORE</small></div>
+      </div>
+      <details class="quick-tools" id="quick-tools" hidden>
+        <summary><span class="quick-icon" data-icon="scan"></span>Tezkor panel</summary>
+        <div class="quick-menu">
+          <button type="button" id="quick-image"><span data-icon="image"></span>Skrinshot yuklash</button>
+          <button type="button" id="quick-panel"><span data-icon="back"></span>Tekshiruvni ochish</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-content">
+        <h1 id="page-title">Pul yuborishdan<br> oldin <em>tekshiring.</em></h1>
+        <p>Xabar yoki skrinshotdan shoshilinch avans va pulni oldin so‘rash belgilarini toping.</p>
+      </div>
+      <div class="sample" id="sample" hidden>
+        <div class="sample-icon" data-icon="scan"></div>
+        <div class="sample-copy"><strong>«Avval pul, keyin admin.»</strong><small>Sun’iy xabar</small></div>
+        <button type="button" class="sample-button" id="run-sample">Sinab ko‘rish <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <section id="checker" class="panel" aria-label="Tekshiruv paneli">
+      <noscript><p class="msg">Matn va skrinshotni tekshirish uchun JavaScript’ni yoqing.</p></noscript>
+    </section>
+  </main>
+</body>
+</html>

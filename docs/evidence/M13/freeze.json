@@ -1,0 +1,13 @@
+{
+  "frozenAt": "2026-12-16T17:04:17.128Z",
+  "datasetSha256": "70f2250b075c81b61446c1e8d061e8a28ac9e4290028c8f813671a8348a671ee",
+  "analysisVersion": "checkout-analysis 2.0.0",
+  "ruleHash": "804c8eb70bbae94d300bea56d772662cc19c81977106254794a0b19bc9e88aa5",
+  "ruleFiles": [
+    "packages/analysis/analyse.js",
+    "packages/analysis/normalize.js"
+  ],
+  "lockfileSha256": "400c5812774e3cbd252cb2a91956f171af3c18ddbcf0c4cc0c4d15940e5ba165",
+  "node": "v26.14.0",
+  "firstControlRunRuleHash": "804c8eb70bbae94d300bea56d772662cc19c81977106254794a0b19bc9e88aa5"
+}

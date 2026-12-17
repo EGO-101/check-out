@@ -1,0 +1,20 @@
+html[data-accent] {
+  --hue: 218;
+  --surface: hsl(var(--hue) 50% 8%);
+  --surface-2: hsl(var(--hue) 37% 16% / .85);
+  --text: #f8f9ff;
+  --muted: #d0d7ee;
+  --line: hsl(var(--hue) 63% 77% / .36);
+  --action: hsl(var(--hue) 95% 80%);
+  --action-hover: hsl(var(--hue) 95% 89%);
+  --action-text: #15121e;
+  --evidence: hsl(var(--hue) 40% 19%);
+}
+html[data-accent="red"] { --hue: 348; }
+body { background: radial-gradient(ellipse at top right, hsl(var(--hue) 90% 58% / .32), transparent 44%), var(--surface); }
+.panel { background: transparent; }
+.verdict { border: 1px solid currentColor; border-radius: 22px; box-shadow: inset 0 0 18px hsl(var(--hue) 90% 58% / .21); }
+.tiles { grid-template-columns: 1fr; }
+.tiles button:first-child, .tiles button:last-child { display: none; }
+#screen-status { padding: 10px 16px; }
+

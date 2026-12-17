@@ -1,0 +1,779 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CHECK-OUT lokal demo API",
+    "version": "0.2.0",
+    "description": "Faqat 127.0.0.1. Sintetik ma’lumot. Haqiqiy pul, karta, Telegram yo‘q. Cookie co_sid (HttpOnly, SameSite=Strict); har o‘zgartiruvchi so‘rov X-CSRF-Token va bir xil Origin talab qiladi."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5178"
+    }
+  ],
+  "components": {
+    "parameters": {
+      "Csrf": {
+        "name": "X-CSRF-Token",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Idem": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{8,80}$"
+        },
+        "description": "Ayni kalit + ayni tana → saqlangan javob qaytadi; boshqa tana → 409."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "correlationId",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "channel_busy"
+          },
+          "message": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Deal": {
+        "type": "object",
+        "description": "engine.view() — holat, pul (tiyin), muddatlar, roziliklar, band, kuzatuv, operatsiyalar, partnerEffects, nizolar, timeline, allowedActions"
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Holat",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "demo": true,
+                  "version": "0.2.0"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/session": {
+      "get": {
+        "summary": "Joriy sessiya (yo‘q bo‘lsa session=null)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "example": {
+                  "csrfToken": null,
+                  "session": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Yangi demo sessiya (sun’iy ID lar)",
+        "responses": {
+          "201": {
+            "description": "Set-Cookie: co_sid",
+            "content": {
+              "application/json": {
+                "example": {
+                  "csrfToken": "…",
+                  "session": {
+                    "demo": true,
+                    "activeRole": "buyer",
+                    "parties": {
+                      "seller": "7…",
+                      "buyer": "5…"
+                    },
+                    "channel": {
+                      "id": "-100…",
+                      "key": "checkout_demo_sample"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "summary": "Sessiyani qayta boshlash",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/demo/role": {
+      "post": {
+        "summary": "Demo rolini almashtirish",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "seller",
+                      "buyer",
+                      "operator"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "role": "seller"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/demo/evidence": {
+      "get": {
+        "summary": "Sessiya bitimlari bo‘yicha sonlar (shaxsiy ma’lumotsiz)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "example": {
+                  "deals": [
+                    {
+                      "dealId": "D-…",
+                      "state": "released",
+                      "partnerEffects": {
+                        "hold": 1,
+                        "release": 1,
+                        "refund": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/scenarios": {
+      "get": {
+        "summary": "Ruxsat etilgan simulyator ssenariylari",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/demo/scenarios/{key}": {
+      "post": {
+        "summary": "Simulyator ssenariysi (soat, tg:*, pay:*, sys:worker_restart)",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "tg:transfer_to_buyer"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/deals": {
+      "get": {
+        "summary": "Sessiya bitimlari",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "Taklif (faqat sotuvchi)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "channelKey",
+                  "amount"
+                ],
+                "properties": {
+                  "channelKey": {
+                    "const": "checkout_demo_sample"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "example": "450 000"
+                  },
+                  "feePayer": {
+                    "enum": [
+                      "buyer",
+                      "seller"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "channelKey": "checkout_demo_sample",
+                "amount": "450 000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}": {
+      "get": {
+        "summary": "Bitim ko‘rinishi (boshqa sessiyaga 404)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^D-[a-f0-9]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Topilmadi"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}/accept": {
+      "post": {
+        "summary": "Rozilik (har tomon alohida, termsHash + expectedVersion)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "termsHash",
+                  "expectedVersion"
+                ]
+              },
+              "example": {
+                "termsHash": "sha256…",
+                "expectedVersion": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}/cancel": {
+      "post": {
+        "summary": "Band qilinguncha bekor qilish",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}/revise": {
+      "post": {
+        "summary": "Yangi shart → yangi taklif ID, roziliklar qayta",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "amount": "500 000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}/recheck": {
+      "post": {
+        "summary": "Egalikni yangi o‘qish bilan qayta tekshirish",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}/disputes": {
+      "post": {
+        "summary": "Nizo / e’tiroz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reasonCode": {
+                    "enum": [
+                      "not_transferred",
+                      "wrong_channel",
+                      "terms_broken",
+                      "other"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "reasonCode": "wrong_channel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/disputes/{id}/resolve": {
+      "post": {
+        "summary": "Operator qarori (sabab ≥ 5 belgi; to‘lamaydi, faqat recheck/cancel/note)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "decision",
+                  "reason"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "recheck",
+                      "cancel",
+                      "note"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5
+                  }
+                }
+              },
+              "example": {
+                "decision": "recheck",
+                "reason": "Yangi o‘qish so‘raldi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    },
+    "/api/operator/deals/{id}/review": {
+      "post": {
+        "summary": "Operator: review holatidagi bitim",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/Idem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "decision": "recheck",
+                "reason": "Bot qayta ulandi, yangi o‘qish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Sessiya yo‘q",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF/Origin yoki rol rad etildi"
+          },
+          "409": {
+            "description": "Holat/versiya ziddiyati"
+          },
+          "422": {
+            "description": "Noto‘g‘ri kirish"
+          }
+        }
+      }
+    }
+  }
+}

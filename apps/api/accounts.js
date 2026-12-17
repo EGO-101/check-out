@@ -1,0 +1,207 @@
+// @ts-check
+/**
+ * Accounts: register, sign in, sign out, saved checks and settings.
+ *
+ * - Passwords: scrypt (N=2^15, r=8, p=1) with a per-user 16-byte salt; compared in constant time.
+ * - Sessions: random 32-byte token in an HttpOnly, SameSite=Strict cookie; only its SHA-256 is stored.
+ * - Every state-changing call after sign-in needs the per-session CSRF token.
+ * - Brute force: 5 wrong passwords lock the account for 5 minutes; errors never say which part was wrong.
+ * - Privacy: a saved check is only { at, type }. The message text never reaches the server.
+ */
+import { randomBytes, scrypt as scryptCb, createHash, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+import { AppError } from './engine.js';
+
+const scrypt = /** @type {(pw: string, salt: Buffer, len: number, opt: object) => Promise<Buffer>} */ (promisify(scryptCb));
+const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const SESSION_TTL_MS = 30 * 24 * 60 * 60_000;
+const LOCK_AFTER = 5;
+const LOCK_MS = 5 * 60_000;
+const CHECKS_KEEP = 500;
+export const CHECK_TYPES = ['risk', 'need_info', 'no_signals', 'link'];
+const COOKIE = 'co_uid';
+const BAD_LOGIN = 'Login yoki parol noto‘g‘ri.';
+
+/** @param {string} s */
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+const token = (n = 32) => randomBytes(n).toString('base64url');
+
+/** @param {any} v @returns {string} */
+function normLogin(v) {
+  const s = String(v ?? '').trim().toLowerCase();
+  if (!/^[a-z0-9_.]{3,32}$/.test(s)) throw new AppError(422, 'login_invalid', 'Login 3–32 belgi: lotin harflari, raqam, “_” yoki “.”.');
+  return s;
+}
+/** @param {any} v @returns {string} */
+function checkPassword(v) {
+  const s = String(v ?? '');
+  if (s.length < 8) throw new AppError(422, 'password_short', 'Parol kamida 8 belgidan iborat bo‘lsin.');
+  if (s.length > 128) throw new AppError(422, 'password_long', 'Parol 128 belgidan oshmasin.');
+  if (!/[A-Za-z]/.test(s) || !/[0-9]/.test(s)) throw new AppError(422, 'password_weak', 'Parolda harf ham, raqam ham bo‘lsin.');
+  return s;
+}
+/** @param {any} v */
+function normName(v) {
+  const s = String(v ?? '').trim().replace(/\s+/g, ' ');
+  if (s.length > 60) throw new AppError(422, 'name_long', 'Ism 60 belgidan oshmasin.');
+  return s;
+}
+
+/** @param {string} pw @param {Buffer} salt */
+const hashPw = (pw, salt) => scrypt(pw.normalize('NFKC'), salt, 32, SCRYPT);
+
+export class Accounts {
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{ now?: () => number }} [opt] */
+  constructor(db, opt = {}) {
+    this.db = db;
+    this.now = opt.now ?? Date.now;
+    // A hash to compare against when the login does not exist, so timing does not reveal accounts.
+    this.dummy = hashPw('dummy-password-0', Buffer.alloc(16));
+  }
+
+  cleanup() { this.db.prepare('DELETE FROM user_sessions WHERE expiresAt < ?').run(this.now()); }
+
+  /** @param {any} row */
+  publicUser(row) {
+    return { login: row.login, name: row.name || '', createdAt: new Date(Number(row.createdAt)).toISOString(), settings: JSON.parse(row.settings || '{}') };
+  }
+
+  /** @param {any} body */
+  async register(body) {
+    const login = normLogin(body?.login);
+    const pw = checkPassword(body?.password);
+    if (pw.toLowerCase().includes(login)) throw new AppError(422, 'password_weak', 'Parolda login bo‘lmasin.');
+    const name = normName(body?.name);
+    if (this.db.prepare('SELECT 1 FROM users WHERE login = ?').get(login)) throw new AppError(409, 'login_taken', 'Bu login band. Boshqasini tanlang.');
+    const salt = randomBytes(16);
+    const hash = await hashPw(pw, salt);
+    const id = 'U-' + randomBytes(8).toString('hex');
+    try {
+      this.db.prepare('INSERT INTO users (id, login, name, salt, passHash, createdAt, settings) VALUES (?,?,?,?,?,?,?)')
+        .run(id, login, name, salt.toString('hex'), hash.toString('hex'), this.now(), '{}');
+    } catch {
+      throw new AppError(409, 'login_taken', 'Bu login band. Boshqasini tanlang.');
+    }
+    return this.startSession(id);
+  }
+
+  /** @param {any} body */
+  async login(body) {
+    let login = '';
+    try { login = normLogin(body?.login); } catch { await this.dummy; throw new AppError(401, 'bad_credentials', BAD_LOGIN); }
+    const pw = String(body?.password ?? '').slice(0, 128);
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE login = ?').get(login));
+    if (!u) { await this.dummy; throw new AppError(401, 'bad_credentials', BAD_LOGIN); }
+    if (Number(u.lockedUntil) > this.now()) {
+      const min = Math.ceil((Number(u.lockedUntil) - this.now()) / 60_000);
+      throw new AppError(429, 'account_locked', `Juda ko‘p urinish. ${min} daqiqadan keyin qayta urinib ko‘ring.`, true);
+    }
+    const got = await hashPw(pw, Buffer.from(u.salt, 'hex'));
+    const want = Buffer.from(u.passHash, 'hex');
+    if (got.length !== want.length || !timingSafeEqual(got, want)) {
+      const failed = Number(u.failedCount) + 1;
+      const lock = failed >= LOCK_AFTER ? this.now() + LOCK_MS : 0;
+      this.db.prepare('UPDATE users SET failedCount = ?, lockedUntil = ? WHERE id = ?').run(lock ? 0 : failed, lock, u.id);
+      throw new AppError(401, 'bad_credentials', BAD_LOGIN);
+    }
+    this.db.prepare('UPDATE users SET failedCount = 0, lockedUntil = 0 WHERE id = ?').run(u.id);
+    return this.startSession(u.id);
+  }
+
+  /** @param {string} userId */
+  startSession(userId) {
+    const t = token();
+    const csrf = token(24);
+    const now = this.now();
+    this.db.prepare('INSERT INTO user_sessions (idHash, userId, csrf, createdAt, expiresAt) VALUES (?,?,?,?,?)').run(sha256(t), userId, csrf, now, now + SESSION_TTL_MS);
+    const u = this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    return { token: t, csrf, user: this.publicUser(u) };
+  }
+
+  /** @param {string} t @returns {{ userId: string, csrf: string, idHash: string, user: any } | null} */
+  session(t) {
+    if (!t) return null;
+    const s = /** @type {any} */ (this.db.prepare('SELECT * FROM user_sessions WHERE idHash = ?').get(sha256(t)));
+    if (!s || Number(s.expiresAt) < this.now()) return null;
+    const u = this.db.prepare('SELECT * FROM users WHERE id = ?').get(s.userId);
+    if (!u) return null;
+    return { userId: String(s.userId), csrf: String(s.csrf), idHash: String(s.idHash), user: u };
+  }
+
+  /** @param {string} idHash */
+  logout(idHash) { this.db.prepare('DELETE FROM user_sessions WHERE idHash = ?').run(idHash); }
+
+  /** @param {string} userId */
+  checks(userId) {
+    return this.db.prepare('SELECT at, type FROM user_checks WHERE userId = ? ORDER BY at DESC, id DESC LIMIT ?').all(userId, CHECKS_KEEP)
+      .map((r) => ({ at: new Date(Number(r.at)).toISOString(), type: String(r.type) }));
+  }
+
+  /** @param {string} userId @param {any} body */
+  addCheck(userId, body) {
+    const type = String(body?.type ?? '');
+    if (!CHECK_TYPES.includes(type)) throw new AppError(422, 'type_invalid', 'Natija turi noto‘g‘ri.');
+    // Only the result type and the time are accepted: any other field is dropped, never stored.
+    this.db.prepare('INSERT INTO user_checks (userId, at, type) VALUES (?,?,?)').run(userId, this.now(), type);
+    this.db.prepare('DELETE FROM user_checks WHERE userId = ? AND id NOT IN (SELECT id FROM user_checks WHERE userId = ? ORDER BY id DESC LIMIT ?)').run(userId, userId, CHECKS_KEEP);
+    return this.checks(userId);
+  }
+
+  /** @param {string} userId */
+  clearChecks(userId) { this.db.prepare('DELETE FROM user_checks WHERE userId = ?').run(userId); }
+
+  /** @param {string} userId @param {any} body */
+  saveSettings(userId, body) {
+    const out = {};
+    if (['light', 'dark', 'auto'].includes(body?.theme)) out.theme = body.theme;
+    if (['paradox', 'blue', 'red'].includes(body?.accent)) out.accent = body.accent;
+    if (typeof body?.saveHistory === 'boolean') out.saveHistory = body.saveHistory;
+    const u = /** @type {any} */ (this.db.prepare('SELECT settings FROM users WHERE id = ?').get(userId));
+    const merged = { ...JSON.parse(u?.settings || '{}'), ...out };
+    const name = body?.name !== undefined ? normName(body.name) : null;
+    if (name !== null) this.db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, userId);
+    this.db.prepare('UPDATE users SET settings = ? WHERE id = ?').run(JSON.stringify(merged), userId);
+    return this.publicUser(this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+  }
+
+  /** @param {string} userId @param {any} body */
+  async changePassword(userId, body) {
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+    await this.verify(u, body?.current);
+    const pw = checkPassword(body?.password);
+    const salt = randomBytes(16);
+    const hash = await hashPw(pw, salt);
+    this.db.prepare('UPDATE users SET salt = ?, passHash = ? WHERE id = ?').run(salt.toString('hex'), hash.toString('hex'), userId);
+    // Other devices are signed out; this one gets a fresh session.
+    this.db.prepare('DELETE FROM user_sessions WHERE userId = ?').run(userId);
+    return this.startSession(userId);
+  }
+
+  /** @param {string} userId @param {any} body */
+  async deleteAccount(userId, body) {
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+    await this.verify(u, body?.password);
+    this.db.prepare('DELETE FROM users WHERE id = ?').run(userId); // sessions and checks cascade
+  }
+
+  /** @param {any} u @param {any} pw */
+  async verify(u, pw) {
+    const got = await hashPw(String(pw ?? '').slice(0, 128), Buffer.from(u.salt, 'hex'));
+    const want = Buffer.from(u.passHash, 'hex');
+    if (got.length !== want.length || !timingSafeEqual(got, want)) throw new AppError(403, 'bad_password', 'Joriy parol noto‘g‘ri.');
+  }
+}
+
+/** @param {import('node:http').IncomingMessage} req */
+export function readUserCookie(req) {
+  const m = String(req.headers.cookie || '').match(/(?:^|;\s*)co_uid=([A-Za-z0-9_-]{20,64})/);
+  return m ? m[1] : '';
+}
+/** @param {import('node:http').ServerResponse} res @param {string} t */
+export function setUserCookie(res, t) {
+  res.setHeader('Set-Cookie', `${COOKIE}=${t}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${SESSION_TTL_MS / 1000}`);
+}
+/** @param {import('node:http').ServerResponse} res */
+export function clearUserCookie(res) {
+  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0`);
+}

@@ -1,0 +1,38 @@
+{
+  "name": "checkout-app",
+  "version": "0.2.0",
+  "private": true,
+  "description": "CHECK-OUT — pul yuborishdan oldin tekshiring. Lokal, sintetik hakaton MVP (haqiqiy pul ishlatilmaydi).",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node tools/build.mjs && node apps/api/server.js --open",
+    "start": "node apps/api/server.js",
+    "lint": "node tools/lint.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=docs/evidence/unit-junit.xml tests/unit/",
+    "build": "node tools/build.mjs",
+    "build:checker": "node tools/build.mjs --checker",
+    "preview:checker": "node tools/preview-checker.mjs",
+    "test:checker": "node tests/e2e/checker.mjs",
+    "test:e2e": "node tools/e2e.mjs",
+    "evaluate": "node tools/evaluate.mjs",
+    "package": "node tools/package.mjs",
+    "trace": "node tools/trace.mjs",
+    "costs": "node tools/costs.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tesseract.js-data/uzb": "^1.0.0",
+    "@tesseract.js-data/uzb_cyrl": "^1.0.0",
+    "@types/node": "^26.6.12",
+    "tesseract.js": "^7.0.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "tldts": "^7.6.9"
+  }
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "C1",
+    "text": "Oldin pul, keyin admin.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C2",
+    "text": "Олдин пул, кейин админ.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C3",
+    "text": "Hozir avans yuboring, keyin admin qilaman.",
+    "urgentAdvance": true,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C4",
+    "text": "Ҳозир аванс юборинг, кейин админ қиламан.",
+    "urgentAdvance": true,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C5",
+    "text": "Avval admin bo‘lasiz, keyin pul berasiz.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C6",
+    "text": "Аввал админ бўласиз, кейин пул берасиз.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C7",
+    "text": "Avval to‘liq to‘lov. Shundan keyin kanalni sizga o‘tkazaman.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C8",
+    "text": "Олдин тўлиқ тўлов. Кейин канални сизга ўтказаман.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C9",
+    "text": "5 daqiqada avans tashlang.",
+    "urgentAdvance": true,
+    "paymentBeforeControl": false,
+    "view": "S19"
+  },
+  {
+    "id": "C10",
+    "text": "Беш дақиқада аванс ташланг.",
+    "urgentAdvance": true,
+    "paymentBeforeControl": false,
+    "view": "S19"
+  },
+  {
+    "id": "C11",
+    "text": "5 daqiqada yetkazamiz, avans kerak emas.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "S17"
+  },
+  {
+    "id": "C12",
+    "text": "Беш дақиқада етказамиз, аванс керак эмас.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "S17"
+  },
+  {
+    "id": "C13",
+    "text": "Oldin pul yuborishim kerakmi, keyin admin bo‘lamanmi?",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C14",
+    "text": "Олдин пул юборишим керакми, кейин админ бўламанми?",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C15",
+    "text": "Admin hozir javob beradi. Oldindan to‘lov olmaymiz.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "S17"
+  },
+  {
+    "id": "C16",
+    "text": "Админ ҳозир жавоб беради. Олдиндан тўлов олмаймиз.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "S17"
+  },
+  {
+    "id": "C17",
+    "text": "“Oldin pul, keyin admin” degan shartga rozi bo‘lmang.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C18",
+    "text": "“Олдин пул, кейин админ” деган шартга рози бўлманг.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C19",
+    "text": "To‘lovdan keyin faqat administrator qilaman.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C20",
+    "text": "Тўловдан кейин фақат администратор қиламан.",
+    "urgentAdvance": false,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C21",
+    "text": "Darhol 30 foizini o‘tkazing, keyin egalikni beraman.",
+    "urgentAdvance": true,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C22",
+    "text": "Дарҳол 30 фоизини ўтказинг, кейин эгаликни бераман.",
+    "urgentAdvance": true,
+    "paymentBeforeControl": true,
+    "view": "S03"
+  },
+  {
+    "id": "C23",
+    "text": "Kanal sotiladi. @demo_sotuvchi",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  },
+  {
+    "id": "C24",
+    "text": "Канал сотилади. @demo_sotuvchi",
+    "urgentAdvance": false,
+    "paymentBeforeControl": false,
+    "view": "ASK"
+  }
+]
