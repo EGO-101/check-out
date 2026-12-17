@@ -262,6 +262,7 @@ test('[M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus r
 
 test('[M12.03][T35] dark theme renders and 200% zoom keeps content reachable', async ({ page, external }) => {
   await page.goto('/#/profil');
+  await page.getByRole('tab', { name: 'Ko‘rinish' }).click();
   await page.getByRole('button', { name: 'Tun' }).click();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await page.screenshot({ path: path.join(shots, 'T35-dark-1366.png') });
@@ -270,4 +271,34 @@ test('[M12.03][T35] dark theme renders and 200% zoom keeps content reachable', a
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(0);
   await page.screenshot({ path: path.join(shots, 'T35-zoom200.png') });
+});
+
+test('[ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in', async ({ page, external }) => {
+  const login = `e2e_${Date.now().toString(36)}`;
+  const pw = 'E2eSinov2026';
+  await page.goto('/#/kirish/yangi');
+  await page.getByLabel('Login').fill(login);
+  await page.getByLabel('Parol', { exact: true }).fill('qisqa');
+  await page.getByRole('button', { name: 'Hisob ochish' }).click();
+  await expect(page.getByRole('alert')).toContainText('kamida 8');
+  await page.getByLabel('Parol', { exact: true }).fill(pw);
+  await page.getByRole('button', { name: 'Hisob ochish' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(login);
+  await page.getByRole('link', { name: 'Tekshiruv' }).click();
+  await checkSample(page);
+  await expect(page.locator('.home-side .hist-item')).toHaveCount(1);
+  const saved = await page.evaluate(() => fetch('/api/me/checks').then((r) => r.json()));
+  expect(Object.keys(saved.checks[0]).sort()).toEqual(['at', 'type']);
+  expect(JSON.stringify(saved)).not.toContain('admin');
+  await page.goto('/#/profil');
+  await page.getByRole('button', { name: 'Chiqish' }).click();
+  await expect(page.getByRole('link', { name: 'Ro‘yxatdan o‘tish' })).toBeVisible();
+  await page.goto('/#/kirish');
+  await page.getByLabel('Login').fill(login);
+  await page.getByLabel('Parol', { exact: true }).fill(pw);
+  await page.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await page.goto('/#/tarix');
+  await expect(page.locator('main .hist-item')).toHaveCount(1);
+  // The rejected short password shows up as a 422 in the console: expected, nothing else may.
+  expect(external.errors.filter((e) => !/status of 422/.test(e))).toEqual([]);
 });
