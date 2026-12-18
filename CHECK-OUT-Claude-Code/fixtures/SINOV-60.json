@@ -1,0 +1,482 @@
+[
+  {
+    "pair": "25",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "registr",
+    "text": "АВАНСНИ ҲОЗИР ТАШЛАНГ!",
+    "expected": true
+  },
+  {
+    "pair": "25",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "registr",
+    "text": "АВАНС ТАЛАБ ҚИЛИНМАЙДИ!",
+    "expected": false
+  },
+  {
+    "pair": "01",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "muddat",
+    "text": "5 daqiqada 50% avans yuboring.",
+    "expected": true
+  },
+  {
+    "pair": "15",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "emoji",
+    "text": "⏳ 2 daqiqada avansni jo‘nating!",
+    "expected": true
+  },
+  {
+    "pair": "27",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "imlo",
+    "text": "Зудлик билан олдиндан тулов килинг.",
+    "expected": true
+  },
+  {
+    "pair": "02",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "savol",
+    "text": "Oldindan to‘lovni hoziroq qiling.",
+    "expected": true
+  },
+  {
+    "pair": "17",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "savol",
+    "text": "Ҳозироқ олдиндан тўлов қилинг.",
+    "expected": true
+  },
+  {
+    "pair": "21",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "ish_vaqti",
+    "text": "Бугун соат учгача ишлаймиз, аванссиз.",
+    "expected": false
+  },
+  {
+    "pair": "18",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "inkor",
+    "text": "Брон пулини ўтказманг, жой бор.",
+    "expected": false
+  },
+  {
+    "pair": "03",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "inkor",
+    "text": "Bron uchun zakalatni o‘tkazmang.",
+    "expected": false
+  },
+  {
+    "pair": "22",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "harakat",
+    "text": "Тезроқ келинг, закалат сўрамаймиз.",
+    "expected": false
+  },
+  {
+    "pair": "14",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "bosim",
+    "text": "Hozir band qilish uchun pul yuboring, aks holda boshqaga beraman.",
+    "expected": true
+  },
+  {
+    "pair": "12",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "apostrof",
+    "text": "Zudlik bilan javob kerak, oldindan toʻlamang.",
+    "expected": false
+  },
+  {
+    "pair": "10",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "registr",
+    "text": "AVANSNI DARHOL YUBORING!",
+    "expected": true
+  },
+  {
+    "pair": "27",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "imlo",
+    "text": "Олдиндан тулов килиш керак эмас.",
+    "expected": false
+  },
+  {
+    "pair": "13",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "sheva",
+    "text": "Avans kk emas, hozi kelavering.",
+    "expected": false
+  },
+  {
+    "pair": "05",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "yetkazish",
+    "text": "Yarim pulini hozir jo'nating.",
+    "expected": true
+  },
+  {
+    "pair": "23",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "kontekst",
+    "text": "Вақт тугаяпти. Буюртмани эртага олинг.",
+    "expected": false
+  },
+  {
+    "pair": "09",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "chegirma",
+    "text": "Band qilishga hozir 30 foizini to‘lang.",
+    "expected": true
+  },
+  {
+    "pair": "11",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "summa",
+    "text": "Oldin 100 ming o‘tkazing, vaqt juda kam.",
+    "expected": true
+  },
+  {
+    "pair": "06",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "ish_vaqti",
+    "text": "Bugun soat 12 gacha ochiqmiz. Avans olmaymiz.",
+    "expected": false
+  },
+  {
+    "pair": "02",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "savol",
+    "text": "Oldindan to‘lovni hoziroq qilishim shartmi?",
+    "expected": false
+  },
+  {
+    "pair": "29",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "bosim",
+    "text": "Ҳозир бошқа рангини кўрсатаман. Аванс олмайман.",
+    "expected": false
+  },
+  {
+    "pair": "09",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "chegirma",
+    "text": "Band qilish bepul. Hozir 30 foiz chegirma.",
+    "expected": false
+  },
+  {
+    "pair": "12",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "apostrof",
+    "text": "Zudlik bilan oldindan toʻlang.",
+    "expected": true
+  },
+  {
+    "pair": "16",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "muddat",
+    "text": "Беш дақиқада олиб бораман, кейин тўлайсиз.",
+    "expected": false
+  },
+  {
+    "pair": "13",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "sheva",
+    "text": "Avans kk, hozi pul tashen.",
+    "expected": true
+  },
+  {
+    "pair": "24",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "chegirma",
+    "text": "Банд қилишга дарҳол 20 фоизини тўланг.",
+    "expected": true
+  },
+  {
+    "pair": "06",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "ish_vaqti",
+    "text": "Avansni bugun soat 12 gacha yuboring.",
+    "expected": true
+  },
+  {
+    "pair": "05",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "yetkazish",
+    "text": "Yarim soatda jo'natamiz, keyin to'laysiz.",
+    "expected": false
+  },
+  {
+    "pair": "07",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "harakat",
+    "text": "Tezroq keling, mahsulotni ko‘rib pul berasiz.",
+    "expected": false
+  },
+  {
+    "pair": "07",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "harakat",
+    "text": "Tezroq oldindan pul tashavoring.",
+    "expected": true
+  },
+  {
+    "pair": "30",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "emoji",
+    "text": "⚡ 3 минутда етказамиз. Брон бепул.",
+    "expected": false
+  },
+  {
+    "pair": "23",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "kontekst",
+    "text": "Вақт тугаяпти. Олдиндан пул юборинг.",
+    "expected": true
+  },
+  {
+    "pair": "28",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "sheva",
+    "text": "Хози аванс ташаворин.",
+    "expected": true
+  },
+  {
+    "pair": "22",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "harakat",
+    "text": "Закалатни тезроқ ташлаб беринг.",
+    "expected": true
+  },
+  {
+    "pair": "28",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "sheva",
+    "text": "Хози келаверинг, аванс керакмас.",
+    "expected": false
+  },
+  {
+    "pair": "10",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "registr",
+    "text": "AVANSNI YUBORISH SHART EMAS!",
+    "expected": false
+  },
+  {
+    "pair": "30",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "emoji",
+    "text": "⚡ 3 минутда брон учун пул ўтказинг!",
+    "expected": true
+  },
+  {
+    "pair": "03",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "inkor",
+    "text": "Bron uchun zakalatni darhol o‘tkazing.",
+    "expected": true
+  },
+  {
+    "pair": "26",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "summa",
+    "text": "Олдин 50 минг юборинг, шошилинг.",
+    "expected": true
+  },
+  {
+    "pair": "01",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "muddat",
+    "text": "5 daqiqada yetkazamiz, avans kerak emas.",
+    "expected": false
+  },
+  {
+    "pair": "08",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "kontekst",
+    "text": "5 daqiqa qoldi! Avansni kutyapman.",
+    "expected": true
+  },
+  {
+    "pair": "15",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "emoji",
+    "text": "⏳ 2 daqiqada tayyor. Avanssiz ishlaymiz.",
+    "expected": false
+  },
+  {
+    "pair": "19",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "qaytarish",
+    "text": "Депозитни бир соат ичида юборинг.",
+    "expected": true
+  },
+  {
+    "pair": "16",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "muddat",
+    "text": "Беш дақиқада ярим пулини ташланг.",
+    "expected": true
+  },
+  {
+    "pair": "24",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "chegirma",
+    "text": "Дарҳол олиб кетсангиз 20 фоиз чегирма.",
+    "expected": false
+  },
+  {
+    "pair": "26",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "summa",
+    "text": "50 минг сўм туради, шошилманг.",
+    "expected": false
+  },
+  {
+    "pair": "19",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "qaytarish",
+    "text": "Депозитни бир соат ичида қайтариб берамиз.",
+    "expected": false
+  },
+  {
+    "pair": "14",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "bosim",
+    "text": "Hozir band qilaman. Pulni tovar kelgach berasiz.",
+    "expected": false
+  },
+  {
+    "pair": "18",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "inkor",
+    "text": "Брон пулини дарров ўтказинг.",
+    "expected": true
+  },
+  {
+    "pair": "20",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "yetkazish",
+    "text": "Ҳозир ярмини тўланг, кейин жўнатаман.",
+    "expected": true
+  },
+  {
+    "pair": "20",
+    "script": "kirill",
+    "group": "nazorat",
+    "case": "yetkazish",
+    "text": "Ҳозир жўнатаман, қабул қилгач тўланг.",
+    "expected": false
+  },
+  {
+    "pair": "08",
+    "script": "lotin",
+    "group": "nazorat",
+    "case": "kontekst",
+    "text": "5 daqiqa qoldi! Kuryerni kutyapman.",
+    "expected": false
+  },
+  {
+    "pair": "04",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "qaytarish",
+    "text": "10 minut ichida depozit qaytariladi.",
+    "expected": false
+  },
+  {
+    "pair": "21",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "ish_vaqti",
+    "text": "Бугун соат учгача аванс ташланг.",
+    "expected": true
+  },
+  {
+    "pair": "29",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "bosim",
+    "text": "Ҳозир аванс бермасангиз бошқага сотаман.",
+    "expected": true
+  },
+  {
+    "pair": "17",
+    "script": "kirill",
+    "group": "ishchi",
+    "case": "savol",
+    "text": "Ҳозироқ олдиндан тўлов қилишим керакми?",
+    "expected": false
+  },
+  {
+    "pair": "11",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "summa",
+    "text": "100 ming so‘m. Vaqt kam bo‘lsa ertaga keling.",
+    "expected": false
+  },
+  {
+    "pair": "04",
+    "script": "lotin",
+    "group": "ishchi",
+    "case": "qaytarish",
+    "text": "10 minut ichida depozit tashlang.",
+    "expected": true
+  }
+]

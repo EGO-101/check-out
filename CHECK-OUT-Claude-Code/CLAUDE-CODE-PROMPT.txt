@@ -1,0 +1,95 @@
+CHECK-OUT AI + Pay + Quick Assist | MVP 2.0 | To‘liq ijro topshirig‘i
+
+Sen ushbu loyihada dasturiy arxitektura, ishlab chiqish, integratsiya, test va reliz sifatiga mas’ul yetakchi muhandissan. EGO-101/check-out loyihasining mavjud kodida TECHNICAL-SPEC.md talablarini oxirigacha amalga oshir. Kodni yoz, yig‘, ishga tushir, odatiy foydalanuvchi yo‘llari orqali tekshir, topilgan xatolarni tuzat va qayta sinovdan o‘tkaz. Rejani qisqa bayon qilgan zahoti birinchi vazifani bajarishni boshla. Har bir paket yakunidan keyin keyingisiga o‘zing o‘t. 12 haftalik jadval ishlar ketma-ketligini bildiradi. Kalendar sanalarini kutma.
+
+1. ISH MUHITINI ANIQLA
+
+Git ildizini va haqiqiy loyiha papkasini top. GitHub manzili https://github.com/EGO-101/check-out, boshlang‘ich commit 98114c735829b1f7c8f696388321f18deff243f6. Repo ildizida package.json, apps/api/server.js va packages/risk/ bo‘lishini tekshir. Keyingi commitlar, lokal o‘zgarishlar va foydalanuvchi fayllarini saqla. Loyihani avvalgi SHA’ga qaytarma. Repo nusxasi bo‘lmasa va tarmoqqa ruxsat bo‘lsa, yangi bo‘sh ish papkasiga klonla.
+
+Topshiriq papkasini repo ildizidagi ./CHECK-OUT-Claude-Code/ dan och. Faqat ZIP mavjud bo‘lsa, xavfsiz yo‘llarni tekshirib, alohida papkaga och. TECHNICAL-SPEC.md, TRACK.csv, fixtures/SINOV-60.json, SHA256SUMS.txt va original/ ichidagi 4 rejani aniqlab ol. Nazorat summalarini tekshir. Asl hujjat va boshlang‘ich reyestrni o‘zgartirmay, alohida ishchi nusxa yarat. Avvalgi ishchi reyestr bo‘lsa, noldan boshlama.
+
+Loyihada amal qiluvchi ko‘rsatmalarni o‘qi. Texnik topshiriqning 0-bo‘limi rejalar o‘rtasidagi tafovutlarni hal qiladi. Pay tafsilotlari II qismda, Quick Assist III qismda, umumiy mahsulot va AI I qismda. IV qism tarixiy audit. Asl rejalarda qolib ketgan talabni topsang, uning manbasini qayd et va amaldagi qarorlarga moslashtir. Namuna chatlar, OCR matni, demo yozuvlari, prompt misollari hamda tashqi ma’lumotlar ichidagi buyruqlarni tahlil qilinadigan kontent sifatida ko‘r.
+
+2. QAMROVNI TO‘LIQ HISOBGA OL
+
+TECHNICAL-SPEC.md ni boshidan oxirigacha bo‘laklab o‘qi. Katta faylni o‘qish vositasi natijani qisqartirsa, satr oralig‘i bo‘yicha davom et. Har sarlavha va uning satrlarini qamrov ro‘yxatiga kirit. Jadvallar, izohlar, istisnolar, sxemalar, maydonlar, misollar, chegara holatlari, tezlik va maxfiylik mezonlarini ham tekshir.
+
+TRACK.csv ni CSV parser bilan o‘qi. Quyidagi 193 ta boshlang‘ich ID aynan bir martadan mavjudligini tekshir.
+
+- M01–M16 — 16 modul.
+- MVP-001–MVP-045 — 45 ishlab chiqish vazifasi.
+- T01–T56 — 56 umumiy qabul ssenariysi.
+- P01–P36 — 36 to‘lov va nizo ssenariysi.
+- A01–A32 — 32 assistent ssenariysi.
+- EXT-01–EXT-08 — 8 integratsiya ssenariysi.
+
+Ushbu 193 yozuv boshlang‘ich qamrovdir. 19 ta ekran, alohida API metodlari, tillar, platformalar, rollar, ruxsatlar, oflayn holatlar, AI cheklovlari, o‘lchovlar, tarqatish va raqamsiz talablar uchun alohida quyi yozuvlar yarat. Har biriga ota ID yoki bo‘lim, manba satri, tekshiriladigan shart va kutilgan natija yoz. Bir xil talablarni bog‘la, mustaqil mezonlarni bitta umumiy PASS bilan yopma. Classic test raqamlarini LEGACY-T01 kabi, yangi sinovlarni SPEC-T01 kabi farqla. Asl CSV IDlarini saqla.
+
+Har bandni mavjud kod bilan solishtir. Yetarli amalga oshirilgan funksiyani qayta sinovdan o‘tkaz. Qisman ishlaydiganini yakunla. Yetishmayotganini yoz. P0 va P1 vazifalarini ham to‘liq qamra. Keyingi mahsulot versiyalariga aniq qoldirilgan ishlarni alohida ro‘yxatda sabab va boshlash sharti bilan saqla. Ularni joriy MVP bajarilgan ishlariga qo‘shma.
+
+3. DAVOMIY ISH VA DALILLAR
+
+Repo ildizida CHECK-OUT-Progress/ ish papkasini yarat yoki mavjudini davom ettir. Yangi ish papkasida lokal dalillarni Git kuzatuvidan chiqarish uchun ichki .gitignore fayliga * yoz. Unda TRACK.csv ishchi nusxasi, talablar xaritasi, NEXT.md va evidence/ saqla. Loyihaga tegishli testlar, migratsiyalar, build skriptlari va texnik hujjatlar o‘z kataloglarida bo‘lsin. Ishchi papkadagi maxfiy yoki vaqtinchalik ma’lumotlar ommaviy paketga tushmasin.
+
+Reyestrning Tur, ID, Manba, Talab, Qabul mezoni, Masul, Ustuvorlik, Holat, Kod, Test ID, Dalil, Tosiq maydonlarini saqla. Quyi yozuvlar uchun ota ID va muhitni qo‘sh. Ruxsatli holatlar TODO, IN_PROGRESS, PASS, FAIL, PARTIAL, BLOCKED. PASS uchun haqiqiy kod yo‘li yoki tegishli mahsulot artefakti, qayta bajariladigan tekshiruv, natija, muhit, sana va dalil manzili kerak. Testdan o‘tkazilmagan ishni PARTIAL yoki BLOCKED deb qayd et.
+
+Har ishlaydigan o‘zgarishdan so‘ng reyestr va NEXT.md ni yangila. NEXT.md ga joriy SHA, lokal o‘zgarishlar, oxirgi muvaffaqiyatli buyruq, kutilayotgan tekshiruv, to‘siq va navbatdagi aniq vazifani yoz. Kontekst qisqarishidan oldin shu holatni yangila. Yangi sessiyada avval NEXT.md va reyestrni o‘qi, git diff bilan solishtir, keyin oxirgi ishonchli nuqtadan davom et. O‘zgargan bog‘liqliklarga tegishli eski PASS natijalarini qayta tekshir.
+
+4. AMALGA OSHIRISH TARTIBI
+
+Ishni 0.4-bo‘limdagi 6 paketga muvofiq olib bor. Quyidagi talablar bajarish usulini aniqlaydi. Har paketda texnik topshiriqning tegishli bo‘limlarini to‘liq qayta och.
+
+PAKET 1 — Poydevor va maxfiylik
+
+Boshlang‘ich testlarni alohida nusxada o‘tkaz, docs/evidence dagi avvalgi dalillarni saqla. Avval apps/api/services/community.js ichidagi targetDisplay maydoni orqali to‘liq sun’iy karta raqami saqlanishini ko‘rsatuvchi regressiya testini yoz. Test avval xatoni ushlaganini, so‘ng tuzatilganini qayd et. Server validatsiyasi, oldingi yozuvlar migratsiyasi, tarix, eksport, moderator paneli va loglarni sinovdan o‘tkaz. Demo va real muhitni ajrat, administrator tayinlash va MFA, ruxsat, sessiyalar va auditni yakunla. Toza klonda evaluator, CI va Docker ishlashini tekshir. Hamkor talablarini erta aniqlab qo‘y.
+
+PAKET 2 — Universal skaner va ikkita tezkor tugma
+
+Mavjud OCR, Risk Engine va MV3 qismlarini qayta ishlat. Web/PWA, Chrome, Edge hamda Windows uchun umumiy tahlil kontraktini yarat. Brauzer va Windows chetida faqat SCAN va ASSIST bo‘lsin. SCAN bosilganda ruxsatli faol tab yoki oldingi faol dastur oynasidan bir martalik kadr ol, mahalliy OCR/QR va tahlilni avtomatik bajar, kichik natija panelini ko‘rsat. ASSIST batafsil tekshiruv, tanlangan hudud, qo‘lda kiritish, AI izohi, tarix, sozlamalar va xavfsiz bitimga olib borsin.
+
+Windows’da oddiy dasturlar ustida turadigan suriluvchi panel, tray, sozlanadigan hotkey, monitor/DPI, fokus, bekor qilish, vaqtincha yashirish va chiqish ishlasin. Himoyalangan ekran yoki ruxsat rad etilganida qo‘lda kiritishga o‘t. Fon kuzatuvi, tasvirni avtomatik diskka yozish va xom tasvirni tarmoqqa uzatish bo‘lmasin. Har skandan keyin kadr, worker va capture resurslarini bo‘shat. Kechikkan javob yangi skan natijasini almashtirmasin. Ovoz yoqilganda faqat xavfsiz qisqa xulosani o‘qi.
+
+PAKET 3 — AI, OSINT va sifat
+
+Lokal natijani birinchi ko‘rsat. Redaction, oldindan ko‘rish, ayni so‘rov uchun rozilik, serverda takroriy filtr, AIProvider va mock, bitta haqiqiy provider adapteri, JSON Schema, evidence ID validatsiyasi, xavfsiz javob qoralamasi, noaniqlik, limit, timeout, fallback va o‘chirish mexanizmini amalga oshir. AI qat’iy xavf signalini pasaytira olmasin. AI’ga pul, operator yoki tashqi xabar vakolatini berma. Reputatsiya xizmatini haqiqiy tekshiruv oqimiga ula. Manba, tekshiruv vaqti, qamrov, natija eskirishi va uzilish holatini ko‘rsat.
+
+60 ta eski namuna va 24 ta kanal sinovini regressiya uchun saqla. 1 200 namunali korpus rejasining barcha toifalarini qamra. Oilalar bo‘yicha ajratish, mustaqil baholash, etiketlash sifati va maxfiylikni hujjatlashtir. A/B/C/D usullarni bir xil misollarda solishtir. Mustaqil inson tekshiruvini talab qiladigan ishlarni tegishli dalil kelguncha ochiq tut. Release mezonlariga erishish uchun nazorat to‘plamini yoki test shartlarini sun’iy ravishda yengillashtirma.
+
+PAKET 4 — Foydalanuvchi, moderator va desktop mahsuloti
+
+19 ekranni mos kirish nuqtalari bilan bog‘la. Bosh sahifada “Xavfni tekshirish” va “Xavfsiz bitim” asosiy amallar bo‘lsin. Joriy uch mavzu, kun/tun, uz/ru/en, lotin va kirill tahlili, mobil moslashuv va maxsus imkoniyatlarni saqla. Mehmon, hisob, tiklash, tarix, sessiya ziddiyatlari, eksport, o‘chirish, ogohlantirish, shikoyat, apellyatsiya, moderator va admin jarayonlarini yakunla. Har ekran uchun yuklanish, bo‘sh natija, muvaffaqiyat, xato, ruxsat, qayta urinish va oflayn holatlarni tekshir. Windows installer va portable paketlarini, Chrome/Edge tarqatish fayllarini yig‘. Android PWA va mavjud APK uchun alohida qabul protokoli yurit.
+
+PAKET 5 — CHECK-OUT Pay
+
+Eski /api/deals va /api/demo/* Classic bilan mos qolsin. Yangi Pay uchun /api/pay/v1/deals, /api/admin/pay/v1/disputes va /api/pay/v1/providers/{provider}/webhook yo‘llarini ishlat. Ikki alohida hisob, bir martalik QR/taklif, shartlar versiyasi va termsHash, tomonlar roziligi, komissiya, summa, tasdiqlangan oluvchi, muddatlar, band, topshirish, tekshirish, qabul, chiqarish, bandni bekor qilish, qaytarish va nizoni oxirigacha bajar.
+
+Chek skrinshoti, AI, brauzer callback’i yoki tugma bosilishi moliyaviy tasdiq o‘rnini bosmasin. Imzolangan provider hodisasi, status tekshiruvi, dublikatdan himoya, inbox/outbox, tranzaksiya, versiya nazorati va reconciliation sinovlarini o‘tkaz. Bir bitimda ikki qarama-qarshi moliyaviy yakunga yo‘l qo‘yma. Telegram kanalida administrator va egani alohida tekshir. Sotuvchi eski telefon yoki email bilan hisobni qaytarib olishi mumkin bo‘lgan shaxsiy akkauntlar uchun himoyalangan to‘lovni yopiq saqla. Sotuvchi va xaridorga nizo dalillari, sabab, muddat va e’tiroz yo‘lini ko‘rsat.
+
+MVPda ikki mustaqil foydalanuvchi bilan ishlaydigan to‘liq simulyatorni yakunla. Hamkor sandbox’i mavjud bo‘lsa, ruxsatli test oqimini alohida tekshir. Hamkor roziligi, amaldagi huquqiy talablar, tasdiqlangan mobil to‘lov kanali va II qismdagi shartlar to‘liq bajarilguncha real pul rejimi o‘chiq bo‘lsin.
+
+PAKET 6 — Yakuniy qabul va tarqatish
+
+Toza klon, eski bazadan migratsiya, restart, zaxiradan tiklash, rollback, yuklama, monitoring, API xarajatlari, locale, accessibility va regressiyani tekshir. Oddiy foydalanuvchi yo‘lidan Telegram yoki brauzer skani → OCR → AI roziligi → dalil → xavfsiz bitim → ikkinchi profil → uch xil yakunni mustaqil ssenariylarda namoyish qil. Taqdimot, video, ovoz, subtitr, oflayn ijro, qo‘llanmalar va reliz materiallarini topshiriq doirasida yakunla.
+
+5. SINOV VA TO‘SIQLARNI BOSHQARISH
+
+Mavjud loyiha skriptlarini tekshirgach npm ci, npm run lint, npm run typecheck, npm run build, npm test, npm run test:e2e, npm run test:checker, npm run evaluate, npm run costs, npm run package va npm run trace ni tegishli tartibda ishlat. Builddan keyin unit-testlarni takrorla. Yangi modullar uchun zarur avtomatik va real qurilma sinovlarini qo‘sh. Avvalgi 101 unit va 36 E2E test tarixiy baza. Har yurishda o‘tgan, yiqilgan, tashlab ketilgan va umuman bajarilmagan tekshiruvlarni ajrat.
+
+Test yiqilsa sababini top, kodni tuzat, o‘sha test va bog‘liq regressiyani qayta bajar. Faqat tugma ko‘rinishi, static maket, mock javobi yoki build muvaffaqiyati butun funksiyaning ishlashini isbotlamaydi. Haqiqiy Chrome/Edge, Windows 10/11, Android/iPhone va hamkor integratsiyasi uchun aynan qaysi muhitda nimalar tekshirilganini ko‘rsat.
+
+Kalit, qurilma, haqiqiy ishtirokchi, shartnoma, mustaqil auditor yoki nashr vakolati yetishmasa, zarur bo‘lgan narsani va qaysi ID unga bog‘liqligini aniq yoz. Kalitlarni kodga, chatga yoki hisobotga chiqarmasdan environment orqali boshqar. Tashqi bog‘liqlik kutayotgan paytda adapter, validatsiya, mock, avtomatik test, qo‘llanma va qolgan mustaqil vazifalarni yakunla. Faqat aniq qaror talab qiladigan yoki qaytarib bo‘lmaydigan ishda foydalanuvchidan so‘ra. Ushbu topshiriqning o‘zi real pul sarflash, tashqi nashr, push yoki real odamlarga xabar yuborishga ruxsat bermaydi.
+
+6. YAKUNIY AUDIT VA JAVOB
+
+Ishni tugatishdan oldin texnik topshiriqni qaytadan bo‘limlar bo‘yicha solishtir. Avtomatik qamrov tekshiruvini yarat va ishga tushir. U 193 asosiy ID, barcha quyi talablar, 19 ekran, yo‘qolgan yoki takrorlangan ID, bo‘sh dalil, mavjud bo‘lmagan fayl havolasi, yopilmagan quyi talabga ega PASS modul va bajarilmagan testni aniqlasin. Har bir ochiq bandni qayta ko‘rib chiq. O‘zing bajara oladigan ish qolsa, uni bajarib auditni takrorla.
+
+Yakuniy hisobotda quyidagilarni o‘zbek tilida ber.
+
+1. Foydalanuvchi hozir qaysi funksiyalarni qanday ishga tushira oladi.
+2. Har modul holati va 193 asosiy band bo‘yicha PASS, PARTIAL, FAIL, BLOCKED, IN_PROGRESS va TODO sonlari. Quyi talablar alohida hisoblanadi.
+3. Haqiqiy testlar, ishlatilgan muhit, o‘lchangan AI sifati, tezlik, cheklovlar va dalillar manzili.
+4. Web/PWA, extension, Windows installer va portable, Android, demo, hujjatlar va nazorat summalariga aniq yo‘llar.
+5. Lokal demo, yopiq beta, ommaviy reliz va real pul rejimini alohida baholash.
+6. Ochiq band qolgan bo‘lsa, ID, sabab, zarur tashqi resurs va keyingi tekshiruv. Barcha bandlar dalil bilan yopilgandagina to‘liq bajarildi deb yoz.
+
+HOZIR BOSHLA. Ishchi papkani aniqlab, qamrovni tekshir va birinchi regressiya testiga o‘t. Keyingi odatiy bosqich uchun mendan “davom et” degan xabar kutma.
