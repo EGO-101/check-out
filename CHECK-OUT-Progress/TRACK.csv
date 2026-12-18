@@ -29,23 +29,23 @@ Vazifa,MVP-003,TECHNICAL-SPEC.md:802,Demo/production ma’lumot chegarasi,Demo r
 Vazifa,MVP-004,TECHNICAL-SPEC.md:803,Admin xavfsiz bootstrap va MFA,"Rol salbiy testi, MFA login",Backend,P0,TODO,,,,,,,
 Vazifa,MVP-005,TECHNICAL-SPEC.md:804,Toza clone va eval dataset,GitHub clone’dan barcha buyruqlar ishlaydi,QA,P0,TODO,,,,,,,
 Vazifa,MVP-006,TECHNICAL-SPEC.md:805,"CI, Docker va staging","Green workflow, health, HTTPS smoke",Backend,P0,TODO,,,,,,,
-Vazifa,MVP-007,TECHNICAL-SPEC.md:806,"Segment ajratish, redaction, placeholder",PAN/OTP/PII sentinel to‘plami,Backend + frontend,P0,TODO,,,,,,,
-Vazifa,MVP-008,TECHNICAL-SPEC.md:807,AI consent va oldindan ko‘rish,Rozilik bo‘lmasa egress 0,Frontend,P0,TODO,,,,,,,
-Vazifa,MVP-009,TECHNICAL-SPEC.md:808,AIProvider va Mock,"Timeout, invalid va result fixture test",Backend,P0,TODO,,,,,,,
-Vazifa,MVP-010,TECHNICAL-SPEC.md:809,Bitta real AI provider,"Sintetik live contract test, cost metadata",Backend,P0,TODO,,,,,,,
-Vazifa,MVP-011,TECHNICAL-SPEC.md:810,Schema va evidence validator,Asossiz output va ID rad qilinadi,Backend,P0,TODO,,,,,,,
+Vazifa,MVP-007,TECHNICAL-SPEC.md:806,"Segment ajratish, redaction, placeholder",PAN/OTP/PII sentinel to‘plami,Backend + frontend,P0,PASS,"packages/ai-contract/contract.js (redactText, buildSegments, residualSecrets)",tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,,,"Linux, Node 22.23.5",2026-12-18
+Vazifa,MVP-008,TECHNICAL-SPEC.md:807,AI consent va oldindan ko‘rish,Rozilik bo‘lmasa egress 0,Frontend,P0,PARTIAL,"apps/api/services/ai-analysis.js (consent + server re-check, egress 0)",tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,UI oldindan ko‘rish ekrani hali ulanmagan,,"Linux, Node 22.23.5",2026-12-18
+Vazifa,MVP-009,TECHNICAL-SPEC.md:808,AIProvider va Mock,"Timeout, invalid va result fixture test",Backend,P0,PASS,"apps/api/services/ai-providers/mock.js; ai-analysis.js (deadline, retry, fallback)",tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,,,"Linux, Node 22.23.5",2026-12-18
+Vazifa,MVP-010,TECHNICAL-SPEC.md:809,Bitta real AI provider,"Sintetik live contract test, cost metadata",Backend,P0,PARTIAL,apps/api/services/ai-providers/hosted.js,tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,BLOCKED: CHECKOUT_AI_API_KEY yo‘q — jonli kontrakt testi bajarilmadi,,"Linux, Node 22.23.5",2026-12-18
+Vazifa,MVP-011,TECHNICAL-SPEC.md:810,Schema va evidence validator,Asossiz output va ID rad qilinadi,Backend,P0,PASS,"packages/ai-contract/contract.js (RESPONSE_SCHEMA, validateResponse)",tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,,,"Linux, Node 22.23.5",2026-12-18
 Vazifa,MVP-012,TECHNICAL-SPEC.md:811,Prompt va guidance katalogi,"Reviewer tasdig‘i, versiya va rollback",Product + QA,P0,TODO,,,,,,,
-Vazifa,MVP-013,TECHNICAL-SPEC.md:812,Decision Engine fusion,Dublikat va downgrade testlari,Backend,P0,TODO,,,,,,,
-Vazifa,MVP-014,TECHNICAL-SPEC.md:813,AI natija UI va draft,Local/AI/partial/fallback ekranlar,Frontend,P0,TODO,,,,,,,
+Vazifa,MVP-013,TECHNICAL-SPEC.md:812,Decision Engine fusion,Dublikat va downgrade testlari,Backend,P0,PASS,packages/risk/fusion.js,tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,,,"Linux, Node 22.23.5",2026-12-18
+Vazifa,MVP-014,TECHNICAL-SPEC.md:813,AI natija UI va draft,Local/AI/partial/fallback ekranlar,Frontend,P0,PARTIAL,contract.js safeDraft + LOCAL_REPLY,tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,Natija ekranida AI holatlari UI hali yo‘q,,"Linux, Node 22.23.5",2026-12-18
 Vazifa,MVP-015,TECHNICAL-SPEC.md:814,Google Web Risk yoki tasdiqlangan manba,"Hit/miss/timeout/quota/cache, source metadata",Backend,P0,TODO,,,,,,,
 Vazifa,MVP-016,TECHNICAL-SPEC.md:815,Mahalliy rasm/QR OSINT,"Local decode, URL avtomatik ochilmaydi",Frontend,P1,TODO,,,,,,,
 Vazifa,MVP-017,TECHNICAL-SPEC.md:816,OCR tasdiqlash va preprocess,Tiniq/xira/rotated synthetic suite,Frontend,P0,TODO,,,,,,,
 Vazifa,MVP-018,TECHNICAL-SPEC.md:817,1 200 record maqsadli corpus,"Split, family, 2 annotator va holdout",QA + product,P0,TODO,,,,,,,
 Vazifa,MVP-019,TECHNICAL-SPEC.md:818,Eval harness va provider benchmark,"A/B/C natijalari, til va sinf kesimi",Backend + QA,P0,TODO,,,,,,,
-Vazifa,MVP-020,TECHNICAL-SPEC.md:819,AI adversarial va privacy suite,"Sentinel testlar, release generatsiya",QA + xavfsizlik,P0,TODO,,,,,,,
+Vazifa,MVP-020,TECHNICAL-SPEC.md:819,AI adversarial va privacy suite,"Sentinel testlar, release generatsiya",QA + xavfsizlik,P0,PARTIAL,"tests/unit/ai-gateway.test.mjs (injection, sentinel)",tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,Kengaytirilgan adversarial to‘plam va release generatsiya yo‘q,,"Linux, Node 22.23.5",2026-12-18
 Vazifa,MVP-021,TECHNICAL-SPEC.md:820,Sessiya Intelligence,Identity mismatch + ownership tests,Frontend + backend,P0,TODO,,,,,,,
 Vazifa,MVP-022,TECHNICAL-SPEC.md:821,Report moderation va anti-abuse,"Duplicate, appeal, concurrency tests",Backend + product,P0,TODO,,,,,,,
-Vazifa,MVP-023,TECHNICAL-SPEC.md:822,"AI config, health va limits","Role checks, kill switch va rollback",Backend + frontend,P0,TODO,,,,,,,
+Vazifa,MVP-023,TECHNICAL-SPEC.md:822,"AI config, health va limits","Role checks, kill switch va rollback",Backend + frontend,P0,PASS,ai-analysis.js config/rollback/metrics; server /api/admin/ai/*,tests/unit/ai-gateway.test.mjs,CHECK-OUT-Progress/evidence/AI/ai-gateway-test.txt,,,"Linux, Node 22.23.5",2026-12-18
 Vazifa,MVP-024,TECHNICAL-SPEC.md:823,Account recovery va privacy center,Login/logout/revoke/export/delete,Backend + frontend,P0,TODO,,,,,,,
 Vazifa,MVP-025,TECHNICAL-SPEC.md:824,PWA va mobil qurilma testlari,Real Android/iPhone protokoli,Frontend + QA,P0,TODO,,,,,,,
 Vazifa,MVP-026,TECHNICAL-SPEC.md:825,Real Chrome/Edge ikki tugmali kengaytma,Toza profilda tab/scan/OCR/result/cancel/permission,Frontend + QA,P0,TODO,,,,,,,

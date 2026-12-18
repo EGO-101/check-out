@@ -1,0 +1,78 @@
+TAP version 13
+# (node:7458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [MVP-007][A] PAN/OTP/PII sentinels are replaced by typed placeholders; nothing residual
+ok 1 - [MVP-007][A] PAN/OTP/PII sentinels are replaced by typed placeholders; nothing residual
+  ---
+  duration_ms: 8.34064
+  type: 'test'
+  ...
+# Subtest: [MVP-008][MVP-011] request validator refuses residual secrets and malformed segments
+ok 2 - [MVP-008][MVP-011] request validator refuses residual secrets and malformed segments
+  ---
+  duration_ms: 0.289377
+  type: 'test'
+  ...
+# Subtest: [MVP-011] response: extra fields, bad enums and invented evidence are rejected
+ok 3 - [MVP-011] response: extra fields, bad enums and invented evidence are rejected
+  ---
+  duration_ms: 0.637439
+  type: 'test'
+  ...
+# Subtest: [MVP-014] unsafe reply drafts are replaced by the approved local template
+ok 4 - [MVP-014] unsafe reply drafts are replaced by the approved local template
+  ---
+  duration_ms: 0.290762
+  type: 'test'
+  ...
+# Subtest: [MVP-013] fusion: AI never downgrades, duplicates merge, AI alone tops at caution, no AI LOW on unknown
+ok 5 - [MVP-013] fusion: AI never downgrades, duplicates merge, AI alone tops at caution, no AI LOW on unknown
+  ---
+  duration_ms: 0.44989
+  type: 'test'
+  ...
+# Subtest: [MVP-008] no consent → 422 and zero provider calls; residual secret → 422 and zero calls
+ok 6 - [MVP-008] no consent → 422 and zero provider calls; residual secret → 422 and zero calls
+  ---
+  duration_ms: 23.481836
+  type: 'test'
+  ...
+# Subtest: [MVP-009][M04] consented masked request → validated observations, evidence IDs exist, metadata only stored
+ok 7 - [MVP-009][M04] consented masked request → validated observations, evidence IDs exist, metadata only stored
+  ---
+  duration_ms: 4.076603
+  type: 'test'
+  ...
+# Subtest: [MVP-009][A] failures: timeout, invalid schema, invented evidence, refusal, unsafe draft → safe fallbacks
+ok 8 - [MVP-009][A] failures: timeout, invalid schema, invented evidence, refusal, unsafe draft → safe fallbacks
+  ---
+  duration_ms: 2022.905215
+  type: 'test'
+  ...
+# Subtest: [MVP-023] admin kill switch, roles, rollback, metrics; quota → 429 with Retry-After
+ok 9 - [MVP-023] admin kill switch, roles, rollback, metrics; quota → 429 with Retry-After
+  ---
+  duration_ms: 152.015464
+  type: 'test'
+  ...
+# Subtest: [MVP-020] prompt injection inside chat is data: model output still validated, cannot add level or links
+ok 10 - [MVP-020] prompt injection inside chat is data: model output still validated, cannot add level or links
+  ---
+  duration_ms: 3.811276
+  type: 'test'
+  ...
+# Subtest: [MVP-010] hosted provider: env-only key, host allowlist, store:false and strict schema in request (no network)
+ok 11 - [MVP-010] hosted provider: env-only key, host allowlist, store:false and strict schema in request (no network)
+  ---
+  duration_ms: 0.94765
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2308.047944

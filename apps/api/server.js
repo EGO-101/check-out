@@ -17,6 +17,9 @@ import { History } from './services/history.js';
 import { Community } from './services/community.js';
 import { Admin } from './services/admin.js';
 import { ScanService } from './services/scan.js';
+import { AiAnalysis } from './services/ai-analysis.js';
+import { MockProvider } from './services/ai-providers/mock.js';
+import { providerFromEnv } from './services/ai-providers/hosted.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -35,7 +38,7 @@ MIME['.mp4'] = 'video/mp4';
 MIME['.woff2'] = 'font/woff2';
 
 /**
- * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, allowPublic?:boolean, publicOrigin?:string}} [opt]
+ * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, allowPublic?:boolean, publicOrigin?:string}} [opt]
  */
 export async function startServer(opt = {}) {
   const host = opt.host ?? process.env.CHECKOUT_HOST ?? '127.0.0.1';
@@ -61,6 +64,10 @@ export async function startServer(opt = {}) {
   const community = new Community(db);
   const admin = new Admin(db);
   const scans = new ScanService({ reputation, admin });
+  // AI provider: explicit option (tests) → env (real provider) → mock only when CHECKOUT_AI_PROVIDER=mock → none (LOCAL mode).
+  const aiProvider = opt.aiProvider !== undefined ? opt.aiProvider : (providerFromEnv() ?? (process.env.CHECKOUT_AI_PROVIDER === 'mock' ? new MockProvider() : null));
+  const ai = new AiAnalysis(db, { provider: aiProvider, log });
+  const aiLimiter = createRateLimiter(opt.aiRateLimit ?? { limit: 20, windowMs: 60_000 });
   reputation.seed();
   community.seedAlerts();
   const bootAdmin = process.env.CHECKOUT_ADMIN_LOGIN;
@@ -88,6 +95,7 @@ export async function startServer(opt = {}) {
       const err = e instanceof AppError ? e : new AppError(500, 'internal', 'Ichki xato. Qayta urinib ko‘ring.', true);
       if (!(e instanceof AppError)) log({ level: 'error', event: 'unhandled', correlationId: corr, message: String(e?.code || 'error') });
       if (err.status >= 500) { try { admin.logError(routeTemplate(req.url || ''), err.code, err.status, corr); } catch { /* db closed */ } }
+      if (/** @type {any} */ (err).retryAfter && !res.headersSent) res.setHeader('Retry-After', String(/** @type {any} */ (err).retryAfter));
       sendJson(res, err.status, { code: err.code, message: err.message, correlationId: corr, retryable: err.retryable });
     }).finally(() => {
       log({ level: 'info', event: 'http', method: req.method, route: routeTemplate(req.url || ''), status: res.statusCode, ms: Date.now() - t0, correlationId: corr });
@@ -171,6 +179,13 @@ export async function startServer(opt = {}) {
     if (p === '/api/scan' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { result: await scans.run(body) }); }
     if (p === '/api/reputation' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { results: await scans.lookup(body?.items) }); }
     if (p === '/api/alerts' && method === 'GET') return sendJson(res, 200, { alerts: community.alerts() });
+    if (p === '/api/ai/status' && method === 'GET') return sendJson(res, 200, { ai: ai.status() });
+    if (p === '/api/ai/analyse' && method === 'POST') {
+      limit(aiLimiter, req, res);
+      const s = accounts.session(readUserCookie(req));
+      if (s) checkCsrf(req, s.csrf);
+      return sendJson(res, 200, { ai: await ai.analyse(body, { userId: s ? s.userId : null, ip: req.socket.remoteAddress || 'local' }) });
+    }
     if (p === '/api/reports' && method === 'POST') {
       limit(reportLimiter, req, res);
       const s = accounts.session(readUserCookie(req));
@@ -217,6 +232,10 @@ export async function startServer(opt = {}) {
     if ((m = p.match(/^\/api\/admin\/fixtures\/(\d+)$/)) && method === 'DELETE') { reputation.removeFixture(Number(m[1])); admin.audit(s.userId, 'fixture.remove', m[1]); return sendJson(res, 200, { fixtures: reputation.listFixtures() }); }
     if (p === '/api/admin/alerts' && method === 'POST') { const id = community.addAlert(s.userId, body); admin.audit(s.userId, 'alert.add', id); return sendJson(res, 201, { alerts: community.alerts() }); }
     if ((m = p.match(/^\/api\/admin\/alerts\/(A-[0-9a-z-]+)$/)) && method === 'DELETE') { community.archiveAlert(m[1]); admin.audit(s.userId, 'alert.archive', m[1]); return sendJson(res, 200, { alerts: community.alerts() }); }
+    if (p === '/api/admin/ai/config' && method === 'GET') return sendJson(res, 200, { config: ai.config(), status: ai.status() });
+    if (p === '/api/admin/ai/config' && method === 'PUT') { const c = ai.saveConfig(s.userId, body); admin.audit(s.userId, 'ai.config', JSON.stringify(c).slice(0, 200)); return sendJson(res, 200, { config: c, status: ai.status() }); }
+    if (p === '/api/admin/ai/config/rollback' && method === 'POST') { const c = ai.rollback(s.userId); admin.audit(s.userId, 'ai.rollback', ''); return sendJson(res, 200, { config: c, status: ai.status() }); }
+    if (p === '/api/admin/ai/metrics' && method === 'GET') return sendJson(res, 200, { metrics: ai.metrics() });
     if (p === '/api/admin/audit' && method === 'GET') return sendJson(res, 200, { audit: admin.auditList() });
     if (p === '/api/admin/errors' && method === 'GET') return sendJson(res, 200, { errors: admin.errors() });
     if (p === '/api/admin/users' && method === 'GET') return sendJson(res, 200, { users: admin.users() });
@@ -279,7 +298,7 @@ export async function startServer(opt = {}) {
   log({ level: 'info', event: 'listening', port, webRoot: path.basename(webRoot) });
   if (publicOrigin) origin = publicOrigin;
   return {
-    port, origin, engine, db, payment, accounts, admin, reputation,
+    port, origin, engine, db, payment, accounts, admin, reputation, ai,
     close: () => new Promise((r) => { clearInterval(cleanup); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
   };
 }
@@ -329,7 +348,7 @@ function listen(server, host, port) {
   });
 }
 
-const PLATFORM_ROUTES = new Set(['/api/config', '/api/scan', '/api/reputation', '/api/alerts', '/api/reports']);
+const PLATFORM_ROUTES = new Set(['/api/config', '/api/scan', '/api/reputation', '/api/alerts', '/api/reports', '/api/ai/status', '/api/ai/analyse']);
 
 function routeTemplate(u) {
   return u.split('?')[0].replace(/D-[a-f0-9]{12}/g, ':deal').replace(/N-[a-f0-9]{10}/g, ':dispute').replace(/scenarios\/[^/]+$/, 'scenarios/:key')

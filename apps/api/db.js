@@ -254,6 +254,26 @@ CREATE TABLE error_logs (
       for (const r of db.prepare('SELECT id, detail FROM audit_logs').all()) upAud.run(maskPan(r.detail), Number(r.id));
     },
   },
+  {
+    // AI Gateway: metadata only (no prompts, no answers, no raw text); versioned config for rollback.
+    id: '006_ai',
+    sql: `
+CREATE TABLE ai_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL, promptVersion TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('ok','partial','refused','invalid','timeout','error','blocked')),
+  ms INTEGER NOT NULL DEFAULT 0, rejected INTEGER NOT NULL DEFAULT 0,
+  tokensIn INTEGER NOT NULL DEFAULT 0, tokensOut INTEGER NOT NULL DEFAULT 0,
+  at INTEGER NOT NULL
+);
+CREATE INDEX ai_runs_actor ON ai_runs(actor, at);
+CREATE INDEX ai_runs_at ON ai_runs(at);
+CREATE TABLE model_config_versions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  config TEXT NOT NULL, createdBy TEXT, createdAt INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /**
