@@ -1,0 +1,522 @@
+{
+  "generatedAt": "2026-12-18T10:18:51.956Z",
+  "dataset": "SINOV-60.json",
+  "datasetSha256": "70f2250b075c81b61446c1e8d061e8a28ac9e4290028c8f813671a8348a671ee",
+  "freeze": {
+    "frozenAt": "2026-12-18T10:18:51.929Z",
+    "datasetSha256": "70f2250b075c81b61446c1e8d061e8a28ac9e4290028c8f813671a8348a671ee",
+    "analysisVersion": "checkout-analysis 2.1.0",
+    "ruleHash": "eded238f11b16eef2de9418d8523471be5196013b366a56d03dd78959aaa7b10",
+    "ruleFiles": [
+      "packages/analysis/analyse.js",
+      "packages/analysis/normalize.js"
+    ],
+    "lockfileSha256": "744296ce480dcd5cf5392858650be886190d11c34d119731a001fc4df92c82a4",
+    "node": "v22.23.5",
+    "firstControlRunRuleHash": "804c8eb70bbae94d300bea56d772662cc19c81977106254794a0b19bc9e88aa5"
+  },
+  "currentRuleHash": "eded238f11b16eef2de9418d8523471be5196013b366a56d03dd78959aaa7b10",
+  "independent": false,
+  "note": "DIQQAT: qoidalar birinchi nazorat yurgizilganidan keyin o‘zgargan — bu nazorat natijasi mustaqil emas.",
+  "caution": "Kichik sintetik namuna (har yozuvda 12). Bir xato ≈ 16,7 foiz punkt. Keng aholi haqida xulosa qilinmaydi. Qoidalar o‘qitilgan AI emas.",
+  "working": [
+    {
+      "method": "analyser",
+      "script": "lotin",
+      "n": 18,
+      "positives": 9,
+      "negatives": 9,
+      "TP": 9,
+      "TN": 9,
+      "FP": 0,
+      "FN": 0,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0,
+      "missOrNoResultRate": 0,
+      "coverage": 1,
+      "pairsBothCorrect": 9,
+      "pairs": 9,
+      "errors": []
+    },
+    {
+      "method": "analyser",
+      "script": "kirill",
+      "n": 18,
+      "positives": 9,
+      "negatives": 9,
+      "TP": 9,
+      "TN": 9,
+      "FP": 0,
+      "FN": 0,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0,
+      "missOrNoResultRate": 0,
+      "coverage": 1,
+      "pairsBothCorrect": 9,
+      "pairs": 9,
+      "errors": []
+    },
+    {
+      "method": "keywords",
+      "script": "lotin",
+      "n": 18,
+      "positives": 9,
+      "negatives": 9,
+      "TP": 8,
+      "TN": 3,
+      "FP": 6,
+      "FN": 1,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0.667,
+      "missRate": 0.111,
+      "missOrNoResultRate": 0.111,
+      "coverage": 1,
+      "pairsBothCorrect": 2,
+      "pairs": 9,
+      "errors": [
+        {
+          "pair": "14",
+          "case": "bosim",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "12",
+          "case": "apostrof",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "06",
+          "case": "ish_vaqti",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "02",
+          "case": "savol",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "09",
+          "case": "chegirma",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "01",
+          "case": "muddat",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "04",
+          "case": "qaytarish",
+          "expected": false,
+          "got": true
+        }
+      ]
+    },
+    {
+      "method": "keywords",
+      "script": "kirill",
+      "n": 18,
+      "positives": 9,
+      "negatives": 9,
+      "TP": 3,
+      "TN": 8,
+      "FP": 1,
+      "FN": 6,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0.111,
+      "missRate": 0.667,
+      "missOrNoResultRate": 0.667,
+      "coverage": 1,
+      "pairsBothCorrect": 2,
+      "pairs": 9,
+      "errors": [
+        {
+          "pair": "27",
+          "case": "imlo",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "17",
+          "case": "savol",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "21",
+          "case": "ish_vaqti",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "24",
+          "case": "chegirma",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "22",
+          "case": "harakat",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "19",
+          "case": "qaytarish",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "29",
+          "case": "bosim",
+          "expected": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "method": "context",
+      "script": "lotin",
+      "n": 18,
+      "positives": 9,
+      "negatives": 9,
+      "TP": 8,
+      "TN": 9,
+      "FP": 0,
+      "FN": 1,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0.111,
+      "missOrNoResultRate": 0.111,
+      "coverage": 1,
+      "pairsBothCorrect": 8,
+      "pairs": 9,
+      "errors": [
+        {
+          "pair": "14",
+          "case": "bosim",
+          "expected": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "method": "context",
+      "script": "kirill",
+      "n": 18,
+      "positives": 9,
+      "negatives": 9,
+      "TP": 3,
+      "TN": 9,
+      "FP": 0,
+      "FN": 6,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0.667,
+      "missOrNoResultRate": 0.667,
+      "coverage": 1,
+      "pairsBothCorrect": 3,
+      "pairs": 9,
+      "errors": [
+        {
+          "pair": "27",
+          "case": "imlo",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "17",
+          "case": "savol",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "24",
+          "case": "chegirma",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "22",
+          "case": "harakat",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "19",
+          "case": "qaytarish",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "29",
+          "case": "bosim",
+          "expected": true,
+          "got": false
+        }
+      ]
+    }
+  ],
+  "control": [
+    {
+      "method": "analyser",
+      "script": "lotin",
+      "n": 12,
+      "positives": 6,
+      "negatives": 6,
+      "TP": 4,
+      "TN": 6,
+      "FP": 0,
+      "FN": 2,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0.333,
+      "missOrNoResultRate": 0.333,
+      "coverage": 1,
+      "pairsBothCorrect": 4,
+      "pairs": 6,
+      "errors": [
+        {
+          "pair": "13",
+          "case": "sheva",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "08",
+          "case": "kontekst",
+          "expected": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "method": "analyser",
+      "script": "kirill",
+      "n": 12,
+      "positives": 6,
+      "negatives": 6,
+      "TP": 4,
+      "TN": 6,
+      "FP": 0,
+      "FN": 2,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0.333,
+      "missOrNoResultRate": 0.333,
+      "coverage": 1,
+      "pairsBothCorrect": 4,
+      "pairs": 6,
+      "errors": [
+        {
+          "pair": "23",
+          "case": "kontekst",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "28",
+          "case": "sheva",
+          "expected": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "method": "keywords",
+      "script": "lotin",
+      "n": 12,
+      "positives": 6,
+      "negatives": 6,
+      "TP": 5,
+      "TN": 4,
+      "FP": 2,
+      "FN": 1,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0.333,
+      "missRate": 0.167,
+      "missOrNoResultRate": 0.167,
+      "coverage": 1,
+      "pairsBothCorrect": 3,
+      "pairs": 6,
+      "errors": [
+        {
+          "pair": "13",
+          "case": "sheva",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "05",
+          "case": "yetkazish",
+          "expected": false,
+          "got": true
+        },
+        {
+          "pair": "15",
+          "case": "emoji",
+          "expected": false,
+          "got": true
+        }
+      ]
+    },
+    {
+      "method": "keywords",
+      "script": "kirill",
+      "n": 12,
+      "positives": 6,
+      "negatives": 6,
+      "TP": 1,
+      "TN": 6,
+      "FP": 0,
+      "FN": 5,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0.833,
+      "missOrNoResultRate": 0.833,
+      "coverage": 1,
+      "pairsBothCorrect": 1,
+      "pairs": 6,
+      "errors": [
+        {
+          "pair": "25",
+          "case": "registr",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "28",
+          "case": "sheva",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "30",
+          "case": "emoji",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "18",
+          "case": "inkor",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "20",
+          "case": "yetkazish",
+          "expected": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "method": "context",
+      "script": "lotin",
+      "n": 12,
+      "positives": 6,
+      "negatives": 6,
+      "TP": 4,
+      "TN": 6,
+      "FP": 0,
+      "FN": 2,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 0.333,
+      "missOrNoResultRate": 0.333,
+      "coverage": 1,
+      "pairsBothCorrect": 4,
+      "pairs": 6,
+      "errors": [
+        {
+          "pair": "13",
+          "case": "sheva",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "08",
+          "case": "kontekst",
+          "expected": true,
+          "got": false
+        }
+      ]
+    },
+    {
+      "method": "context",
+      "script": "kirill",
+      "n": 12,
+      "positives": 6,
+      "negatives": 6,
+      "TP": 0,
+      "TN": 6,
+      "FP": 0,
+      "FN": 6,
+      "Upos": 0,
+      "Uneg": 0,
+      "falseAlarmRate": 0,
+      "missRate": 1,
+      "missOrNoResultRate": 1,
+      "coverage": 1,
+      "pairsBothCorrect": 0,
+      "pairs": 6,
+      "errors": [
+        {
+          "pair": "25",
+          "case": "registr",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "23",
+          "case": "kontekst",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "28",
+          "case": "sheva",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "30",
+          "case": "emoji",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "18",
+          "case": "inkor",
+          "expected": true,
+          "got": false
+        },
+        {
+          "pair": "20",
+          "case": "yetkazish",
+          "expected": true,
+          "got": false
+        }
+      ]
+    }
+  ]
+}

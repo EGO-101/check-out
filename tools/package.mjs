@@ -32,8 +32,10 @@ const add = (/** @type {string} */ src, /** @type {string} */ dst) => {
 };
 add(path.join(root, 'dist', 'web'), 'CHECK-OUT-DEMO/web');
 add(path.join(root, 'dist', 'extension'), 'CHECK-OUT-DEMO/extension');
-for (const f of ['server.js', 'engine.js', 'db.js', 'adapters.js']) add(path.join(root, 'apps', 'api', f), `CHECK-OUT-DEMO/apps/api/${f}`);
-for (const f of ['terms.js', 'machine.js']) add(path.join(root, 'packages', 'deals', f), `CHECK-OUT-DEMO/packages/deals/${f}`);
+// The whole API (accounts, platform services, AI gateway, MFA) and every shared package it imports.
+add(path.join(root, 'apps', 'api'), 'CHECK-OUT-DEMO/apps/api');
+for (const pkg of fs.readdirSync(path.join(root, 'packages'))) add(path.join(root, 'packages', pkg), `CHECK-OUT-DEMO/packages/${pkg}`);
+add(path.join(root, 'prompts'), 'CHECK-OUT-DEMO/prompts');
 add(path.join(root, 'dist', 'BUILD.json'), 'CHECK-OUT-DEMO/BUILD.json');
 for (const f of ['README.md', 'THIRD_PARTY_NOTICES.md', '.env.example']) if (fs.existsSync(path.join(root, f))) add(path.join(root, f), `CHECK-OUT-DEMO/${f}`);
 for (const f of ['STATUS.md', 'TRACE.md', 'DECISIONS.md', 'privacy.md', 'pilot.md', 'architecture.md', 'openapi.json', 'costs.csv', 'qa.md', 'pitch.md', 'video.md', 'application.md']) {
@@ -97,8 +99,11 @@ console.log(`ZIP: ${path.relative(root, zipFile)} · ${files.length} fayl · ${(
 // ─ smoke test: extract into a path with spaces, run with a fresh data dir, loopback only
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'CHECK OUT smoke '));
 const winTar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
-const x = spawnSync(winTar, ['-xf', zipFile, '-C', tmp], { encoding: 'utf8' }); // independent unzip (bsdtar)
-if (x.status !== 0) throw new Error(`tar: ${x.stderr}`);
+// independent unzip: Windows bsdtar; elsewhere unzip (GNU tar cannot read ZIP)
+const x = process.platform === 'win32'
+  ? spawnSync(winTar, ['-xf', zipFile, '-C', tmp], { encoding: 'utf8' })
+  : spawnSync('unzip', ['-q', zipFile, '-d', tmp], { encoding: 'utf8' });
+if (x.status !== 0) throw new Error(`unzip: ${x.stderr || x.error}`);
 const appDir = path.join(tmp, 'CHECK-OUT-DEMO');
 const checks = [];
 const check = (/** @type {string} */ name, /** @type {boolean} */ ok) => { checks.push({ name, ok }); if (!ok) console.error(`✖ ${name}`); };

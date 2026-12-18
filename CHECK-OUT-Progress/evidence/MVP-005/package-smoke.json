@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-18T10:20:09.822Z",
+  "zip": "release/CHECK-OUT-DEMO.zip",
+  "files": 181,
+  "bytes": 17609429,
+  "sha256": "bce281de5706fd23bbd6c39d5cc75c990441ec1d33c099076f24000c6edb89bc",
+  "extractedTo": "«temp»/CHECK OUT smoke …/CHECK-OUT-DEMO (bo‘sh joyli yo‘l)",
+  "node": "v22.23.5",
+  "checks": [
+    {
+      "name": "extracted path has spaces",
+      "ok": true
+    },
+    {
+      "name": "no database or env in package",
+      "ok": true
+    },
+    {
+      "name": "extension manifest present",
+      "ok": true
+    },
+    {
+      "name": "launcher present",
+      "ok": true
+    },
+    {
+      "name": "health",
+      "ok": true
+    },
+    {
+      "name": "web page served from package",
+      "ok": true
+    },
+    {
+      "name": "vendor OCR assets served",
+      "ok": true
+    },
+    {
+      "name": "outcome released",
+      "ok": true
+    },
+    {
+      "name": "outcome refunded",
+      "ok": true
+    },
+    {
+      "name": "outcome disputed",
+      "ok": true
+    },
+    {
+      "name": "reset works",
+      "ok": true
+    },
+    {
+      "name": "released: one release",
+      "ok": true
+    },
+    {
+      "name": "refunded: one refund",
+      "ok": true
+    },
+    {
+      "name": "disputed: no money moved",
+      "ok": true
+    }
+  ],
+  "outcomes": {
+    "released": {
+      "state": "released",
+      "effects": {
+        "hold": 1,
+        "release": 1,
+        "refund": 0
+      }
+    },
+    "refunded": {
+      "state": "refunded",
+      "effects": {
+        "hold": 1,
+        "release": 0,
+        "refund": 1
+      }
+    },
+    "disputed": {
+      "state": "disputed",
+      "effects": {
+        "hold": 1,
+        "release": 0,
+        "refund": 0
+      }
+    }
+  },
+  "note": "Internetsiz: server faqat 127.0.0.1 da tinglaydi, tashqi so‘rov yo‘q. Toza Chrome profili va akkauntsizlik bu smoke’da emas, e2e va qo‘lda tekshiriladi."
+}
