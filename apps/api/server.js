@@ -48,7 +48,8 @@ export async function startServer(opt = {}) {
   // Public binding only on purpose (Docker / reverse proxy): CHECKOUT_ALLOW_PUBLIC=1 and a public origin.
   const allowPublic = opt.allowPublic ?? process.env.CHECKOUT_ALLOW_PUBLIC === '1';
   if (!['127.0.0.1', '::1', 'localhost'].includes(host) && !allowPublic) throw new Error('Faqat loopback manzil (127.0.0.1) ruxsat etilgan.');
-  const publicOrigin = opt.publicOrigin ?? process.env.CHECKOUT_PUBLIC_ORIGIN ?? '';
+  // Render.com sets RENDER_EXTERNAL_URL (https://<service>.onrender.com); an explicit origin always wins.
+  const publicOrigin = opt.publicOrigin ?? process.env.CHECKOUT_PUBLIC_ORIGIN ?? String(process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
   if (allowPublic && !['127.0.0.1', '::1', 'localhost'].includes(host) && !/^https?:\/\/[^/]+$/.test(publicOrigin)) throw new Error('CHECKOUT_PUBLIC_ORIGIN kerak (masalan https://checkout.example.uz).');
   if (process.env.CHECKOUT_PAYMENT_PROVIDER && process.env.CHECKOUT_PAYMENT_PROVIDER !== 'simulator') {
     throw new Error('Real to‘lov provayderi yopiq (NO-GO). Faqat simulator ishlaydi.');

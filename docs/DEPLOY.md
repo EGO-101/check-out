@@ -38,6 +38,12 @@ docker run -d -p 5178:5178 -v checkout-data:/app/.data -e CHECKOUT_PUBLIC_ORIGIN
 
 Konteyner `0.0.0.0` da tinglaydi (`CHECKOUT_ALLOW_PUBLIC=1` image ichida). `CHECKOUT_PUBLIC_ORIGIN` — brauzer ko‘radigan aniq manzil: Origin tekshiruvi undan olinadi, `https://` bo‘lsa cookie `Secure` bo‘ladi.
 
+## Render.com (ommaviy demo)
+
+Repo ildizidagi `render.yaml` blueprint’i Docker bilan bepul web xizmat yaratadi: `CHECKOUT_DATA_MODE=demo`, AI — mock (DEMO), to‘lov — faqat simulyator. HTTPS manzil `RENDER_EXTERNAL_URL` dan avtomatik olinadi (`CHECKOUT_PUBLIC_ORIGIN` berilsa, u ustun). Bepul rejada disk vaqtinchalik: har deploy yoki qayta ishga tushishda demo ma’lumotlar tozalanadi. Bepul xizmat 15 daqiqa so‘rovsiz qolsa uxlaydi, birinchi ochilish ~1 daqiqa olishi mumkin.
+
+Ulash: Render → New → Blueprint → `EGO-101/check-out` → Apply. `main` ga har push avtomatik deploy qiladi.
+
 ## Demo va production ma’lumot rejimi (MVP-003)
 
 | `CHECKOUT_DATA_MODE` | Nima bo‘ladi |

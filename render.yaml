@@ -1,0 +1,18 @@
+# Render.com Blueprint — CHECK-OUT public DEMO (sandbox only, no real money).
+# Free plan: the disk is ephemeral, so demo data resets on every deploy or restart.
+# HTTPS origin comes from RENDER_EXTERNAL_URL (set by Render); PORT is set by Render too.
+services:
+  - type: web
+    name: check-out
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: CHECKOUT_DATA_MODE
+        value: demo
+      - key: CHECKOUT_PAYMENT_PROVIDER
+        value: simulator
+      - key: CHECKOUT_AI_PROVIDER
+        value: mock
