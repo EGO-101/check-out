@@ -1,0 +1,50 @@
+# CHECK-OUT CI: clean install → lint → typecheck → build → unit → evaluator → E2E (Chrome) → Docker smoke.
+# No secrets are needed; AI runs with the mock provider, payments with the simulator.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run evaluate
+      - run: npm run costs
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: |
+            docs/evidence/unit-junit.xml
+            docs/evidence/e2e-results.json
+            docs/evidence/e2e-junit.xml
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t checkout:ci .
+      - name: Health smoke
+        run: |
+          docker run -d --name co -p 5178:5178 -e CHECKOUT_PUBLIC_ORIGIN=http://127.0.0.1:5178 checkout:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5178/api/health && exit 0; sleep 1; done
+          docker logs co; exit 1
