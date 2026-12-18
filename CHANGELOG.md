@@ -29,6 +29,13 @@
 - Tuzatildi (P24): provayder boshqa pul natijasini qaytarsa (refund so‘ralgan, “released” keldi) endi `REVIEW reconcile_mismatch`, avval yakun sifatida yozilardi. Tuzatildi (P30): faol bitimda hamkor bandining muddati tugashi reconciliation’da tekshiriladi → `REVIEW hold_expired`.
 - Testlar: `tests/e2e/pay.spec.mjs` (2, ikki alohida hisob), `tests/e2e/pay-operator.spec.mjs` (1, ikki administrator), `tests/unit/pay-more.test.mjs` (8: P17, P21, P24, P25, P29, P30, P34, P36; P24/P30 eski kodda yiqiladi). P26–P28 Classic Telegram siyosati testlariga bog‘landi.
 
+### 3 — Lokal himoya modullari (1-qism)
+- **Soxta chek tekshiruvchisi** (`#/receipt`, `packages/receipt/receipt.js`): lokal OCR matnidan summa, sana/vaqt, tranzaksiya ID, karta oxirgi 4 raqami, xizmat va holatni ajratadi, kutilgan summa/karta bilan solishtiradi. Hech qachon “haqiqiy/xavfsiz” demaydi — eng yaxshi natija “Shubhali tahrir alomati topilmadi, lekin bank ilovasida tasdiqlang” (P06). EXIF yo‘qligi xato hisoblanmaydi.
+- **APK va QR skaneri** (`#/apk`, `packages/apk/apk.js`): toza JS ZIP (central directory + `deflate-raw`) va Android Binary XML string-pool parser; `RECEIVE_SMS`, `READ_SMS`, `BIND_ACCESSIBILITY_SERVICE`, `REQUEST_INSTALL_PACKAGES`, `SYSTEM_ALERT_WINDOW` va boshqa xavfli ruxsatlar bo‘yicha daraja. QR — brauzer `BarcodeDetector` bilan lokal; havola ochilmaydi, faqat `analyseLink` bilan tekshiriladi (Windows Chrome’da qo‘llanmasa, aniq xabar).
+- **“Aldanib qoldim” SOS yordamchisi** (`#/sos`): oflayn qadamlar (bloklash, bankka faqat rasmiy raqam, 102 / IIV, dalillar, boshqa pul yubormaslik), taymer, dalillar paketi — karta raqami avtomatik maskalanadi; chop etish/PDF va JSON yuklab olish. Telefon raqamlari o‘ylab topilmagan (faqat 102).
+- Bosh sahifada “Qo‘shimcha himoya” bo‘limi; uz/ru/en.
+- Testlar: `tests/unit/local-tools.test.mjs` (5; APK fixture haqiqiy AXML/ZIP baytlaridan yasaladi), `tests/e2e/tools.spec.mjs` (3).
+
 ## 2026-12-18 — Sessiya 2
 
 ### Qo‘shildi

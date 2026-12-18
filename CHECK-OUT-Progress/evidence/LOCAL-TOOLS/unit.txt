@@ -1,0 +1,13 @@
+✔ [RECEIPT-1] parses Payme / Click / bank receipt text (amount, date, time, txn, last4, status) (8.3214ms)
+✔ [RECEIPT-2][P06] never SAFE: best case says "no editing signs, confirm in the bank app"; contradictions are named (3.5024ms)
+✔ [APK-1] real AXML string pool and attributes are parsed (not a byte regex) (2.6704ms)
+✔ [APK-2][MVP-016] a "Taklifnoma.apk"-style trojan: SMS + accessibility + installer → HIGH; harmless app → LOW (71.5604ms)
+✔ [APK-3] broken inputs fail closed with a code, never crash (0.7897ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.0339

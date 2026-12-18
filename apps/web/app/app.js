@@ -10,6 +10,7 @@ import { renderHistory } from './views/history.js';
 import { renderAlerts } from './views/alerts.js';
 import { renderProfile, renderAuth, renderRecover, renderAppearance, renderPrivacy, renderAccount, renderDashboard, renderAbout } from './views/profile.js';
 import { renderPay } from './views/pay.js';
+import { renderReceipt, renderApk, renderSos } from './views/tools.js';
 import { renderSessions, renderSession } from './views/sessions.js';
 import { renderReport } from './views/report.js';
 import { renderDemo } from './views/demo.js';
@@ -99,7 +100,7 @@ function logo() {
 }
 function markNav() {
   const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'home' };
+  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'home', receipt: 'scan', apk: 'scan', sos: 'home' };
   const cur = /** @type {any} */ (map)[route] || 'home';
   /** @type {HTMLElement|null} */ let active = null;
   for (const a of nav.querySelectorAll('a')) {
@@ -171,6 +172,9 @@ const ROUTES = {
   demo: () => renderDemo(),
   about: () => renderAbout(),
   pay: (arg, arg2) => renderPay(arg, arg2),
+  receipt: () => renderReceipt(),
+  apk: () => renderApk(),
+  sos: () => renderSos(),
 };
 let renderSeq = 0;
 export async function rerender() {

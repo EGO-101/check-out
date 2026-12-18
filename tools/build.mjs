@@ -23,7 +23,7 @@ const VENDOR = [
   ['lang/uzb.traineddata.gz', '@tesseract.js-data/uzb/4.0.0_best_int/uzb.traineddata.gz'],
   ['lang/uzb_cyrl.traineddata.gz', '@tesseract.js-data/uzb_cyrl/4.0.0_best_int/uzb_cyrl.traineddata.gz'],
 ];
-const SHARED_PACKAGES = ['analysis', 'sources', 'ui', 'ocr', 'risk', 'ai-contract'];
+const SHARED_PACKAGES = ['analysis', 'sources', 'ui', 'ocr', 'risk', 'ai-contract', 'receipt', 'apk'];
 
 function rm(p) { fs.rmSync(p, { recursive: true, force: true }); }
 /** @param {string} src @param {string} dst @param {(p:string)=>boolean} [filter] */

@@ -59,6 +59,8 @@ export async function renderHome() {
         h('section', { class: 'section', 'aria-labelledby': 'al-h' },
           h('div', { class: 'section-head' }, h('h2', { id: 'al-h' }, t('home.alerts')), h('a', { href: '#/alerts' }, t('home.all'))),
           alertsBox),
+        h('section', { class: 'section', 'aria-labelledby': 'tool-h' }, h('h2', { id: 'tool-h' }, t('home.tools')),
+          h('ul', { class: 'list' }, ...[['#/sos', 'alert', 'sos'], ['#/receipt', 'card', 'receipt'], ['#/apk', 'shield', 'apk']].map(([href, i, k]) => h('li', null, h('a', { class: 'item', href, 'data-tool': k }, ico(i), h('div', { class: 'item-main' }, h('strong', null, t(`home.tool.${k}`)), h('span', null, t(`home.tool.${k}.d`))), ico('chevron')))))),
         h('section', { class: 'section', 'aria-labelledby': 'tip-h' }, h('h2', { id: 'tip-h' }, t('home.tips')), tips))));
 }
 
