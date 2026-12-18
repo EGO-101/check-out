@@ -1,112 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testcase name="register → me → logout → login; cookie is HttpOnly + Strict; password never echoed" time="0.340735" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\accounts.test.mjs"/>
-	<testcase name="weak input is rejected with a clear message" time="0.008764" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\accounts.test.mjs"/>
-	<testcase name="wrong password and unknown login give the same answer; 5 misses lock the account" time="0.789231" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\accounts.test.mjs"/>
-	<testcase name="saved checks keep only time and type; CSRF required; other users cannot see them" time="0.263902" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\accounts.test.mjs"/>
-	<testcase name="settings save; account delete needs the password and removes everything" time="0.393943" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\accounts.test.mjs"/>
-	<testcase name="cross-origin sign-in is refused" time="0.002437" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\accounts.test.mjs"/>
-	<testcase name="[M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice" time="0.042440" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.02][T02] Cyrillic variant equals Latin; reversed order is not pay-first" time="0.006399" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.03][T03] urgent advance Latin + Cyrillic → two evidences, safe reply" time="0.003927" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.04][T04] negation, question and discount are not demands" time="0.000939" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.05][T05] both rules + sample link → no missing-link question" time="0.020587" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.06][T06] emoji, apostrophes, newlines, mixed script: every slice equals quote" time="0.003099" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.06][T06] empty and over-limit input → invalid_input, no positive verdict, no silent cut" time="0.018013" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.07][T07] local analysis failure → error, values null, no verdict" time="0.000263" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.08][T04] reported speech with warning → need_info not risk" time="0.000745" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form" time="0.000382" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M04.10][T01-T05] synthetic channel cases C1–C24 (lab/channel-cases.json copy) pass" time="0.005445" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\analysis.test.mjs"/>
-	<testcase name="[M11.01][T14] health and static: CSP, nosniff, no-store, loopback origin" time="0.048010" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.02][T16] session cookie is HttpOnly + SameSite=Strict; GET without session → null, no 401 noise" time="0.018897" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.03][T33] CSRF and Origin enforced on every mutation" time="0.022836" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.04][T33] another session cannot open my deal (404, no data)" time="0.023115" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.05][T27] Idempotency-Key: same request replays, different body conflicts" time="0.020508" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.06][T29] migration upgrade 001 → 002 keeps data" time="0.033495" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.07][T16] unknown routes / scenarios / path traversal refused" time="0.015356" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M12.02][T15] logs contain no bodies, cookies, csrf, ids or amounts" time="0.011234" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11.08][T31] full path over HTTP: dispute before payout blocks both directions" time="0.058707" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11] rate limiter: allows up to the limit, then asks to retry until the window resets" time="0.000584" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M11] API answers 429 with Retry-After once the limit is exceeded" time="0.061074" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\api.test.mjs"/>
-	<testcase name="[M04.10][T04] Uzcard/Humo/Visa: grouped and solid forms, network and Luhn" time="0.005353" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\cards.test.mjs"/>
-	<testcase name="[M04.10][T04] Uzcard prefix with a typo is kept and flagged; other bad Luhn numbers are ignored" time="0.000488" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\cards.test.mjs"/>
-	<testcase name="[M04.10][T04] phone numbers, amounts, 20-digit accounts and longer runs are not cards" time="0.000648" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\cards.test.mjs"/>
-	<testcase name="[M04.10][T04] masking keeps length and offsets, hides middle digits only" time="0.000446" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\cards.test.mjs"/>
-	<testcase name="[M04.10][T04] analyse returns cards; card digits are never read as an amount" time="0.034242" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\cards.test.mjs"/>
-	<testcase name="[M15.01][T41] labour and three volumes reproduce the sheet" time="0.002460" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\costs.test.mjs"/>
-	<testcase name="[M15.02][T41] unknown partner tariff is never 0" time="0.000316" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\costs.test.mjs"/>
-	<testcase name="[M15.03][T41] fee payer and refund amount" time="0.000286" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\costs.test.mjs"/>
-	<testcase name="[M07.01][T18] termsHash is canonical and changes with any term" time="0.006390" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M07.02][T17] offer validation: same role, bad amount, currency, windows" time="0.001293" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M07.03][T41] money is integer minor units; totals per fee payer" time="0.000748" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M08.01][T21] transition table: finals are terminal, unknown pairs denied" time="0.000250" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.01][T24] hold confirmation checks signature, deal, ref, amount, currency, length" time="0.000357" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.05][T25] boundary: one second before and after hold expiry" time="0.000411" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M07.04][T17] seller not creator / personal account / bot not admin → no offer, no hold" time="0.085435" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M08.02][T18] one consent is not enough; stale terms/version refused; revise = new offer, consents reset" time="0.058454" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.02][T20] buyer only administrator → wait, payout 0" time="0.072622" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.03][T21] buyer creator: wait for dispute window, then exactly one release → released" time="0.089810" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.04][T22] third-party creator / channel id change / telegram timeout → review, no money moves" time="0.195320" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.06][T19] channel rename keeps same id and terms hash" time="0.061395" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.07][T23] bot rights lost → review; restoring does not finish on old evidence" time="0.076953" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.08][T24] bad hold confirmations never reach held" time="0.276704" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.09][T26] continuous no-transfer history → one refund after windows" time="0.075303" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M09.10][T26] history gap → review instead of refund; timeout reading → review" time="0.059599" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.01][T27] duplicate and re-emitted partner events do not create a second effect" time="0.070615" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.02][T28] lost release response → reconciling → same key query → released once" time="0.072960" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.03][T29] crash after outbox write → new process recovers, one effect" time="0.076104" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.04][T29] two workers on the same outbox → one claim, one partner effect" time="0.068225" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.05][T30] late contrary event after final → recorded conflict, no opposite operation" time="0.071731" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.06][T31] dispute saved before worker send → no release, no refund (both orders)" time="0.119611" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M10.07][T32] dispute after dispatch is kept; party cannot resolve; operator needs reason" time="0.072869" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M08.05][T33] one active deal per channel; other session cannot read the deal" time="0.040184" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M08.07][T34] real provider switch refused; personal account never verified" time="0.046056" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="[M08.08][T25] hold expiring before send → review, no release" time="0.049463" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\deals.test.mjs"/>
-	<testcase name="OSINT compares registrable domains and rejects crafted or invalid URL references" time="0.004939" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\osint.test.mjs"/>
-	<testcase name="image archive keeps normalized sources and drops references to the current post" time="0.004502" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\osint.test.mjs"/>
-	<testcase name="[PLAT-A01] anonymous scan works; card scan needs a prepared hash, never a number" time="0.065970" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A02] cross-origin POST is refused" time="0.004360" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A03] history: summaries are masked server-side; filters; delete; stats from own rows only" time="0.319070" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A04] purchase session: scans, notes, decision and timeline" time="0.149225" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A05] reports: consent required, pending first, moderation by role only, approved → unverified community signal" time="0.291791" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A06] admin: rules change results; official integration cannot be enabled; audit records actions; roles guarded" time="0.296951" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A07] export contains only the user’s own data; account deletion cascades" time="0.261245" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[PLAT-A08] public alerts and config are served; static pages carry CSP" time="0.008685" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\platform-api.test.mjs"/>
-	<testcase name="[M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host permissions, no remote code in CSP" time="0.002551" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\release.test.mjs"/>
-	<testcase name="[M14.02][T37] third-party notices list every vendored component with licence" time="0.000657" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\release.test.mjs"/>
-	<testcase name="[M14.03][T37] built vendor files match their recorded SHA-256 and source" time="0.031901" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\release.test.mjs"/>
-	<testcase name="[M14.04][T37] no secrets or local data in the source tree that ships" time="0.012490" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\release.test.mjs"/>
-	<testcase name="[PLAT-R01] link: official domain is LOW and never “safe”; lookalike, subdomain, IP, shortener flagged" time="0.010492" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R02] link: reputation down → rep_unavailable, unknown domain with no signs is UNKNOWN" time="0.000850" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R03] card: no record → UNKNOWN (“not enough data”); demo record → HIGH; result never holds the number" time="0.015710" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R04] phone: UZ format ok → UNKNOWN; foreign → CAUTION; garbage → invalid" time="0.000804" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R05] username: brand + support word → HIGH; plain name → UNKNOWN" time="0.000774" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R06] message: secret code, urgency+advance, brand/link mismatch, foreign phone; quotes come from the text" time="0.047681" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R07] message: instructions inside the text are data, not commands" time="0.001071" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R08] seller: never a verdict about the person; combines parts; empty input → UNKNOWN" time="0.001733" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R09] admin rule config: disabling a rule removes it; changing severity changes the level" time="0.000859" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R10] levels: high > caution > low; insufficient → unknown; score is bounded" time="0.000527" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R11] intelligence: different cards / domains across a session are explained" time="0.003551" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R12] smart input detection" time="0.001032" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[PLAT-R13] i18n: uz, ru, en have the same keys; every rule has a title in all three" time="0.001474" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\risk.test.mjs"/>
-	<testcase name="[M05.01][T12] full URL → host only shown, query/fragment dropped, nothing opened" time="0.002890" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M05.02][T13] look-alike domain is a mismatch, not a match" time="0.000442" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M05.03][T13] @handle gives no ownership verdict; private invite is not forwarded" time="0.006552" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M05.04][T13] two channels in one text → two candidates (user must choose)" time="0.000639" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M05.05][T12] credentials and non-http schemes rejected" time="0.000342" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M05.06][T07] source adapter timeout/error → explicit status, never a match" time="0.093533" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M06.06][T15] history off by default; on → only time+type; limits; clear" time="0.002381" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M03.02][T11] file type sniffed from bytes, not extension; limits fixed" time="0.000253" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M03.04][T10] OCR: uncertain digits / low-confidence tokens flagged for confirmation" time="0.008972" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M02.03][T09] scan needs fresh grant; tab switch / navigation / reuse cancel it" time="0.005102" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M02.04][T09] page changing during capture discards the image" time="0.000574" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<testcase name="[M02.05][T09] browser-internal pages cannot be scanned" time="0.000423" classname="test" file="C:\Users\User\Desktop\cyber checkout\checkout-app\tests\unit\sources-history.test.mjs"/>
-	<!-- tests 101 -->
+	<testcase name="register → me → logout → login; cookie is HttpOnly + Strict; password never echoed" time="0.445520" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\accounts.test.mjs"/>
+	<testcase name="weak input is rejected with a clear message" time="0.011186" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\accounts.test.mjs"/>
+	<testcase name="wrong password and unknown login give the same answer; 5 misses lock the account" time="1.103357" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\accounts.test.mjs"/>
+	<testcase name="saved checks keep only time and type; CSRF required; other users cannot see them" time="0.333427" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\accounts.test.mjs"/>
+	<testcase name="settings save; account delete needs the password and removes everything" time="0.525629" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\accounts.test.mjs"/>
+	<testcase name="cross-origin sign-in is refused" time="0.004116" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\accounts.test.mjs"/>
+	<testcase name="[MVP-007][A] PAN/OTP/PII sentinels are replaced by typed placeholders; nothing residual" time="0.022578" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-008][MVP-011] request validator refuses residual secrets and malformed segments" time="0.000782" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-011] response: extra fields, bad enums and invented evidence are rejected" time="0.002004" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-014] unsafe reply drafts are replaced by the approved local template" time="0.000539" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-013] fusion: AI never downgrades, duplicates merge, AI alone tops at caution, no AI LOW on unknown" time="0.001423" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-008] no consent → 422 and zero provider calls; residual secret → 422 and zero calls" time="0.104812" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-009][M04] consented masked request → validated observations, evidence IDs exist, metadata only stored" time="0.011274" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-009][A] failures: timeout, invalid schema, invented evidence, refusal, unsafe draft → safe fallbacks" time="2.060777" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-023] admin kill switch, roles, rollback, metrics; quota → 429 with Retry-After" time="0.394383" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-020] prompt injection inside chat is data: model output still validated, cannot add level or links" time="0.006388" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[MVP-010] hosted provider: env-only key, host allowlist, store:false and strict schema in request (no network)" time="0.002549" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\ai-gateway.test.mjs"/>
+	<testcase name="[M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice" time="0.042856" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.02][T02] Cyrillic variant equals Latin; reversed order is not pay-first" time="0.009227" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.03][T03] urgent advance Latin + Cyrillic → two evidences, safe reply" time="0.008293" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.04][T04] negation, question and discount are not demands" time="0.002103" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.05][T05] both rules + sample link → no missing-link question" time="0.023213" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.06][T06] emoji, apostrophes, newlines, mixed script: every slice equals quote" time="0.003609" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.06][T06] empty and over-limit input → invalid_input, no positive verdict, no silent cut" time="0.020859" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.07][T07] local analysis failure → error, values null, no verdict" time="0.000274" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.08][T04] reported speech with warning → need_info not risk" time="0.000724" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form" time="0.000328" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M04.10][T01-T05] synthetic channel cases C1–C24 (lab/channel-cases.json copy) pass" time="0.005862" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\analysis.test.mjs"/>
+	<testcase name="[M11.01][T14] health and static: CSP, nosniff, no-store, loopback origin" time="0.128768" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.02][T16] session cookie is HttpOnly + SameSite=Strict; GET without session → null, no 401 noise" time="0.043038" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.03][T33] CSRF and Origin enforced on every mutation" time="0.028266" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.04][T33] another session cannot open my deal (404, no data)" time="0.037310" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.05][T27] Idempotency-Key: same request replays, different body conflicts" time="0.028414" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.06][T29] migration upgrade 001 → 002 keeps data" time="0.060133" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.07][T16] unknown routes / scenarios / path traversal refused" time="0.016728" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M12.02][T15] logs contain no bodies, cookies, csrf, ids or amounts" time="0.016427" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11.08][T31] full path over HTTP: dispute before payout blocks both directions" time="0.101571" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11] rate limiter: allows up to the limit, then asks to retry until the window resets" time="0.000582" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M11] API answers 429 with Retry-After once the limit is exceeded" time="0.098946" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\api.test.mjs"/>
+	<testcase name="[M04.10][T04] Uzcard/Humo/Visa: grouped and solid forms, network and Luhn" time="0.003373" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\cards.test.mjs"/>
+	<testcase name="[M04.10][T04] Uzcard prefix with a typo is kept and flagged; other bad Luhn numbers are ignored" time="0.000591" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\cards.test.mjs"/>
+	<testcase name="[M04.10][T04] phone numbers, amounts, 20-digit accounts and longer runs are not cards" time="0.000698" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\cards.test.mjs"/>
+	<testcase name="[M04.10][T04] masking keeps length and offsets, hides middle digits only" time="0.000530" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\cards.test.mjs"/>
+	<testcase name="[M04.10][T04] analyse returns cards; card digits are never read as an amount" time="0.040330" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\cards.test.mjs"/>
+	<testcase name="[M15.01][T41] labour and three volumes reproduce the sheet" time="0.001606" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\costs.test.mjs"/>
+	<testcase name="[M15.02][T41] unknown partner tariff is never 0" time="0.000302" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\costs.test.mjs"/>
+	<testcase name="[M15.03][T41] fee payer and refund amount" time="0.000952" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\costs.test.mjs"/>
+	<testcase name="[MVP-003][T38] demo mode labels fixture hits as DEMO (control)" time="0.259537" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\data-mode.test.mjs"/>
+	<testcase name="[MVP-003][T38] production: no demo source in scan, card, username or reputation results" time="0.195035" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\data-mode.test.mjs"/>
+	<testcase name="[MVP-003] production: admin cannot enable or add demo data; demo history and Classic demo routes refused" time="0.386690" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\data-mode.test.mjs"/>
+	<testcase name="[MVP-003] the data file is sealed: a demo DB never opens in production and vice versa" time="0.186896" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\data-mode.test.mjs"/>
+	<testcase name="[MVP-003] legacy DB without a seal: production refuses it when it holds demo data, accepts it when empty" time="0.113547" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\data-mode.test.mjs"/>
+	<testcase name="[MVP-003] data mode must be explicit and valid; default is demo" time="0.001697" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\data-mode.test.mjs"/>
+	<testcase name="[M07.01][T18] termsHash is canonical and changes with any term" time="0.013904" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M07.02][T17] offer validation: same role, bad amount, currency, windows" time="0.001345" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M07.03][T41] money is integer minor units; totals per fee payer" time="0.000810" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M08.01][T21] transition table: finals are terminal, unknown pairs denied" time="0.000304" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.01][T24] hold confirmation checks signature, deal, ref, amount, currency, length" time="0.000423" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.05][T25] boundary: one second before and after hold expiry" time="0.000425" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M07.04][T17] seller not creator / personal account / bot not admin → no offer, no hold" time="0.163715" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M08.02][T18] one consent is not enough; stale terms/version refused; revise = new offer, consents reset" time="0.090642" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.02][T20] buyer only administrator → wait, payout 0" time="0.145739" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.03][T21] buyer creator: wait for dispute window, then exactly one release → released" time="0.153893" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.04][T22] third-party creator / channel id change / telegram timeout → review, no money moves" time="0.305944" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.06][T19] channel rename keeps same id and terms hash" time="0.089042" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.07][T23] bot rights lost → review; restoring does not finish on old evidence" time="0.116269" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.08][T24] bad hold confirmations never reach held" time="0.441227" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.09][T26] continuous no-transfer history → one refund after windows" time="0.120455" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M09.10][T26] history gap → review instead of refund; timeout reading → review" time="0.087212" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.01][T27] duplicate and re-emitted partner events do not create a second effect" time="0.114173" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.02][T28] lost release response → reconciling → same key query → released once" time="0.127281" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.03][T29] crash after outbox write → new process recovers, one effect" time="0.122067" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.04][T29] two workers on the same outbox → one claim, one partner effect" time="0.102723" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.05][T30] late contrary event after final → recorded conflict, no opposite operation" time="0.107128" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.06][T31] dispute saved before worker send → no release, no refund (both orders)" time="0.215876" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M10.07][T32] dispute after dispatch is kept; party cannot resolve; operator needs reason" time="0.111724" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M08.05][T33] one active deal per channel; other session cannot read the deal" time="0.068942" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M08.07][T34] real provider switch refused; personal account never verified" time="0.075096" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[M08.08][T25] hold expiring before send → review, no release" time="0.092142" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\deals.test.mjs"/>
+	<testcase name="[MVP-004] TOTP matches RFC 6238 SHA-1 test vectors; base32 round-trip; ±1 step; replay refused" time="0.008447" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\mfa.test.mjs"/>
+	<testcase name="[MVP-004] secret is sealed with AES-GCM; tampering is detected" time="0.087953" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\mfa.test.mjs"/>
+	<testcase name="[MVP-004][T-role] admin without MFA is refused; setup → enable → admin works; login needs code; replay refused; other sessions revoked" time="1.780044" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\mfa.test.mjs"/>
+	<testcase name="[MVP-004] env bootstrap: never on public deployments, never once an admin exists" time="0.454401" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\mfa.test.mjs"/>
+	<testcase name="[MVP-022] duplicate: same reporter cannot open a second report on the same target (account and anonymous)" time="0.333142" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] one reporter, one vote: repeated approved rows from one reporter count once" time="0.634760" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] concurrency: two moderators deciding at once produce exactly one outcome" time="0.611188" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] appeal: reporter contests a rejection once; another moderator decides; history is audited" time="0.730925" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] objection: an approved report can be reopened with a reason; the public signal is recalculated" time="0.595239" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] expiry: stale pending and aged approved reports expire; the signal drops" time="0.794520" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] moderator hints: reused evidence and bursts on one target are flagged, never shown publicly" time="0.767826" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="[MVP-022] 009_moderation keeps existing reports (status, text) and marks them as legacy reporters" time="0.078612" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\moderation.test.mjs"/>
+	<testcase name="OSINT compares registrable domains and rejects crafted or invalid URL references" time="0.004689" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\osint.test.mjs"/>
+	<testcase name="image archive keeps normalized sources and drops references to the current post" time="0.012067" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\osint.test.mjs"/>
+	<testcase name="[MVP-033][P01][P02][P03] two identities, one-time invite, same account cannot be both sides" time="0.704905" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-033][P04][P05] no payment before both consents; changed terms void old consent" time="0.385258" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-033] offer expiry: an expired offer cannot be accepted" time="0.350475" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-034][P06][P07][P08][P13] only the provider makes a deal HELD; client claims change nothing" time="0.542203" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-036][P09][P10][P11][P23] webhook: signature, dedup, amount/reference check, terminal never regresses" time="1.064033" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-035][P14][P15][P18][P31] release needs the buyer + password; dispute pauses release; final is final" time="2.064383" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-035][P16] seller cannot deliver → hold cancelled back to the buyer" time="0.551995" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-036][P19][P20][P22] one final money result; lost response and restart recovered with the same key" time="2.327369" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-037][P32][P33] dispute operator queue: admin only, two different admins, version checked" time="1.289919" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[MVP-034][P12][P35] hold shorter than the windows → review; production data mode closes Pay" time="0.839154" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\pay.test.mjs"/>
+	<testcase name="[PLAT-A01] anonymous scan works; card scan needs a prepared hash, never a number" time="0.104350" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A02] cross-origin POST is refused" time="0.004821" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A03] history: summaries are masked server-side; filters; delete; stats from own rows only" time="0.423619" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A04] purchase session: scans, notes, decision and timeline" time="0.208995" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A05] reports: consent required, pending first, moderation by role only, approved → unverified community signal" time="0.383208" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A06] admin: rules change results; official integration cannot be enabled; audit records actions; roles guarded" time="0.367541" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A07] export contains only the user’s own data; account deletion cascades" time="0.350852" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[PLAT-A08] public alerts and config are served; static pages carry CSP" time="0.014408" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\platform-api.test.mjs"/>
+	<testcase name="[MVP-001] policy helpers: mask keeps first4/last4 only; display whitelist" time="0.005756" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\privacy-pan.test.mjs"/>
+	<testcase name="[MVP-001][T15] full card number in targetDisplay/description/evidence never reaches DB, API, export, admin or log" time="0.526211" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\privacy-pan.test.mjs"/>
+	<testcase name="[MVP-001][T29] migration re-masks rows written by older versions" time="0.046694" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\privacy-pan.test.mjs"/>
+	<testcase name="[MVP-024] recovery codes: password re-check, shown once, stored only as hashes, new set replaces old" time="0.878405" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\recovery.test.mjs"/>
+	<testcase name="[MVP-024] forgotten password: code + new password → signed in, all other sessions revoked, code single-use" time="1.010086" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\recovery.test.mjs"/>
+	<testcase name="[MVP-024] recovery brute force locks the account like sign-in; two parallel uses of one code → one wins" time="0.437008" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\recovery.test.mjs"/>
+	<testcase name="[MVP-024] MFA account: recovery also needs the authenticator code" time="0.967053" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\recovery.test.mjs"/>
+	<testcase name="[MVP-024] Privacy Center: AI &quot;never&quot; is enforced on the server; &quot;ask&quot; still needs per-request consent" time="0.303859" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\recovery.test.mjs"/>
+	<testcase name="[MVP-024] lifecycle: login → logout → revoke others → export (no secrets) → delete removes codes" time="1.232666" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\recovery.test.mjs"/>
+	<testcase name="[M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host permissions, no remote code in CSP" time="0.007176" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\release.test.mjs"/>
+	<testcase name="[M14.02][T37] third-party notices list every vendored component with licence" time="0.002149" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\release.test.mjs"/>
+	<testcase name="[M14.03][T37] built vendor files match their recorded SHA-256 and source" time="0.070603" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\release.test.mjs"/>
+	<testcase name="[M14.04][T37] no secrets or local data in the source tree that ships" time="0.015475" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\release.test.mjs"/>
+	<testcase name="[PLAT-R01] link: official domain is LOW and never “safe”; lookalike, subdomain, IP, shortener flagged" time="0.011658" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R02] link: reputation down → rep_unavailable, unknown domain with no signs is UNKNOWN" time="0.000798" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R03] card: no record → UNKNOWN (“not enough data”); demo record → HIGH; result never holds the number" time="0.017565" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R04] phone: UZ format ok → UNKNOWN; foreign → CAUTION; garbage → invalid" time="0.000885" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R05] username: brand + support word → HIGH; plain name → UNKNOWN" time="0.001183" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R06] message: secret code, urgency+advance, brand/link mismatch, foreign phone; quotes come from the text" time="0.051975" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R07] message: instructions inside the text are data, not commands" time="0.001258" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R08] seller: never a verdict about the person; combines parts; empty input → UNKNOWN" time="0.002104" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R09] admin rule config: disabling a rule removes it; changing severity changes the level" time="0.000855" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R10] levels: high > caution > low; insufficient → unknown; score is bounded" time="0.000837" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R11] intelligence: different cards / domains across a session are explained" time="0.003091" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R12] smart input detection" time="0.001205" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[PLAT-R13] i18n: uz, ru, en have the same keys; every rule has a title in all three" time="0.001636" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\risk.test.mjs"/>
+	<testcase name="[M05.01][T12] full URL → host only shown, query/fragment dropped, nothing opened" time="0.002306" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M05.02][T13] look-alike domain is a mismatch, not a match" time="0.000369" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M05.03][T13] @handle gives no ownership verdict; private invite is not forwarded" time="0.005812" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M05.04][T13] two channels in one text → two candidates (user must choose)" time="0.000583" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M05.05][T12] credentials and non-http schemes rejected" time="0.000238" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M05.06][T07] source adapter timeout/error → explicit status, never a match" time="0.096015" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M06.06][T15] history off by default; on → only time+type; limits; clear" time="0.003177" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M03.02][T11] file type sniffed from bytes, not extension; limits fixed" time="0.000278" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M03.04][T10] OCR: uncertain digits / low-confidence tokens flagged for confirmation" time="0.009221" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M02.03][T09] scan needs fresh grant; tab switch / navigation / reuse cancel it" time="0.006631" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M02.04][T09] page changing during capture discards the image" time="0.000441" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<testcase name="[M02.05][T09] browser-internal pages cannot be scanned" time="0.000203" classname="test" file="C:\Users\User\Desktop\chec-out new\tests\unit\sources-history.test.mjs"/>
+	<!-- tests 149 -->
 	<!-- suites 0 -->
-	<!-- pass 101 -->
+	<!-- pass 149 -->
 	<!-- fail 0 -->
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 2155.5727 -->
+	<!-- duration_ms 10968.8098 -->
 </testsuites>
