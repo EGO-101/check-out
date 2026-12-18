@@ -222,7 +222,7 @@ export async function startServer(opt = {}) {
       const r = pay.webhook(ev.headers, ev.raw);
       return sendJson(res, 200, { result: r.result, deal: pay.view(u, String(d.id)) });
     }
-    if (!(m = p.match(/^\/api\/pay\/v1\/deals\/(P-[0-9a-f]{12})(\/[a-z-]+)?$/))) throw new AppError(404, 'not_found', 'Manzil topilmadi.');
+    if (!(m = p.match(/^\/api\/pay\/v1\/deals\/(P-[0-9a-f]{12})(\/[a-z-]+(?:\/N-[0-9a-f]{12}\/appeal)?)?$/))) throw new AppError(404, 'not_found', 'Manzil topilmadi.');
     const [, id, act = ''] = m;
     if (method === 'GET' && (act === '' || act === '/status')) { if (isDemo) pay.reconcile(); return sendJson(res, 200, { deal: pay.view(u, id) }); }
     if (method !== 'POST') throw new AppError(405, 'method_not_allowed', 'Bu amal qo‘llab-quvvatlanmaydi.');
@@ -237,6 +237,7 @@ export async function startServer(opt = {}) {
       return sendJson(res, 200, { deal: pay.confirmReceipt(u, id, body) });
     }
     if (act === '/disputes') return sendJson(res, 201, pay.dispute(u, id, body));
+    if ((m = act.match(/^\/disputes\/(N-[0-9a-f]{12})\/appeal$/))) return sendJson(res, 200, pay.appeal(u, id, m[1], body));
     if (act === '/cancel') return sendJson(res, 200, { deal: pay.cancel(u, id) });
     throw new AppError(404, 'not_found', 'Manzil topilmadi.');
   }
@@ -314,8 +315,8 @@ export async function startServer(opt = {}) {
     if (p === '/api/admin/ai/config/rollback' && method === 'POST') { const c = ai.rollback(s.userId); admin.audit(s.userId, 'ai.rollback', ''); return sendJson(res, 200, { config: c, status: ai.status() }); }
     if (p === '/api/admin/ai/metrics' && method === 'GET') return sendJson(res, 200, { metrics: ai.metrics() });
     if (p === '/api/admin/pay/v1/disputes' && method === 'GET') return sendJson(res, 200, { disputes: isDemo ? pay.disputes() : [] });
-    if ((m = p.match(/^\/api\/admin\/pay\/v1\/disputes\/(N-[0-9a-f]{12})\/(propose|approve)$/)) && method === 'POST') {
-      const r = m[2] === 'propose' ? pay.propose(s.userId, m[1], body) : pay.approve(s.userId, m[1], body);
+    if ((m = p.match(/^\/api\/admin\/pay\/v1\/disputes\/(N-[0-9a-f]{12})\/(propose|approve|reject)$/)) && method === 'POST') {
+      const r = m[2] === 'propose' ? pay.propose(s.userId, m[1], body) : m[2] === 'approve' ? pay.approve(s.userId, m[1], body) : pay.reject(s.userId, m[1], body);
       admin.audit(s.userId, `pay.dispute.${m[2]}`, m[1], { decision: body?.decision ?? '' });
       return sendJson(res, 200, r);
     }

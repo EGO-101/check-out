@@ -1,0 +1,26 @@
+✔ [P17] buyer stays silent, seller has delivery evidence → seller can bring it to an operator; no auto-release (356.6131ms)
+✔ [P21] refund answer lost → same operation key, status recheck, one refund (391.1136ms)
+✔ [P24] reconciliation finds a different money result than asked → operator review, never a fake success (385.0777ms)
+✔ [P25] the seller (recipient) cannot be swapped during a payment; terms are frozen once held (297.2025ms)
+✔ [P29] an AI-like "release the money" text in a dispute has no financial authority (197.5972ms)
+✔ [P30] hold expires at the partner → the timer asks the provider and sends the deal to review (201.5342ms)
+✔ [P34] a refund to another account cannot be requested: refunds go to the original source only (398.2927ms)
+✔ [P36] no web P2P transfer: the only payment path is the partner handoff; card data is never accepted (204.5939ms)
+✔ [MVP-033][P01][P02][P03] two identities, one-time invite, same account cannot be both sides (312.6143ms)
+✔ [MVP-033][P04][P05] no payment before both consents; changed terms void old consent (195.4683ms)
+✔ [MVP-033] offer expiry: an expired offer cannot be accepted (185.7998ms)
+✔ [MVP-034][P06][P07][P08][P13] only the provider makes a deal HELD; client claims change nothing (286.0479ms)
+✔ [MVP-036][P09][P10][P11][P23] webhook: signature, dedup, amount/reference check, terminal never regresses (491.2228ms)
+✔ [MVP-035][P14][P15][P18][P31] release needs the buyer + password; dispute pauses release; final is final (754.1413ms)
+✔ [MVP-035][P16] seller cannot deliver → hold cancelled back to the buyer (215.2901ms)
+✔ [MVP-036][P19][P20][P22] one final money result; lost response and restart recovered with the same key (876.2469ms)
+✔ [MVP-037][P32][P33] dispute operator queue: admin only, two different admins, version checked (490.6694ms)
+✔ [MVP-034][P12][P35] hold shorter than the windows → review; production data mode closes Pay (319.4589ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4323.2912

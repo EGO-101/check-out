@@ -1,0 +1,59 @@
+✔ [P17] buyer stays silent, seller has delivery evidence → seller can bring it to an operator; no auto-release (296.5863ms)
+✔ [P21] refund answer lost → same operation key, status recheck, one refund (364.4206ms)
+✖ [P24] reconciliation finds a different money result than asked → operator review, never a fake success (349.0591ms)
+✔ [P25] the seller (recipient) cannot be swapped during a payment; terms are frozen once held (272.8788ms)
+✔ [P29] an AI-like "release the money" text in a dispute has no financial authority (197.0338ms)
+✖ [P30] hold expires at the partner → the timer asks the provider and sends the deal to review (195.7782ms)
+✔ [P34] a refund to another account cannot be requested: refunds go to the original source only (384.0956ms)
+✔ [P36] no web P2P transfer: the only payment path is the partner handoff; card data is never accepted (192.3456ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2423.0918
+
+✖ failing tests:
+
+test at tests\unit\pay-more.test.mjs:78:1
+✖ [P24] reconciliation finds a different money result than asked → operator review, never a fake success (349.0591ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'RELEASED'
+  - 'REVIEW'
+       ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay-more.test.mjs:88:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'RELEASED',
+    expected: 'REVIEW',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay-more.test.mjs:118:1
+✖ [P30] hold expires at the partner → the timer asks the provider and sends the deal to review (195.7782ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'DELIVERY_PENDING'
+  - 'REVIEW'
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay-more.test.mjs:124:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_PENDING',
+    expected: 'REVIEW',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -68,6 +68,17 @@ export async function recover(b) { const r = await call('POST', '/api/auth/recov
 export const recoveryStatus = async () => (await call('GET', '/api/auth/recovery-codes')).recovery;
 /** @param {string} password */
 export const recoveryCodes = async (password) => (await call('POST', '/api/auth/recovery-codes', { password })).recovery;
+
+// ---- CHECK-OUT Pay v1 (sandbox). Money state is read from the server only — never set by the page.
+export const pay = {
+  list: async () => (await call('GET', '/api/me/deals')).deals,
+  /** @param {any} b */ create: (b) => call('POST', '/api/pay/v1/deals', b),
+  /** @param {string} token */ join: async (token) => (await call('POST', '/api/pay/v1/join', { token })).deal,
+  /** @param {string} id */ get: async (id) => (await call('GET', `/api/pay/v1/deals/${encodeURIComponent(id)}/status`)).deal,
+  /** @param {string} id */ invite: async (id) => (await call('POST', `/api/pay/v1/deals/${encodeURIComponent(id)}/invite`, {})).invite,
+  /** @param {string} id @param {string} action @param {any} [b] */ act: (id, action, b = {}) => call('POST', `/api/pay/v1/deals/${encodeURIComponent(id)}/${action}`, b),
+  /** @param {string} handoff sandbox bank-app URL returned by the server */ bank: (handoff) => call('POST', handoff, {}),
+};
 export async function logout() { try { await call('POST', '/api/auth/logout', {}); } finally { state.user = null; state.csrf = ''; state.unread = 0; emit(); } }
 /** @param {{current:string,password:string}} b */
 export async function changePassword(b) { const r = await call('POST', '/api/auth/password', b); state.user = r.user; emit(); }

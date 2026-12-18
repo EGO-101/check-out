@@ -44,7 +44,9 @@ export async function renderHome() {
   const tips = h('div', { class: 'tips' }, ...['tip.1', 'tip.2', 'tip.3', 'tip.4'].map((k, i) => h('div', { class: 'tip' }, ico(['shield', 'lock', 'link', 'card'][i]), h('span', null, t(k)))));
 
   return h('section', { class: 'view' },
-    h('div', { class: 'hero' }, h('h1', null, t('home.question')), lens, quick),
+    h('div', { class: 'hero' }, h('h1', null, t('home.question')), lens, quick,
+      // SCR-01: the second main action next to the scanner
+      h('a', { class: 'btn btn-primary pay-cta', href: '#/pay', 'data-home': 'pay' }, ico('shield'), h('span', null, h('strong', null, t('home.pay')), h('small', null, t('home.pay.hint'))))),
     h('div', { class: 'home-grid' },
       h('div', { class: 'stack' },
         h('section', { class: 'section', 'aria-labelledby': 'rec-h' },

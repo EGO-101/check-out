@@ -23,6 +23,12 @@
 - Niqoblash: `parol: …` qiymati endi `[PASSWORD]` bilan almashtiriladi (avval qoldiq tekshiruv to‘xtatardi).
 - Testlar: `tests/unit/onprem.test.mjs` (6): host qoidalari, parser, so‘rov shakli, rozilik farqi, niqoblashdan keyingi egress, server o‘chiq/band/noto‘g‘ri javobda lokal fallback.
 
+### 2 — CHECK-OUT Pay v1 UI (MVP-038, MVP-035, MVP-037)
+- `apps/web/app/views/pay.js`: `#/pay`, `#/pay/new`, `#/pay/join/<token>`, `#/pay/<id>`: taklif → bir martalik havola → ikkinchi hisob → `termsHash` rozilik → sandbox bank handoff → topshirish → parol bilan qabul → nizo/e’tiroz; bosqichlar, “pul band qilinmagan” ogohlantirishi (P13), “men to‘ladim” chek holatni o‘zgartirmasligi (P06). Bosh sahifada “Xavfsiz bitim” asosiy tugmasi (SCR-01). uz/ru/en.
+- Admin → “Bitim nizolari”: taklif (qaytarish/chiqarish + sabab kodi), ikkinchi administrator tasdig‘i yoki rad etishi, versiya ziddiyati (409), o‘z taklifini tasdiqlash taqiqi. Tomon operator taklifiga pul chiqmasdan oldin e’tiroz bildira oladi (`POST /api/pay/v1/deals/:id/disputes/:did/appeal`).
+- Tuzatildi (P24): provayder boshqa pul natijasini qaytarsa (refund so‘ralgan, “released” keldi) endi `REVIEW reconcile_mismatch`, avval yakun sifatida yozilardi. Tuzatildi (P30): faol bitimda hamkor bandining muddati tugashi reconciliation’da tekshiriladi → `REVIEW hold_expired`.
+- Testlar: `tests/e2e/pay.spec.mjs` (2, ikki alohida hisob), `tests/e2e/pay-operator.spec.mjs` (1, ikki administrator), `tests/unit/pay-more.test.mjs` (8: P17, P21, P24, P25, P29, P30, P34, P36; P24/P30 eski kodda yiqiladi). P26–P28 Classic Telegram siyosati testlariga bog‘landi.
+
 ## 2026-12-18 — Sessiya 2
 
 ### Qo‘shildi

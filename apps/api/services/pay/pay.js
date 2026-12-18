@@ -243,8 +243,12 @@ export class PayService {
     const fin = /** @type {any} */ (FINAL)[st];
     if (fin) {
       if (!['RELEASE_PENDING', 'REFUND_PENDING', 'RECONCILING'].includes(d.status)) { this.#move(d, 'REVIEW', null, `unexpected_${st}`, { reviewReason: `unexpected_${st}` }, via); return 'review'; }
-      this.#move(d, fin[0], null, st, { outcome: fin[1] }, via);
       const kind = st === 'released' ? 'release' : st === 'refunded' ? 'refund' : 'cancel';
+      // P24: the provider's final result must be the operation we asked for. A different money result
+      // (we asked to refund, the partner reports released) is a financial mismatch → operator review, never a fake success.
+      const asked = /** @type {any} */ (this.db.prepare("SELECT kind FROM pay_ops WHERE dealId = ? AND kind IN ('release','refund','cancel')").get(d.id));
+      if (asked && asked.kind !== kind) { this.#move(d, 'REVIEW', null, 'reconcile_mismatch', { reviewReason: `reconcile_mismatch:${asked.kind}->${st}` }, via); return 'review'; }
+      this.#move(d, fin[0], null, st, { outcome: fin[1] }, via);
       this.db.prepare("UPDATE pay_ops SET status = 'done', updatedAt = ? WHERE dealId = ? AND kind = ?").run(this.now(), d.id, kind);
       return st;
     }
@@ -295,6 +299,13 @@ export class PayService {
         } else if (st && st.status === 'expired') this.#applyStatus(d, 'expired', 'reconcile');
       }
       if (this.#get(d.id).version !== before) changed++;
+    }
+    // P30: a hold can expire at the partner while the deal is still running. The internal timer never
+    // decides "refunded"; it asks the provider and sends an expired hold to operator review.
+    for (const d of /** @type {any[]} */ (this.db.prepare("SELECT * FROM pay_deals WHERE status IN ('HELD','DELIVERY_PENDING','INSPECTION','DISPUTED') AND providerRef IS NOT NULL").all())) {
+      const st = this.provider.getStatus(d.providerRef);
+      if (st && st.status === 'expired') { this.#applyStatus(d, 'expired', 'reconcile.hold'); changed++; }
+      else if (st && /** @type {any} */ (FINAL)[st.status]) { this.#applyStatus(d, st.status, 'reconcile.hold'); changed++; }
     }
     // held payments whose webhook never arrived
     for (const d of /** @type {any[]} */ (this.db.prepare("SELECT * FROM pay_deals WHERE status = 'HOLD_PENDING' AND providerRef IS NOT NULL").all())) {
@@ -387,6 +398,40 @@ export class PayService {
     return { dispute: { id: did, status: 'resolved', decision: n.proposal }, dealStatus: this.#get(d.id).status };
   }
 
+  /** Second operator disagrees: the proposal goes back to the queue (no money moves). @param {string} adminId @param {string} did @param {any} b */
+  reject(adminId, did, b) {
+    this.#guard();
+    const n = /** @type {any} */ (this.db.prepare('SELECT * FROM pay_disputes WHERE id = ?').get(did));
+    if (!n) throw new AppError(404, 'dispute_not_found', 'dispute');
+    if (n.status !== 'proposed') throw new AppError(409, 'dispute_conflict', n.status);
+    if (n.proposedBy === adminId) throw new AppError(409, 'needs_second_operator', 'Taklifni boshqa operator ko‘rib chiqishi kerak.');
+    const reason = clean(b?.reason, 200);
+    if (reason.length < 3) throw new AppError(422, 'reason_required', 'reason');
+    const res = this.db.prepare("UPDATE pay_disputes SET status = 'open', proposal = '', proposedBy = NULL, reasonCode = '', version = version + 1 WHERE id = ? AND status = 'proposed' AND version = ?").run(did, Number(b?.expectedVersion));
+    if (Number(res.changes) !== 1) throw new AppError(409, 'dispute_conflict', 'Nizo holati o‘zgargan.');
+    this.#note(n.dealId, adminId, 'dispute.reject', reason);
+    return this.disputes().find((x) => x.id === did);
+  }
+
+  /**
+   * A party contests an operator proposal before it is approved (money has not moved yet).
+   * The proposal is withdrawn and the dispute returns to the queue with the new argument.
+   * @param {string} userId @param {string} dealId @param {string} did @param {any} b
+   */
+  appeal(userId, dealId, did, b) {
+    this.#guard();
+    const { d } = this.#mine(userId, dealId);
+    const n = /** @type {any} */ (this.db.prepare('SELECT * FROM pay_disputes WHERE id = ? AND dealId = ?').get(did, d.id));
+    if (!n) throw new AppError(404, 'dispute_not_found', 'dispute');
+    if (n.status !== 'proposed') throw new AppError(409, n.status === 'resolved' ? 'dispute_resolved' : 'nothing_to_appeal', n.status);
+    const text = clean(b?.text, 300);
+    if (text.length < 10) throw new AppError(422, 'appeal_short', 'text');
+    const res = this.db.prepare("UPDATE pay_disputes SET status = 'open', proposal = '', proposedBy = NULL, reasonCode = '', evidence = substr(evidence || char(10) || ?, 1, 900), version = version + 1 WHERE id = ? AND status = 'proposed'").run(`Apellyatsiya: ${text}`, did);
+    if (Number(res.changes) !== 1) throw new AppError(409, 'dispute_conflict', 'Nizo holati o‘zgargan.');
+    this.#note(d.id, userId, 'dispute.appeal', '');
+    return { dispute: { id: did, status: 'open' }, deal: this.view(userId, d.id) };
+  }
+
   // ---- views
   /** @param {string} userId */
   list(userId) {
@@ -404,6 +449,7 @@ export class PayService {
       offerExpiresAt: iso(d.offerExpiresAt), holdUntil: iso(d.holdUntil), deliveryDeadline: iso(d.deliveryDeadline), inspectionDeadline: iso(d.inspectionDeadline),
       held: ['HELD', 'DELIVERY_PENDING', 'INSPECTION', 'DISPUTED', 'RELEASE_PENDING', 'REFUND_PENDING'].includes(d.status),
       deliveryNote: d.deliveryNote, reviewReason: d.reviewReason, outcome: d.outcome,
+      dispute: (() => { const n = /** @type {any} */ (this.db.prepare('SELECT id, status, proposal, reasonCode, openedBy FROM pay_disputes WHERE dealId = ? ORDER BY createdAt DESC LIMIT 1').get(d.id)); return n ? { id: String(n.id), status: String(n.status), proposal: String(n.proposal), reasonCode: String(n.reasonCode), mine: n.openedBy === userId } : null; })(),
       events: this.db.prepare('SELECT action, fromStatus, toStatus, at FROM pay_events WHERE dealId = ? ORDER BY id').all(d.id).map((e) => ({ action: String(e.action), from: String(e.fromStatus), to: String(e.toStatus), at: iso(e.at) })),
     };
   }

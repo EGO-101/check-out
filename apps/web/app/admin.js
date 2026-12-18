@@ -18,7 +18,7 @@ setLang('uz');
 
 const TABS = [
   ['stats', 'Statistika', 'admin'], ['reports', 'Shikoyatlar', 'moderator'], ['rules', 'Risk qoidalari', 'admin'], ['fixtures', 'Demo ma’lumotlar', 'admin'],
-  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
+  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['paydisputes', 'Bitim nizolari', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
 ];
 let tab = location.hash.replace('#', '') || '';
 
@@ -42,6 +42,39 @@ async function boot() {
 }
 
 const VIEWS = {
+  /** MVP-037: CHECK-OUT Pay dispute queue. Two different administrators: one proposes, another approves or rejects. */
+  async paydisputes() {
+    const box = h('div', { class: 'stack' });
+    const draw = async () => {
+      let list;
+      try { list = (await api.call('GET', '/api/admin/pay/v1/disputes')).disputes; } catch (e) { box.replaceChildren(errBox(e)); return; }
+      const ERR = { dispute_conflict: 'Nizo holati o‘zgargan — ro‘yxat yangilandi.', needs_second_operator: 'Bu qarorni boshqa administrator tasdiqlashi yoki rad etishi kerak.', reason_required: 'Sabab yozing.', pay_sandbox_only: 'Bu muhitda Pay yopiq.' };
+      const act = async (/** @type {string} */ url, /** @type {any} */ body, /** @type {string} */ ok) => {
+        try { await api.call('POST', url, body); toast(ok); } catch (x) { toast(/** @type {any} */ (ERR)[/** @type {any} */ (x).code] || /** @type {any} */ (x).code); }
+        draw();
+      };
+      const som = (/** @type {number} */ m) => `${num(Math.round(m / 100))} so‘m`;
+      box.replaceChildren(
+        h('p', { class: 'banner' }, ico('info'), 'Sandbox. Pul harakati faqat ikkinchi administrator tasdig‘idan keyin, hamkor (simulyator) orqali. Qaytarish faqat asl manbaga.'),
+        list.length ? table(['Bitim', 'Summa', 'Sabab va dalil', 'Holat', 'Amal'], list.map((/** @type {any} */ d) => {
+          const code = /** @type {HTMLSelectElement} */ (h('select', { class: 'input', 'aria-label': 'Sabab kodi' }, ...['not_delivered', 'not_as_described', 'buyer_no_response', 'seller_proved_delivery', 'other'].map((c) => h('option', { value: c }, c))));
+          const why = /** @type {HTMLInputElement} */ (h('input', { class: 'input', 'aria-label': 'Rad etish sababi', placeholder: 'Rad etish sababi' }));
+          return h('tr', { 'data-dispute': d.id },
+            h('td', null, h('strong', null, d.title), h('p', { class: 'small muted' }, `${d.dealId} · ${d.dealStatus}`)),
+            h('td', { class: 'num' }, som(d.amountMinor)),
+            h('td', null, h('p', null, d.reason), d.evidence ? h('p', { class: 'small muted' }, d.evidence) : '', d.deliveryNote ? h('p', { class: 'small' }, `Topshirish: ${d.deliveryNote}`) : ''),
+            h('td', null, d.status === 'proposed' ? `Taklif: ${d.proposal === 'release' ? 'sotuvchiga chiqarish' : 'xaridorga qaytarish'} (${d.reasonCode})` : 'Ochiq'),
+            h('td', null, d.status === 'open'
+              ? h('div', { class: 'stack' }, code, h('div', { class: 'row' },
+                h('button', { class: 'btn btn-sm', type: 'button', 'data-act': 'propose-refund', onclick: () => act(`/api/admin/pay/v1/disputes/${d.id}/propose`, { decision: 'refund', reasonCode: code.value, expectedVersion: d.version }, 'Taklif yuborildi') }, 'Qaytarishni taklif qilish'),
+                h('button', { class: 'btn btn-sm', type: 'button', 'data-act': 'propose-release', onclick: () => act(`/api/admin/pay/v1/disputes/${d.id}/propose`, { decision: 'release', reasonCode: code.value, expectedVersion: d.version }, 'Taklif yuborildi') }, 'Chiqarishni taklif qilish')))
+              : h('div', { class: 'stack' }, h('button', { class: 'btn btn-sm btn-primary', type: 'button', 'data-act': 'approve', onclick: () => act(`/api/admin/pay/v1/disputes/${d.id}/approve`, { expectedVersion: d.version }, 'Tasdiqlandi') }, 'Tasdiqlash (2-operator)'),
+                why, h('button', { class: 'btn btn-sm btn-danger', type: 'button', 'data-act': 'reject', onclick: () => act(`/api/admin/pay/v1/disputes/${d.id}/reject`, { reason: why.value, expectedVersion: d.version }, 'Taklif rad etildi') }, 'Rad etish'))));
+        })) : h('p', { class: 'muted' }, 'Ochiq bitim nizolari yo‘q.'));
+    };
+    await draw();
+    return box;
+  },
   /** AI Gateway: status, kill switch, limits, rollback and 7-day metrics (MVP-023 API). No prompts or replies exist to show. */
   async ai() {
     const [{ config, status }, { metrics }] = await Promise.all([api.call('GET', '/api/admin/ai/config'), api.call('GET', '/api/admin/ai/metrics')]);

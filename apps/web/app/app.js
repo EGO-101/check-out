@@ -9,6 +9,7 @@ import { renderScan, quickScan } from './views/scan.js';
 import { renderHistory } from './views/history.js';
 import { renderAlerts } from './views/alerts.js';
 import { renderProfile, renderAuth, renderRecover, renderAppearance, renderPrivacy, renderAccount, renderDashboard, renderAbout } from './views/profile.js';
+import { renderPay } from './views/pay.js';
 import { renderSessions, renderSession } from './views/sessions.js';
 import { renderReport } from './views/report.js';
 import { renderDemo } from './views/demo.js';
@@ -98,7 +99,7 @@ function logo() {
 }
 function markNav() {
   const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile' };
+  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'home' };
   const cur = /** @type {any} */ (map)[route] || 'home';
   /** @type {HTMLElement|null} */ let active = null;
   for (const a of nav.querySelectorAll('a')) {
@@ -156,7 +157,7 @@ export function renderEdge() {
 }
 
 // ---------------- router
-/** @type {Record<string, (arg:string) => Promise<Node>|Node>} */
+/** @type {Record<string, (arg:string, arg2:string) => Promise<Node>|Node>} */
 const ROUTES = {
   '': () => renderHome(), home: () => renderHome(),
   scan: (arg) => renderScan(arg),
@@ -169,17 +170,18 @@ const ROUTES = {
   report: () => renderReport(),
   demo: () => renderDemo(),
   about: () => renderAbout(),
+  pay: (arg, arg2) => renderPay(arg, arg2),
 };
 let renderSeq = 0;
 export async function rerender() {
   const seq = ++renderSeq;
   renderChrome();
   renderEdge();
-  const [route, arg = ''] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  const [route, arg = '', arg2 = ''] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
   const fn = ROUTES[route] || ROUTES[''];
   main.setAttribute('aria-busy', 'true');
   let view;
-  try { view = await fn(decodeURIComponent(arg)); } catch (e) {
+  try { view = await fn(decodeURIComponent(arg), decodeURIComponent(arg2)); } catch (e) {
     view = h('section', { class: 'view' }, h('p', { class: 'banner err' }, ico('alert'), t('state.error', { msg: /** @type {any} */ (e)?.code || 'error' })));
   }
   if (seq !== renderSeq) return;
