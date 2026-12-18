@@ -255,8 +255,11 @@ export async function startServer(opt = {}) {
       const s = accounts.session(readUserCookie(req));
       if (s) checkCsrf(req, s.csrf);
       // MVP-024: a signed-in user who chose "never" in the Privacy Center is never sent to a provider.
-      if (s && JSON.parse(String(s.user?.settings || '{}')).aiConsent === 'never') throw new AppError(403, 'ai_disabled_by_user', 'AI tahlili Maxfiylik markazida o‘chirilgan.');
-      return sendJson(res, 200, { ai: await ai.analyse(body, { userId: s ? s.userId : null, ip: req.socket.remoteAddress || 'local' }) });
+      const pref = s ? JSON.parse(String(s.user?.settings || '{}')).aiConsent : undefined;
+      if (pref === 'never') throw new AppError(403, 'ai_disabled_by_user', 'AI tahlili Maxfiylik markazida o‘chirilgan.');
+      // Standing consent (on-premise only): a signed-in user must have chosen "auto"; for a device the
+      // switch lives in the browser, exactly like per-request consent does.
+      return sendJson(res, 200, { ai: await ai.analyse(body, { userId: s ? s.userId : null, ip: req.socket.remoteAddress || 'local', standing: s ? pref === 'auto' : true }) });
     }
     if (p === '/api/reports' && method === 'POST') {
       limit(reportLimiter, req, res);

@@ -226,7 +226,8 @@ export class Accounts {
     if (['left', 'right'].includes(body?.edgeSide)) out.edgeSide = body.edgeSide;
     for (const k of ['privacyMode', 'notifications', 'perfMode', 'edgeAssist']) if (typeof body?.[k] === 'boolean') out[k] = body[k];
     // MVP-024: 'ask' = offer AI per request (still needs consent each time); 'never' = AI is never offered or called.
-    if (['ask', 'never'].includes(body?.aiConsent)) out.aiConsent = body.aiConsent;
+    // 'auto' = standing consent; the server honours it only for an on-premise provider.
+    if (['ask', 'never', 'auto'].includes(body?.aiConsent)) out.aiConsent = body.aiConsent;
     const u = /** @type {any} */ (this.db.prepare('SELECT settings FROM users WHERE id = ?').get(userId));
     const merged = { ...JSON.parse(u?.settings || '{}'), ...out };
     const name = body?.name !== undefined ? normName(body.name) : null;

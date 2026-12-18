@@ -162,7 +162,8 @@ export async function exportAll() {
 // ---- AI Gateway (consent per request; only masked segments are sent)
 export const aiStatus = async () => (await call('GET', '/api/ai/status')).ai;
 /** @param {any} request */
-export const aiAnalyse = async (request) => (await call('POST', '/api/ai/analyse', { consent: true, request })).ai;
+/** @param {any} request @param {boolean} [standing] on-premise only: the Privacy Center switch is the consent */
+export const aiAnalyse = async (request, standing = false) => (await call('POST', '/api/ai/analyse', { consent: standing ? 'standing' : true, request })).ai;
 
 // ---- MFA (TOTP) and session control
 /** @param {string} password */

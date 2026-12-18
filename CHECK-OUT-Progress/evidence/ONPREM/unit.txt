@@ -1,0 +1,14 @@
+✔ [ONPREM-1] host rules: private/loopback or explicitly allowlisted only; http only inside the network (4.9698ms)
+✔ [ONPREM-2] JSON fallback parser for small models (fences, prose, nested strings) (1.527ms)
+✔ [ONPREM-3] request shape: no key needed, json_object by default, strict schema on request (0.734ms)
+✔ [ONPREM-4] consent: standing switch works only for our own server; signed-in users must choose "auto" (156.3532ms)
+✔ [ONPREM-5] masking still happens before our own server sees anything; residual secret → zero egress (7.9833ms)
+✔ [ONPREM-6] graceful fallback: server down, busy or talking nonsense → local result, no exception (10.5784ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 527.7373

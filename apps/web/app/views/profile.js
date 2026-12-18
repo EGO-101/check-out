@@ -133,10 +133,14 @@ function aiPrivacyCard() {
   const info = h('p', { class: 'small muted' }, t('state.loading'));
   api.aiStatus().then((st) => { info.textContent = st.provider ? t('privacy.ai.provider', { provider: st.mode === 'demo' ? `${st.provider} (DEMO)` : st.provider, model: st.model || '—', prompt: st.promptVersion || '—' }) : t('privacy.ai.local'); })
     .catch(() => { info.textContent = t('privacy.ai.local'); });
+  // On-premise only: a standing "use automatically" switch (our own server; masking still happens first).
+  const autoRow = h('label', { class: 'setting', hidden: true }, h('div', null, h('strong', null, t('privacy.ai.auto')), h('span', { class: 'small muted' }, t('privacy.ai.auto.d'))),
+    h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('privacy.ai.auto'), checked: p.aiConsent === 'auto', onchange: (/** @type {any} */ e) => { applyPrefs({ aiConsent: e.target.checked ? 'auto' : 'ask' }, true); } }));
+  api.aiStatus().then((st) => { autoRow.hidden = !st.onPremise || store.prefs().aiConsent === 'never'; }).catch(() => {});
   return h('div', { class: 'glass card stack', id: 'ai-privacy' },
     h('label', { class: 'setting' }, h('div', null, h('strong', null, t('privacy.ai')), h('span', { class: 'small muted' }, t('privacy.ai.d'))),
-      h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('privacy.ai'), checked: p.aiConsent !== 'never', onchange: (/** @type {any} */ e) => { applyPrefs({ aiConsent: e.target.checked ? 'ask' : 'never' }, true); } })),
-    info, h('p', { class: 'small' }, t('privacy.ai.sent')));
+      h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('privacy.ai'), checked: p.aiConsent !== 'never', onchange: (/** @type {any} */ e) => { applyPrefs({ aiConsent: e.target.checked ? 'ask' : 'never' }, true); rerender(); } })),
+    autoRow, info, h('p', { class: 'small' }, t('privacy.ai.sent')));
 }
 
 export async function renderPrivacy() {

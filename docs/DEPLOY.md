@@ -53,6 +53,14 @@ Ulash: Render → New → Blueprint → `EGO-101/check-out` → Apply. `main` ga
 
 Rejim birinchi ishga tushishda bazaga (`app_meta.data_mode`) muhrlanadi. Demo bazasi production’da ochilmaydi va aksincha — server xato bilan to‘xtaydi. Muhrsiz eski baza production’da faqat unda demo ma’lumot bo‘lmasa qabul qilinadi. Shuning uchun har rejim uchun alohida `.data` papkasi (Docker’da alohida volume) ishlating. Noto‘g‘ri qiymat (masalan `prod`) bilan server ishga tushmaydi.
 
+## On-premise AI (O‘RQ-547)
+
+`CHECKOUT_AI_PROVIDER=onprem` — OpenAI-mos ichki server (vLLM, Ollama `/v1`, SGLang, llama.cpp). Manzil `CHECKOUT_AI_BASE_URL` faqat loopback/private (10.x, 172.16–31.x, 192.168.x, `*.internal`, `*.local`, `*.corp`) yoki `CHECKOUT_AI_ONPREM_HOSTS` da nomlangan HTTPS host bo‘lishi mumkin; `http` faqat ichki manzilga. Bulut provayderining `api.openai.com` ruxsat ro‘yxati o‘zgarmagan.
+
+- Kichik modellar strict `json_schema` qo‘llamasa: `CHECKOUT_AI_ONPREM_FORMAT=json` (standart) yoki `none`; javob tolerant JSON parser bilan olinadi va gateway’dagi bir xil qat’iy schema validator tekshiradi.
+- Rozilik: bulut — har so‘rovda preview + rozilik; on-premise — Privacy Center’dagi “AI tahlilini avtomatik ishlatish” (`aiConsent: auto`) bilan popupsiz. “Hech qachon” har ikkisida ustun.
+- O‘zgarmas qoidalar: brauzerda niqoblash (karta, kod, telefon, parol) + serverda qoldiq sir tekshiruvi; AI xavfni pasaytira olmaydi va yolg‘iz CAUTION dan yuqori ko‘tara olmaydi; server o‘chiq/band/noto‘g‘ri javob bersa lokal natija darhol ko‘rinadi.
+
 ## Production tavsiyalari
 
 - Oldiga HTTPS reverse proxy qo‘ying (Caddy/Nginx). Proksi `X-Forwarded-*` ni o‘zgartirmasa ham bo‘ladi: server Origin’ni `CHECKOUT_PUBLIC_ORIGIN` bilan solishtiradi.

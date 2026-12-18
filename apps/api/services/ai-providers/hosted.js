@@ -10,6 +10,7 @@
  */
 import { RESPONSE_SCHEMA, PROMPT_VERSION } from '../../../../packages/ai-contract/contract.js';
 import { SYSTEM_PROMPT } from '../../../../prompts/analyse.js';
+import { onpremFromEnv } from './onprem.js';
 
 const ALLOWED_HOSTS = new Set(['api.openai.com']);
 
@@ -59,6 +60,8 @@ export class HostedProvider {
 
 /** Build the configured provider from env; null when AI is not configured. */
 export function providerFromEnv(env = process.env) {
+  // On-premise (our own server) is a separate provider with its own host rules; the cloud allowlist above is unchanged.
+  if (env.CHECKOUT_AI_PROVIDER === 'onprem') return onpremFromEnv(env);
   if (env.CHECKOUT_AI_PROVIDER !== 'openai') return null;
   return new HostedProvider({ apiKey: String(env.CHECKOUT_AI_API_KEY || ''), model: env.CHECKOUT_AI_MODEL, baseUrl: env.CHECKOUT_AI_BASE_URL });
 }

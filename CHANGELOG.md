@@ -17,6 +17,12 @@
 - Formatlar: `5614` Uzcard, `8600.1234.…`/`8600/1234/…` kartalar (server `maskPan`, AI redaction va `prepareCard` ham), `+` siz o‘zbek telefonlari; yangi signallar `msg_fake_delivery`, `msg_tg_premium`, `msg_vote_scam` (faqat rasmiy bo‘lmagan havola bilan birga), uz/ru/en matnlari.
 - SINOV-60: ishchi 36/36, nazorat 24/24 (avval 20/24), FP 0; kanal holatlari 24/24. Testlar: `tests/unit/risk-v11.test.mjs` (8, eski kodda 8/8 yiqiladi).
 
+### 1B — On-premise AI qatlami (O‘RQ-547)
+- `apps/api/services/ai-providers/onprem.js`: OpenAI-mos ichki server (vLLM/Ollama/SGLang), ichki host qoidasi, ixtiyoriy kalit, `json_object`/`strict`/`none` formatlari, tolerant JSON fallback parser.
+- Rozilik: bulut uchun MVP-008 o‘zgarishsiz; on-premise uchun `consent: 'standing'` faqat `provider.local` bo‘lsa va hisobda `aiConsent: 'auto'` tanlangan bo‘lsa. Privacy Center’da “AI tahlilini avtomatik ishlatish” kaliti (faqat on-premise’da ko‘rinadi), natija ekranida popupsiz tahlil (uz/ru/en).
+- Niqoblash: `parol: …` qiymati endi `[PASSWORD]` bilan almashtiriladi (avval qoldiq tekshiruv to‘xtatardi).
+- Testlar: `tests/unit/onprem.test.mjs` (6): host qoidalari, parser, so‘rov shakli, rozilik farqi, niqoblashdan keyingi egress, server o‘chiq/band/noto‘g‘ri javobda lokal fallback.
+
 ## 2026-12-18 — Sessiya 2
 
 ### Qo‘shildi

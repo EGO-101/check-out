@@ -128,6 +128,8 @@ export function redactText(text, memo = new Map()) {
   s = s.replace(RX.phone, (m) => ph('PHONE', m));
   s = s.replace(RX.passport, (m) => ph('DOCUMENT', m));
   s = s.replace(RX.username, (m) => ph('USERNAME', m));
+  // "parol: Qwerty123" → the value itself never leaves the browser (the residual check would block it otherwise)
+  s = s.replace(/((?:parol|password|пароль)\s*[:=]\s*)(\S+)/giu, (_, lead) => `${lead}[PASSWORD]`);
   return s;
 }
 
@@ -145,7 +147,7 @@ export function residualSecrets(text) {
   if (test(RX.phone)) hits.push('phone');
   if (test(RX.url)) hits.push('link');
   if (test(RX.passport)) hits.push('document');
-  if (/(?:parol|password|пароль)\s*[:=]\s*\S+/iu.test(s)) hits.push('password');
+  if (/(?:parol|password|пароль)\s*[:=]\s*(?!\[PASSWORD\])\S+/iu.test(s)) hits.push('password');
   return hits;
 }
 

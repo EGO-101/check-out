@@ -67,6 +67,8 @@ export class AiAnalysis {
     return {
       available,
       mode: !this.provider ? 'local' : this.provider.id === 'mock' ? 'demo' : 'assist',
+      onPremise: !!this.provider?.local,
+      consentMode: this.provider?.local ? 'standing' : 'per_request',
       provider: this.provider ? this.provider.id : null,
       model: this.provider ? this.provider.model : null,
       promptVersion: PROMPT_VERSION,
@@ -91,10 +93,13 @@ export class AiAnalysis {
 
   /**
    * @param {any} body {consent:true, request:{schemaVersion, language, analysisKind, segments, knownSignals}}
-   * @param {{userId?:string|null, ip?:string}} who
+   * @param {{userId?:string|null, ip?:string, standing?:boolean}} who
    */
   async analyse(body, who) {
-    if (body?.consent !== true) throw new AppError(422, 'ai_consent_required', 'consent');
+    // Consent: an external cloud provider needs explicit consent for THIS request (MVP-008, unchanged).
+    // Our own on-premise server may run on the standing Privacy Center switch ("standing"), with no popup.
+    const standing = body?.consent === 'standing' && !!this.provider?.local && who.standing !== false;
+    if (body?.consent !== true && !standing) throw new AppError(422, 'ai_consent_required', 'consent');
     const req = body?.request;
     const errors = validateRequest(req);
     const secret = errors.filter((e) => e.includes('.secret:'));

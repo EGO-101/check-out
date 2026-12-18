@@ -132,6 +132,8 @@ function aiSection(local, rawText) {
     if (!st.available) { box.replaceChildren(head, h('p', { class: 'muted small' }, t(st.reason === 'disabled' ? 'ai.disabled' : 'ai.local'))); return; }
     startView = () => box.replaceChildren(head, st.mode === 'demo' ? h('p', { class: 'banner' }, h('span', { class: 'demo-tag' }, 'DEMO'), t('ai.demo')) : '',
       h('p', { class: 'small muted' }, t('ai.local')), h('button', { class: 'btn', type: 'button', onclick: () => preview(st) }, t('ai.start')));
+    // On-premise AI + "use automatically" in the Privacy Center: no popup, the text is still masked here first.
+    if (st.onPremise && store.prefs().aiConsent === 'auto') { auto(); return; }
     startView();
   }).catch(() => box.replaceChildren(head, h('p', { class: 'muted small' }, t('ai.local'))));
 
@@ -148,11 +150,19 @@ function aiSection(local, rawText) {
         h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => startView() }, t('ai.cancel'))));
   }
 
-  /** @param {any} request @param {Record<string,string>} originals */
-  async function send(request, originals) {
-    box.replaceChildren(head, h('p', { class: 'muted' }, t('ai.running')));
+  function auto() {
+    const { segments, originals } = buildSegments(rawText);
+    const left = segments.flatMap((sg) => residualSecrets(sg.text));
+    if (left.length) { box.replaceChildren(head, h('p', { class: 'banner err' }, ico('alert'), t('ai.secret', { k: [...new Set(left)].join(', ') }))); return; }
+    const request = { schemaVersion: '1.0', language: getLang(), analysisKind: 'message', segments, knownSignals: local.signals.filter((/** @type {any} */ x) => x.source === 'rules').map((/** @type {any} */ x) => ({ id: x.id, evidenceIds: [] })) };
+    send(request, originals, true);
+  }
+
+  /** @param {any} request @param {Record<string,string>} originals @param {boolean} [standing] */
+  async function send(request, originals, standing = false) {
+    box.replaceChildren(head, h('p', { class: 'muted' }, t(standing ? 'ai.onprem.auto' : 'ai.running')));
     let res;
-    try { res = await api.aiAnalyse(request); } catch (e) {
+    try { res = await api.aiAnalyse(request, standing); } catch (e) {
       const code = /** @type {any} */ (e)?.code;
       box.replaceChildren(head, h('p', { class: 'banner warn' }, ico('alert'), code === 'ai_quota' ? t('ai.quota') : code === 'ai_residual_secret' ? t('ai.secret', { k: '—' }) : t('ai.unavailable', { r: code || 'error' })));
       return;
