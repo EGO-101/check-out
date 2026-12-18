@@ -274,6 +274,17 @@ CREATE TABLE model_config_versions (
 );
 `,
   },
+  {
+    // MVP-004: TOTP MFA (secret sealed with AES-GCM, replay protection) and MFA-verified sessions.
+    id: '007_mfa',
+    sql: `
+ALTER TABLE users ADD COLUMN mfaSecret TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN mfaPending TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN mfaEnabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN mfaLastStep INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE user_sessions ADD COLUMN mfa INTEGER NOT NULL DEFAULT 0;
+`,
+  },
 ];
 
 /**

@@ -12,6 +12,7 @@ import { maskPan } from './services/privacy.js';
 import { randomBytes, scrypt as scryptCb, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { AppError } from './engine.js';
+import { SecretBox, newSecret, verifyTotp, otpauthUri } from './services/mfa.js';
 
 const scrypt = /** @type {(pw: string, salt: Buffer, len: number, opt: object) => Promise<Buffer>} */ (promisify(scryptCb));
 const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -52,9 +53,10 @@ function normName(v) {
 const hashPw = (pw, salt) => scrypt(pw.normalize('NFKC'), salt, 32, SCRYPT);
 
 export class Accounts {
-  /** @param {import('node:sqlite').DatabaseSync} db @param {{ now?: () => number, secure?: boolean }} [opt] */
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{ now?: () => number, secure?: boolean, dataDir?: string }} [opt] */
   constructor(db, opt = {}) {
     this.db = db;
+    this.box = opt.dataDir ? new SecretBox(opt.dataDir) : null;
     this.secure = !!opt.secure;
     this.now = opt.now ?? Date.now;
     // A hash to compare against when the login does not exist, so timing does not reveal accounts.
@@ -65,7 +67,7 @@ export class Accounts {
 
   /** @param {any} row */
   publicUser(row) {
-    return { login: row.login, name: row.name || '', role: row.role || 'user', createdAt: new Date(Number(row.createdAt)).toISOString(), settings: JSON.parse(row.settings || '{}') };
+    return { login: row.login, name: row.name || '', role: row.role || 'user', mfa: !!row.mfaEnabled, createdAt: new Date(Number(row.createdAt)).toISOString(), settings: JSON.parse(row.settings || '{}') };
   }
 
   /** @param {any} body */
@@ -106,28 +108,77 @@ export class Accounts {
       this.db.prepare('UPDATE users SET failedCount = ?, lockedUntil = ? WHERE id = ?').run(lock ? 0 : failed, lock, u.id);
       throw new AppError(401, 'bad_credentials', BAD_LOGIN);
     }
+    let mfa = 0;
+    if (Number(u.mfaEnabled)) {
+      if (!body?.totp) throw new AppError(401, 'mfa_required', 'Autentifikator ilovasidagi 6 xonali kodni kiriting.');
+      const step = this.box ? verifyTotp(this.box.open(String(u.mfaSecret)), String(body.totp), this.now(), Number(u.mfaLastStep)) : 0;
+      if (!step) {
+        const failed = Number(u.failedCount) + 1;
+        const lock = failed >= LOCK_AFTER ? this.now() + LOCK_MS : 0;
+        this.db.prepare('UPDATE users SET failedCount = ?, lockedUntil = ? WHERE id = ?').run(lock ? 0 : failed, lock, u.id);
+        throw new AppError(401, 'mfa_invalid', 'Kod noto‘g‘ri yoki eskirgan.');
+      }
+      this.db.prepare('UPDATE users SET mfaLastStep = ? WHERE id = ?').run(step, u.id);
+      mfa = 1;
+    }
     this.db.prepare('UPDATE users SET failedCount = 0, lockedUntil = 0 WHERE id = ?').run(u.id);
-    return this.startSession(u.id);
+    return this.startSession(u.id, mfa);
   }
 
-  /** @param {string} userId */
-  startSession(userId) {
+  /** Start MFA setup: new pending secret (password re-check). @param {string} userId @param {any} body */
+  async mfaSetup(userId, body) {
+    if (!this.box) throw new AppError(503, 'mfa_unavailable', 'MFA sozlanmagan.');
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+    await this.verify(u, body?.password);
+    const secret = newSecret();
+    this.db.prepare('UPDATE users SET mfaPending = ? WHERE id = ?').run(this.box.seal(secret), userId);
+    return { secret, uri: otpauthUri(String(u.login), secret) };
+  }
+  /** Confirm the pending secret with a first code; the current session becomes MFA-verified. @param {string} userId @param {string} idHash @param {any} body */
+  mfaEnable(userId, idHash, body) {
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+    if (!this.box || !u.mfaPending) throw new AppError(409, 'mfa_no_setup', 'Avval MFA sozlashni boshlang.');
+    const secret = this.box.open(String(u.mfaPending));
+    const step = verifyTotp(secret, String(body?.code ?? ''), this.now(), 0);
+    if (!step) throw new AppError(422, 'mfa_invalid', 'Kod noto‘g‘ri yoki eskirgan.');
+    this.db.prepare("UPDATE users SET mfaSecret = mfaPending, mfaPending = '', mfaEnabled = 1, mfaLastStep = ? WHERE id = ?").run(step, userId);
+    // all other sessions are signed out: they were not MFA-verified
+    this.db.prepare('DELETE FROM user_sessions WHERE userId = ? AND idHash <> ?').run(userId, idHash);
+    this.db.prepare('UPDATE user_sessions SET mfa = 1 WHERE idHash = ?').run(idHash);
+    return this.publicUser(this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+  }
+  /** @param {string} userId @param {any} body */
+  async mfaDisable(userId, body) {
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+    await this.verify(u, body?.password);
+    if (!Number(u.mfaEnabled) || !this.box || !verifyTotp(this.box.open(String(u.mfaSecret)), String(body?.code ?? ''), this.now(), Number(u.mfaLastStep))) throw new AppError(422, 'mfa_invalid', 'Kod noto‘g‘ri yoki eskirgan.');
+    this.db.prepare("UPDATE users SET mfaSecret = '', mfaPending = '', mfaEnabled = 0, mfaLastStep = 0 WHERE id = ?").run(userId);
+    this.db.prepare('UPDATE user_sessions SET mfa = 0 WHERE userId = ?').run(userId);
+    return this.publicUser(this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+  }
+  /** Sign out everywhere except this session. @param {string} userId @param {string} idHash */
+  logoutOthers(userId, idHash) { return Number(this.db.prepare('DELETE FROM user_sessions WHERE userId = ? AND idHash <> ?').run(userId, idHash).changes); }
+
+
+
+  /** @param {string} userId @param {number} [mfa] */
+  startSession(userId, mfa = 0) {
     const t = token();
     const csrf = token(24);
     const now = this.now();
-    this.db.prepare('INSERT INTO user_sessions (idHash, userId, csrf, createdAt, expiresAt) VALUES (?,?,?,?,?)').run(sha256(t), userId, csrf, now, now + SESSION_TTL_MS);
+    this.db.prepare('INSERT INTO user_sessions (idHash, userId, csrf, createdAt, expiresAt, mfa) VALUES (?,?,?,?,?,?)').run(sha256(t), userId, csrf, now, now + SESSION_TTL_MS, mfa);
     const u = this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
     return { token: t, csrf, user: this.publicUser(u) };
   }
 
-  /** @param {string} t @returns {{ userId: string, csrf: string, idHash: string, user: any } | null} */
+  /** @param {string} t @returns {{ userId: string, csrf: string, idHash: string, mfa: boolean, user: any } | null} */
   session(t) {
     if (!t) return null;
     const s = /** @type {any} */ (this.db.prepare('SELECT * FROM user_sessions WHERE idHash = ?').get(sha256(t)));
     if (!s || Number(s.expiresAt) < this.now()) return null;
     const u = this.db.prepare('SELECT * FROM users WHERE id = ?').get(s.userId);
     if (!u) return null;
-    return { userId: String(s.userId), csrf: String(s.csrf), idHash: String(s.idHash), user: u };
+    return { userId: String(s.userId), csrf: String(s.csrf), idHash: String(s.idHash), mfa: !!Number(s.mfa), user: u };
   }
 
   /** @param {string} idHash */
@@ -171,7 +222,7 @@ export class Accounts {
   }
 
   /** @param {string} userId @param {any} body */
-  async changePassword(userId, body) {
+  async changePassword(userId, body, mfa = false) {
     const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
     await this.verify(u, body?.current);
     const pw = checkPassword(body?.password);
@@ -180,7 +231,7 @@ export class Accounts {
     this.db.prepare('UPDATE users SET salt = ?, passHash = ? WHERE id = ?').run(salt.toString('hex'), hash.toString('hex'), userId);
     // Other devices are signed out; this one gets a fresh session.
     this.db.prepare('DELETE FROM user_sessions WHERE userId = ?').run(userId);
-    return this.startSession(userId);
+    return this.startSession(userId, mfa ? 1 : 0);
   }
 
   /** @param {string} userId @param {any} body */

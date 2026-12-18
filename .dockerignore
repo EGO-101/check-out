@@ -7,3 +7,4 @@ android
 *.zip
 .env
 .git
+mfa.key

@@ -2,6 +2,7 @@
 import { test as base, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { totpAt } from '../../apps/api/services/mfa.js';
 
 const shots = path.resolve('CHECK-OUT-Progress/evidence/AI');
 fs.mkdirSync(shots, { recursive: true });
@@ -68,4 +69,36 @@ test('[MVP-008][MVP-014][M04] local result first → consent preview (masked) �
   expect(sent).not.toMatch(/8600|482913|9999/);
   expect(JSON.parse(sent).consent).toBe(true);
   expect(external.errors).toEqual([]);
+});
+
+// ---------------------------------------------------------------- MVP-004 MFA UI
+
+test('[MVP-004] account page: set up MFA with the authenticator key; sign-in then asks for the code', async ({ page, external }) => {
+  await open(page, '#/auth/signup');
+  await page.getByLabel('Login', { exact: true }).fill('mfa_e2e_user');
+  await page.locator('#a-pw').fill('parol12345');
+  await page.getByRole('button', { name: /Ro‘yxatdan o‘tish/ }).click();
+  await page.waitForURL(/#\/profile/);
+  await page.goto('/#/profile/account');
+  const card = page.locator('#mfa-card');
+  await expect(card.getByRole('heading', { name: 'Ikki bosqichli kirish (MFA)' })).toBeVisible();
+  await card.locator('#m-pw').fill('parol12345');
+  await card.getByRole('button', { name: 'MFA ni sozlash' }).click();
+  const secret = (await card.locator('[data-mfa="secret"]').textContent()).trim();
+  expect(secret).toMatch(/^[A-Z2-7]{32}$/);
+  await card.locator('#m-code').fill(totpAt(secret, Math.floor(Date.now() / 30_000)));
+  await card.getByRole('button', { name: 'Tasdiqlash va yoqish' }).click();
+  await expect(card.getByText('Yoqilgan. Kirishda autentifikator kodi so‘raladi.')).toBeVisible();
+  await page.screenshot({ path: path.join(shots, 'mfa-enabled.png'), fullPage: true });
+
+  await page.context().clearCookies();
+  await page.goto('/#/auth/signin');
+  await page.getByLabel('Login', { exact: true }).fill('mfa_e2e_user');
+  await page.locator('#a-pw').fill('parol12345');
+  await page.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await expect(page.locator('#a-totp')).toBeVisible();
+  await page.locator('#a-totp').fill(totpAt(secret, Math.floor(Date.now() / 30_000) + 1));
+  await page.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await page.waitForURL(/#\/profile/);
+  expect(external.errors.filter((e) => !/401|mfa/i.test(e))).toEqual([]);
 });

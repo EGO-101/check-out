@@ -44,11 +44,14 @@ export async function renderAuth(mode) {
   const login = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'a-login', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true }));
   const pw = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'a-pw', type: 'password', autocomplete: mode === 'signup' ? 'new-password' : 'current-password', required: true }));
   const name = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'a-name', autocomplete: 'name', maxlength: '60' }));
+  const totp = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'a-totp', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', pattern: '[0-9]{6}' }));
+  const totpField = h('div', { class: 'field', hidden: true }, h('label', { for: 'a-totp' }, t('mfa.code')), totp, h('p', { class: 'hint' }, t('mfa.code.hint')));
   const btn = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, mode === 'signup' ? t('profile.signup') : t('profile.signin')));
   const form = h('form', { class: 'glass card stack', novalidate: true },
     h('div', { class: 'field' }, h('label', { for: 'a-login' }, t('auth.login')), login, mode === 'signup' ? h('p', { class: 'hint' }, t('auth.login.hint')) : null),
     h('div', { class: 'field' }, h('label', { for: 'a-pw' }, t('auth.password')), pw, mode === 'signup' ? h('p', { class: 'hint' }, t('auth.password.hint')) : null),
     mode === 'signup' ? h('div', { class: 'field' }, h('label', { for: 'a-name' }, t('auth.name')), name) : null,
+    mode === 'signup' ? null : totpField,
     err, btn,
     h('p', { class: 'small muted' }, mode === 'signup' ? t('auth.haveAccount') : t('auth.noAccount'), ' ', h('a', { href: mode === 'signup' ? '#/auth/signin' : '#/auth/signup' }, mode === 'signup' ? t('profile.signin') : t('profile.signup'))));
   form.addEventListener('submit', async (e) => {
@@ -58,11 +61,15 @@ export async function renderAuth(mode) {
     btn.disabled = true;
     try {
       if (mode === 'signup') await api.register({ login: login.value.trim(), password: pw.value, name: name.value.trim() });
-      else await api.login({ login: login.value.trim(), password: pw.value });
+      else await api.login({ login: login.value.trim(), password: pw.value, ...(totp.value ? { totp: totp.value.trim() } : {}) });
       await api.saveSettings(store.prefs());
       toast(t('auth.signedIn'));
       location.hash = '#/profile';
-    } catch (x) { err.textContent = /** @type {any} */ (x).status ? /** @type {any} */ (x).message : t('state.serverDown'); btn.disabled = false; }
+    } catch (x) {
+      const code = /** @type {any} */ (x).code;
+      if (code === 'mfa_required' || code === 'mfa_invalid') { totpField.hidden = false; totp.focus(); }
+      err.textContent = /** @type {any} */ (x).status ? /** @type {any} */ (x).message : t('state.serverDown'); btn.disabled = false;
+    }
   });
   return h('section', { class: 'view', 'aria-labelledby': 'a-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'a-h' }, mode === 'signup' ? t('auth.signup.title') : t('auth.signin.title'))), form);
 }
@@ -121,7 +128,47 @@ export async function renderAccount() {
   const delForm = h('form', { class: 'glass card stack', novalidate: true }, h('h2', null, t('auth.delete')), h('p', { class: 'small muted' }, t('auth.delete.d')),
     h('div', { class: 'field' }, h('label', { for: 'd-pw' }, t('auth.delete.confirm')), del), delMsg, h('button', { class: 'btn btn-danger', type: 'submit' }, ico('trash'), t('auth.delete')));
   delForm.addEventListener('submit', async (e) => { e.preventDefault(); delMsg.textContent = ''; if (!(await confirm(t('auth.delete.d'), t('auth.delete')))) return; try { await api.deleteAccount(del.value); toast(t('auth.deleted')); location.hash = '#/profile'; } catch (x) { delMsg.textContent = /** @type {any} */ (x).message; } });
-  return h('section', { class: 'view', 'aria-labelledby': 'acc-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'acc-h' }, t('profile.account'))), h('div', { class: 'grid-2' }, pwForm, delForm));
+  return h('section', { class: 'view', 'aria-labelledby': 'acc-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'acc-h' }, t('profile.account'))), h('div', { class: 'grid-2' }, pwForm, delForm, mfaCard(), sessionsCard()));
+}
+
+/** Two-step sign-in (TOTP): password → secret for the authenticator app → first code. */
+function mfaCard() {
+  const box = h('div', { class: 'glass card stack', id: 'mfa-card' });
+  const msg = h('p', { class: 'field-error', role: 'alert' });
+  const pw = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'm-pw', type: 'password', autocomplete: 'current-password' }));
+  const code = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'm-code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6' }));
+  const pwField = h('div', { class: 'field' }, h('label', { for: 'm-pw' }, t('auth.current')), pw);
+  const codeField = h('div', { class: 'field' }, h('label', { for: 'm-code' }, t('mfa.code')), code);
+  const draw = () => {
+    msg.textContent = ''; pw.value = ''; code.value = '';
+    const on = !!api.state.user?.mfa;
+    box.replaceChildren(h('h2', null, t('mfa.title')), h('p', { class: 'small muted' }, t(on ? 'mfa.on' : 'mfa.off')),
+      pwField, on ? codeField : null, msg,
+      h('button', { class: on ? 'btn btn-ghost' : 'btn', type: 'button', onclick: on ? disable : setup }, t(on ? 'mfa.disable' : 'mfa.setup')));
+  };
+  async function setup() {
+    msg.textContent = '';
+    try {
+      const r = await api.mfaSetup(pw.value);
+      box.replaceChildren(h('h2', null, t('mfa.title')), h('p', { class: 'small' }, t('mfa.scan')),
+        h('p', { class: 'original pii', 'data-mfa': 'secret' }, r.secret), h('p', { class: 'small muted pii' }, r.uri),
+        codeField, msg, h('button', { class: 'btn btn-primary', type: 'button', onclick: enable }, t('mfa.enable')));
+      code.focus();
+    } catch (x) { msg.textContent = /** @type {any} */ (x).message; }
+  }
+  async function enable() {
+    try { await api.mfaEnable(code.value.trim()); toast(t('mfa.enabled')); draw(); } catch (x) { msg.textContent = /** @type {any} */ (x).message; }
+  }
+  async function disable() {
+    try { await api.mfaDisable(pw.value, code.value.trim()); toast(t('mfa.disabled')); draw(); } catch (x) { msg.textContent = /** @type {any} */ (x).message; }
+  }
+  draw();
+  return box;
+}
+
+function sessionsCard() {
+  return h('div', { class: 'glass card stack' }, h('h2', null, t('sess.title')), h('p', { class: 'small muted' }, t('sess.d')),
+    h('button', { class: 'btn', type: 'button', onclick: async () => { try { const n = await api.logoutOthers(); toast(t('sess.done', { n })); } catch (x) { toast(/** @type {any} */ (x).message); } } }, t('sess.revoke')));
 }
 
 export async function renderDashboard() {

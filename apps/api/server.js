@@ -38,7 +38,7 @@ MIME['.mp4'] = 'video/mp4';
 MIME['.woff2'] = 'font/woff2';
 
 /**
- * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, allowPublic?:boolean, publicOrigin?:string}} [opt]
+ * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, requireStaffMfa?:boolean, allowPublic?:boolean, publicOrigin?:string}} [opt]
  */
 export async function startServer(opt = {}) {
   const host = opt.host ?? process.env.CHECKOUT_HOST ?? '127.0.0.1';
@@ -58,7 +58,9 @@ export async function startServer(opt = {}) {
   const telegram = new TelegramAdapter(db);
   const payment = new PaymentAdapter(path.join(dataDir, 'sim-partner.db'));
   const engine = new Engine({ db, telegram, payment, log, realNow: opt.realNow });
-  const accounts = new Accounts(db, { secure: publicOrigin.startsWith('https://') });
+  const accounts = new Accounts(db, { secure: publicOrigin.startsWith('https://'), dataDir });
+  // MVP-004: staff need an MFA-verified session. On by default for public deployments; opt-in locally.
+  const requireStaffMfa = opt.requireStaffMfa ?? (allowPublic || process.env.CHECKOUT_REQUIRE_STAFF_MFA === '1');
   const reputation = new Reputation(db);
   const history = new History(db);
   const community = new Community(db);
@@ -70,8 +72,15 @@ export async function startServer(opt = {}) {
   const aiLimiter = createRateLimiter(opt.aiRateLimit ?? { limit: 20, windowMs: 60_000 });
   reputation.seed();
   community.seedAlerts();
+  // MVP-004: the env bootstrap is a local convenience only. It never runs on a public deployment
+  // (use the CLI: npm run make-admin) and never once an admin exists, so a restart cannot re-promote.
   const bootAdmin = process.env.CHECKOUT_ADMIN_LOGIN;
-  if (bootAdmin) db.prepare("UPDATE users SET role = 'admin' WHERE login = ?").run(bootAdmin.toLowerCase());
+  if (bootAdmin && !allowPublic) {
+    const hasAdmin = Number(/** @type {any} */ (db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get()).n) > 0;
+    if (!hasAdmin && db.prepare("UPDATE users SET role = 'admin' WHERE login = ?").run(bootAdmin.toLowerCase()).changes) {
+      db.prepare('INSERT INTO audit_logs (actorId, action, target, detail, at) VALUES (NULL, ?, ?, ?, ?)').run('user.role', bootAdmin.toLowerCase(), JSON.stringify({ to: 'admin', via: 'env-bootstrap' }), Date.now());
+    }
+  }
   engine.cleanupExpired();
   accounts.cleanup();
   await engine.recover();
@@ -206,7 +215,8 @@ export async function startServer(opt = {}) {
     };
     if (method !== 'GET') checkCsrf(req, s.csrf);
     let m;
-    if (p === '/api/admin/me' && method === 'GET') return sendJson(res, 200, { role });
+    if (p === '/api/admin/me' && method === 'GET') return sendJson(res, 200, { role, mfa: s.mfa, mfaRequired: requireStaffMfa });
+    if (requireStaffMfa && ['moderator', 'admin'].includes(role) && !s.mfa) { admin.audit(s.userId, 'denied.mfa', p); throw new AppError(403, 'mfa_required', 'Bu bo‘lim uchun MFA bilan kiring.'); }
     if (p === '/api/admin/reports' && method === 'GET') { need('moderator'); return sendJson(res, 200, { reports: community.queue(url.searchParams.get('status') || 'pending') }); }
     if ((m = p.match(/^\/api\/admin\/reports\/(R-[0-9a-f]{16})$/)) && method === 'POST') {
       need('moderator');
@@ -258,8 +268,12 @@ export async function startServer(opt = {}) {
     if (!s) throw new AppError(401, 'signed_out', 'Hisobga kiring.');
     if (method !== 'GET') checkCsrf(req, s.csrf);
     if (p === '/api/auth/logout' && method === 'POST') { accounts.logout(s.idHash); clearUserCookie(res, accounts.secure); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/auth/mfa/setup' && method === 'POST') return sendJson(res, 200, await accounts.mfaSetup(s.userId, body));
+    if (p === '/api/auth/mfa/enable' && method === 'POST') return sendJson(res, 200, { user: accounts.mfaEnable(s.userId, s.idHash, body) });
+    if (p === '/api/auth/mfa/disable' && method === 'POST') return sendJson(res, 200, { user: await accounts.mfaDisable(s.userId, body) });
+    if (p === '/api/auth/logout-others' && method === 'POST') return sendJson(res, 200, { revoked: accounts.logoutOthers(s.userId, s.idHash) });
     if (p === '/api/auth/password' && method === 'POST') {
-      const n = await accounts.changePassword(s.userId, body);
+      const n = await accounts.changePassword(s.userId, body, s.mfa);
       setUserCookie(res, n.token, accounts.secure);
       return sendJson(res, 200, { user: n.user, csrfToken: n.csrf });
     }

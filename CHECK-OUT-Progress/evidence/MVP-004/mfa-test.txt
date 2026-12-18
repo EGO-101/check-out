@@ -1,0 +1,36 @@
+TAP version 13
+# (node:12298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [MVP-004] TOTP matches RFC 6238 SHA-1 test vectors; base32 round-trip; ±1 step; replay refused
+ok 1 - [MVP-004] TOTP matches RFC 6238 SHA-1 test vectors; base32 round-trip; ±1 step; replay refused
+  ---
+  duration_ms: 6.332695
+  type: 'test'
+  ...
+# Subtest: [MVP-004] secret is sealed with AES-GCM; tampering is detected
+ok 2 - [MVP-004] secret is sealed with AES-GCM; tampering is detected
+  ---
+  duration_ms: 1.217457
+  type: 'test'
+  ...
+# Subtest: [MVP-004][T-role] admin without MFA is refused; setup → enable → admin works; login needs code; replay refused; other sessions revoked
+ok 3 - [MVP-004][T-role] admin without MFA is refused; setup → enable → admin works; login needs code; replay refused; other sessions revoked
+  ---
+  duration_ms: 658.437577
+  type: 'test'
+  ...
+# Subtest: [MVP-004] env bootstrap: never on public deployments, never once an admin exists
+ok 4 - [MVP-004] env bootstrap: never on public deployments, never once an admin exists
+  ---
+  duration_ms: 159.991089
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 978.266003

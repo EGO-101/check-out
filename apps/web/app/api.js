@@ -12,7 +12,7 @@ export class ApiError extends Error {
   constructor(message, code, status) { super(message); this.code = code; this.status = status; }
 }
 
-/** @typedef {{login:string, name:string, role:string, createdAt:string, settings:Record<string, any>}} User */
+/** @typedef {{login:string, name:string, role:string, mfa?:boolean, createdAt:string, settings:Record<string, any>}} User */
 export const state = {
   /** @type {User|null} */ user: null,
   csrf: '',
@@ -154,3 +154,12 @@ export async function exportAll() {
 export const aiStatus = async () => (await call('GET', '/api/ai/status')).ai;
 /** @param {any} request */
 export const aiAnalyse = async (request) => (await call('POST', '/api/ai/analyse', { consent: true, request })).ai;
+
+// ---- MFA (TOTP) and session control
+/** @param {string} password */
+export const mfaSetup = async (password) => call('POST', '/api/auth/mfa/setup', { password });
+/** @param {string} code */
+export async function mfaEnable(code) { const r = await call('POST', '/api/auth/mfa/enable', { code }); state.user = r.user; emit(); return r.user; }
+/** @param {string} password @param {string} code */
+export async function mfaDisable(password, code) { const r = await call('POST', '/api/auth/mfa/disable', { password, code }); state.user = r.user; emit(); return r.user; }
+export const logoutOthers = async () => (await call('POST', '/api/auth/logout-others')).revoked;
