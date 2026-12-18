@@ -23,7 +23,8 @@
     "package": "node tools/package.mjs",
     "trace": "node tools/trace.mjs",
     "costs": "node tools/costs.mjs",
-    "make-admin": "node tools/make-admin.mjs"
+    "make-admin": "node tools/make-admin.mjs",
+    "audit:coverage": "node tools/coverage-audit.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

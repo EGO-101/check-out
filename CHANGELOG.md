@@ -16,3 +16,15 @@
 - `tests/unit/privacy-pan.test.mjs` — 3 ta regressiya testi (avval yiqildi, tuzatishdan keyin o‘tdi).
 - `CHECK-OUT-Progress/` — ishchi reyestr (193 ID), NEXT.md, dalillar.
 - `PROJECT_PROGRESS.md`, `NEXT_STEPS.md`, `CHANGELOG.md`.
+
+### Qo‘shildi (sessiya 1, davomi)
+- **AI Gateway** (MVP-007/008/009/011/013/014/023): `packages/ai-contract`, `packages/risk/fusion.js`, `apps/api/services/ai-analysis.js`, mock va OpenAI-mos provider, `/api/ai/status`, `/api/ai/analyse`, `/api/admin/ai/{config,rollback,metrics}`, `006_ai` migratsiyasi; natija ekranida rozilik + niqoblangan preview + birlashtirilgan daraja (uz/ru/en).
+- **MFA** (MVP-004): TOTP (RFC 6238), AES-GCM bilan shifrlangan kalit, replay himoyasi, xodimlar uchun MFA sessiyasi, “boshqa qurilmalardan chiqish”, `007_mfa`; xavfsiz admin bootstrap.
+- **CI**: `.github/workflows/ci.yml` (lint, typecheck, build, unit, evaluate, E2E Chrome, Docker health).
+- **Qamrov auditi**: `tools/coverage-audit.mjs`, `npm run audit:coverage`, 19 ekran quyi yozuvlari.
+
+### Tuzatildi (sessiya 1, davomi)
+- `npm run evaluate` endi repo ichidagi `CHECK-OUT-Claude-Code/fixtures/SINOV-60.json` dan foydalanadi.
+- `npm run test:checker` avval checker’ni yig‘adi.
+- `npm run package`: butun API, paketlar va promptlar ZIP’ga kiradi; Linux’da `unzip` bilan tekshiriladi (smoke 14/14).
+- Dockerfile `prompts/` ni ham ko‘chiradi.
