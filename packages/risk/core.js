@@ -76,6 +76,9 @@ export const RULES = Object.freeze({
   msg_bad_link: { sev: 'medium', group: 'message' },
   msg_foreign_phone: { sev: 'medium', group: 'message' },
   msg_prepay_card: { sev: 'medium', group: 'message' },
+  msg_fake_delivery: { sev: 'medium', group: 'message' },
+  msg_tg_premium: { sev: 'medium', group: 'message' },
+  msg_vote_scam: { sev: 'medium', group: 'message' },
   // reputation (shared)
   rep_demo: { sev: 'high', group: 'reputation' },
   rep_community: { sev: 'medium', group: 'reputation' },
@@ -123,6 +126,8 @@ export function levelOf(signals, insufficient) {
   const low = signals.filter((s) => s.sev === 'low').length;
   const score = Math.min(100, signals.reduce((a, s) => a + WEIGHT[s.sev], 0));
   if (high) return { level: 'high', score: Math.max(score, 70) };
+  // v1.1: several independent medium signals together are a high risk (3 × 22 = 66 ≥ 65).
+  if (medium >= 3 || score >= 65) return { level: 'high', score: Math.max(score, 70) };
   if (medium || low >= 2) return { level: 'caution', score: Math.max(score, 35) };
   if (insufficient) return { level: 'unknown', score: 0 };
   return { level: 'low', score: Math.min(score, 15) };

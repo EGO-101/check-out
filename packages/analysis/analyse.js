@@ -11,7 +11,7 @@ import { normalizeWithMap, toOriginal } from './normalize.js';
 import { findCandidates } from '../sources/parse.js';
 import { findCards } from './cards.js';
 
-export const ANALYSIS_VERSION = 'checkout-analysis 2.1.0';
+export const ANALYSIS_VERSION = 'checkout-analysis 2.2.0';
 export const MAX_LENGTH = 10000;
 
 const L = '\\p{L}\\p{N}_';
@@ -20,27 +20,35 @@ const E = `(?![${L}])`; // word end
 const rx = (/** @type {string} */ s) => new RegExp(s, 'gu');
 
 const NUMW = '(?:bir|ikki|uch|tort|besh|olti|yetti|sakkiz|toqqiz|on|yigirma|ottiz|qirq|ellik|oltmish|yetmish|sakson|toqson|yuz|yarim)';
-const PAY_OBJ = rx(`${B}(?:pul\\p{L}*|t[ou]la\\p{L}*|avans\\p{L}*|t[ou]lov\\p{L}*|depozit\\p{L}*|zakalat\\p{L}*|zalog\\p{L}*|predoplat\\p{L}*|summa\\p{L}*|foiz\\p{L}*|\\d[\\d ]*\\s*(?:%|foiz\\p{L}*|ming\\p{L}*|mln|million\\p{L}*|som\\p{L}*|sum${E})|${NUMW}\\s+(?:foiz\\p{L}*|ming\\p{L}*|pul\\p{L}*)|\\d+\\s*%)`);
-const ADV_MARK = rx(`${B}(?:avans\\p{L}*|oldin\\p{L}*|avval\\p{L}*|depozit\\p{L}*|zakalat\\p{L}*|zalog\\p{L}*|predoplat\\p{L}*|band\\s+qil\\p{L}*|bron\\p{L}*)`);
+const PAY_OBJ = rx(`${B}(?:pul\\p{L}*|t[ou]la\\p{L}*|avans\\p{L}*|t[ou]lov\\p{L}*|depozit\\p{L}*|zakalat\\p{L}*|zalog\\p{L}*|predoplat\\p{L}*|zadat\\p{L}*|dengi|deneg|dengam\\p{L}*|oplat\\p{L}*|perevod\\p{L}*|summa\\p{L}*|foiz\\p{L}*|\\d[\\d ]*\\s*(?:%|foiz\\p{L}*|ming\\p{L}*|mln|million\\p{L}*|som\\p{L}*|sum${E})|${NUMW}\\s+(?:foiz\\p{L}*|ming\\p{L}*|pul\\p{L}*)|\\d+\\s*%)`);
+const ADV_MARK = rx(`${B}(?:avans\\p{L}*|oldin\\p{L}*|avval\\p{L}*|depozit\\p{L}*|zakalat\\p{L}*|zalog\\p{L}*|predoplat\\p{L}*|zadat\\p{L}*|snachala|sperva|zaranee|band\\s+qil\\p{L}*|bron\\p{L}*)`);
 const STEMS = '(?:yubor|tashla|tasha|otkaz|t[ou]la|jonat|sol|ber|[qk]il)';
 const DEMAND = rx(`${B}${STEMS}(?:ing(?:lar)?|ng|voring|vor|ib\\s+(?:bering|qoying|yuboring|tashlang)|b\\s+(?:bering|qoying|yuboring))${E}`);
+// v2.2: live Uzbek forms (tashen, tashavorin, otkazvorin, kutyapman) and Russian imperatives.
+const DEMAND_X = rx(`${B}(?:tashen(?:lar)?|tashavorin(?:g|glar)?|tashlavorin(?:g)?|otkazvorin(?:g)?|yuborvorin(?:g)?|jonatvorin(?:g)?|tashlab\\s+yuborin(?:g)?|otkazib\\s+yuborin(?:g)?|kut(?:yapman|yapmiz|aman|amiz)|perevedi(?:te)?|perevodi(?:te)?|skin(?:te|uli)?|skidivay(?:te)?|kiday(?:te)?|kinte|otprav(?:te)?|oplati(?:te)?|vnesi(?:te)?|jdu)${E}`);
+/** Russian 'money first' phrasing is itself the advance demand. */
+const RU_ADVANCE = rx(`${B}snachala\\s+(?:dengi|deneg|oplat\\p{L}*|predoplat\\p{L}*|perevod\\p{L}*)${E}`);
 const MASANGIZ = rx(`${B}(?:yubor|tashla|otkaz|t[ou]la|ber|[qk]il)masangiz(?:lar)?${E}`);
-const MODAL = rx(`${B}(?:kerak|shart|lozim|majburiy)${E}(?!\\s*(?:emas|mas)${E})`);
-const NEG = rx(`${B}(?:emas|mas|yoq|kerakmas|bepul|\\p{L}*(?:mang|manglar|maymiz|mayman|maysiz|maydi|magan|mayapman|mayapmiz)|(?:avans|t[ou]lov|zakalat|depozit|pul)siz)${E}`);
-const REFUND = rx(`${B}qaytar\\p{L}*`);
+const MODAL = rx(`${B}(?:kerak|kk|shart|lozim|majburiy|nujno|nado|neobxodimo|nujna|trebuetsya)${E}(?!\\s*(?:emas|mas|li)${E})`);
+const NEG = rx(`${B}(?:emas|mas|yoq|kerakmas|bepul|\\p{L}*(?:mang|manglar|maymiz|mayman|maysiz|maydi|magan|mayapman|mayapmiz)|(?:avans|t[ou]lov|zakalat|depozit|pul)siz|ne\\s+(?:nado|nujno|nujna|nujen|trebuetsya|perevod\\p{L}*|plati\\p{L}*|oplachiva\\p{L}*|skidiva\\p{L}*|otpravlya\\p{L}*|kida\\p{L}*|toropi\\p{L}*)|bez\\s+(?:predoplat\\p{L}*|avans\\p{L}*|oplat\\p{L}*|zadat\\p{L}*)|besplatn\\p{L}*)${E}`);
+const REFUND = rx(`${B}(?:qaytar\\p{L}*|vozvrat\\p{L}*|vernu\\p{L}*|vernem)`);
+/** Russian pay-on-delivery anywhere in a part: never an advance. */
+const RU_POSTPAY = rx(`${B}(?:pri\\s+(?:poluchen\\p{L}*|vstrech\\p{L}*)|posle\\s+(?:poluchen\\p{L}*|osmotr\\p{L}*|vstrech\\p{L}*|proverk\\p{L}*)|nalojenn\\p{L}*)${E}`);
 const POSTPAY = rx(`${B}(?:\\p{L}+gach|\\p{L}+gandan|korib|kelganda|olganda|qabul\\s+qilib|keyin|song)${E}`);
 const URGENCY = rx([
-  `${B}(?:hozir\\p{L}*|darhol|darrov|zudlik\\p{L}*|tez(?!kor)\\p{L}*|shoshil(?!ma)\\p{L}*|srochno|bugunoq|shu\\s+zahoti)${E}`,
+  `${B}(?:hozir\\p{L}*|hozi|xozir\\p{L}*|xozi|darhol|darrov|zudlik\\p{L}*|tez(?!kor)\\p{L}*|shoshil(?!ma)\\p{L}*|srochno|bugunoq|shu\\s+zahoti|bistree|bistro|skoree|pryamo\\s+seychas|seychas\\s+je|otdam\\s+drugomu|drugomu\\s+otdam|prodam\\s+drugomu|inache)${E}`,
+  `${B}vremya\\s+(?:uxodit|zakanchivaetsya|ogranicheno)${E}`,
+  `${B}boshqa\\s+xaridor\\p{L}*\\s+(?:bor|kutyapti|kutib\\s+turibdi)${E}`,
   `${B}(?:\\d+|${NUMW})\\s*(?:daqiqa|minut|min|soat|sekund)\\p{L}*(?:\\s+ichida)?${E}`,
   `${B}bugun\\p{L}*(?:\\s+soat)?(?:\\s+[\\p{L}\\p{N}]+?)?\\s*gacha${E}`,
   `${B}vaqt\\s+(?:juda\\s+)?(?:kam|oz|tugayapti|qolmadi)${E}`,
   `${B}(?:aks\\s+holda|boshqa\\p{L}*\\s+(?:sotaman|sotamiz|beraman|beramiz|ketadi))${E}`,
 ].join('|'));
 const CONTROL = rx(`${B}(?:admin\\p{L}*|administrator\\p{L}*|egalik\\p{L}*|egasi\\p{L}*|ega${E}|creator\\p{L}*|owner\\p{L}*|huquq\\p{L}*|kanal\\p{L}*(?:\\s+[\\p{L}]+){0,2}?\\s+(?:otkaz|ber|topshir|qoldir)\\p{L}*)`);
-const ORDER_FIRST = rx(`${B}(?:oldin|avval|oldindan|birinchi|dastlab|avvalo|oldinroq|avvalambor)${E}`);
-const ORDER_THEN = rx(`${B}(?:keyin|song|songra|keyinroq|ortidan)${E}`);
+const ORDER_FIRST = rx(`${B}(?:oldin|avval|oldindan|birinchi|dastlab|avvalo|oldinroq|avvalambor|snachala|sperva|zaranee)${E}`);
+const ORDER_THEN = rx(`${B}(?:keyin|song|songra|keyinroq|ortidan|potom|zatem)${E}`);
 const PAY_THEN_INLINE = rx(`${B}(?:pul|avans|t[ou]lov|summa|foiz)\\p{L}*?(?:dan|ni\\s+olgach|ni\\s+olgandan|\\p{L}*gach)\\s+(?:keyin|song)?`);
-const QUESTION_WORD = rx(`${B}(?:\\p{L}*(?:shart|kerak|majbur|mumkin)mi|\\p{L}+(?:amanmi|asizmi|adimi|amizmi|ishimmi|aymi|ammi)|nega|qachon|qanday|nimaga)${E}`);
+const QUESTION_WORD = rx(`${B}(?:\\p{L}*(?:shart|kerak|majbur|mumkin)mi|\\p{L}+(?:amanmi|asizmi|adimi|amizmi|ishimmi|aymi|ammi)|nega|qachon|qanday|nimaga|mojno|nujno\\s+li|nado\\s+li|zachem|pochemu|kogda|razve)${E}`);
 const WARNING = rx(`${B}(?:rozi\\s+bolmang|ishonmang|yubormang|aldanmang|ehtiyot\\s+boling|tolamang|ogoh\\s+boling)${E}`);
 const CHANNEL_SALE = rx(`${B}kanal\\p{L}*`);
 const SALE_WORD = rx(`${B}(?:sot\\p{L}*|narx\\p{L}*|savdo\\p{L}*|pullik|sotuv\\p{L}*)`);
@@ -119,6 +127,8 @@ function run(original) {
   let buyerQuestion = false;
   let reported = false;
   let loneAdvance = false;
+  /** @type {{urg:{start:number,end:number}[], demands:{start:number,end:number}[], isQuestion:boolean}[]} */
+  const perSentence = [];
 
   const ev = (ruleId, ns, ne) => {
     [ns, ne] = trimSpan(norm, ns, ne);
@@ -152,9 +162,9 @@ function run(original) {
     const demands = [];
     for (const p of parts) {
       const pay = matches(PAY_OBJ, p.text);
-      const dem = [...matches(DEMAND, p.text), ...matches(MASANGIZ, p.text), ...(pay.length ? matches(MODAL, p.text) : [])];
+      const dem = [...matches(DEMAND, p.text), ...matches(DEMAND_X, p.text), ...matches(MASANGIZ, p.text), ...matches(RU_ADVANCE, p.text), ...(pay.length ? matches(MODAL, p.text) : [])].sort((x, y) => x.index - y.index);
       if (!pay.length || !dem.length) continue;
-      if (p.neg || p.refund) continue;
+      if (p.neg || p.refund || has(RU_POSTPAY, p.text)) continue;
       if (isReported(p.start + pay[0].index)) { reported = true; continue; }
       if (isQuestion) { buyerQuestion = true; continue; }
       const firstPay = pay[0].index;
@@ -171,6 +181,7 @@ function run(original) {
       for (const u of urg) ev('URGENCY', u.start, u.end);
       for (const d of demands) ev('ADVANCE_DEMAND', d.start, d.end);
     }
+    perSentence[si] = { urg, demands, isQuestion };
 
     // --- signal B: payment before control -------------------------------------
     const next = sentences[si + 1];
@@ -233,6 +244,20 @@ function run(original) {
     if (isWarning && inQuote.length) reported = true;
   });
 
+  // v2.2 two-sentence window: pressure and the advance demand in neighbouring sentences
+  // split only by "." or "!" ("Vaqt tugayapti. Oldindan pul yuboring.") count as one urgent advance.
+  for (let si = 0; si + 1 < sentences.length; si++) {
+    const a = perSentence[si], b = perSentence[si + 1];
+    if (!a || !b || a.isQuestion || b.isQuestion) continue;
+    if (!['.', '!'].includes(sentences[si].term)) continue;
+    for (const [u, d] of [[a.urg, b.demands], [b.urg, a.demands]]) {
+      if (!u.length || !d.length) continue;
+      urgentAdvance = true;
+      for (const x of u) ev('URGENCY', x.start, x.end);
+      for (const x of d) ev('ADVANCE_DEMAND', x.start, x.end);
+    }
+  }
+
   const merged = mergeEvidence(evidence).map((e) => ({ ...e, quote: original.slice(e.start, e.end) }));
   const channelSale = has(CHANNEL_SALE, norm) && (has(SALE_WORD, norm) || candidates.some((c) => c.kind.startsWith('telegram')));
   const hasChannelRef = candidates.some((c) => c.kind === 'telegram_public' || c.kind === 'telegram_invite' || c.kind === 'web');
@@ -292,17 +317,17 @@ function has(re, s) { re.lastIndex = 0; const r = re.test(s); re.lastIndex = 0; 
  * @param {string} s
  */
 function splitSentences(s) {
-  /** @type {{start:number,end:number,question:boolean,parts:{start:number,end:number}[]}[]} */
+  /** @type {{start:number,end:number,question:boolean,term:string,parts:{start:number,end:number}[]}[]} */
   const out = [];
   let start = 0;
-  const push = (end, question) => {
-    if (s.slice(start, end).trim()) out.push({ start, end, question, parts: splitParts(s, start, end) });
+  const push = (end, question, term = '') => {
+    if (s.slice(start, end).trim()) out.push({ start, end, question, term, parts: splitParts(s, start, end) });
   };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     const isDot = c === '.' && !(/\d/.test(s[i - 1] || '') && /\d/.test(s[i + 1] || ''));
     if (isDot || c === '!' || c === '?' || c === ';' || c === '\n' || c === '…') {
-      push(i, c === '?');
+      push(i, c === '?', c);
       start = i + 1;
     }
   }

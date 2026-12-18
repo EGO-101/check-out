@@ -33,9 +33,12 @@ export function fuse(local, ai) {
     added++;
   }
   const computed = levelOf(signals, local.insufficient && added === 0);
+  // AI-only cap: HIGH must come from local evidence. If AI additions are what pushes the count
+  // over the v1.1 "3+ medium / score ≥ 65" line, the fused level stays at CAUTION.
+  if (computed.level === 'high' && local.level !== 'high') { computed.level = 'caution'; computed.score = Math.min(computed.score, 64); }
   // AI can never produce LOW on its own: an unknown local result stays unknown unless AI raises it to caution.
   const level = local.level === 'unknown' && computed.level === 'low' ? 'unknown' : maxLevel([local.level, computed.level]);
-  const score = Math.max(local.score, computed.score);
+  const score = local.level === 'high' ? Math.max(local.score, computed.score) : Math.min(Math.max(local.score, computed.score), 64);
   const sources = [...new Set(signals.map((s) => s.source))];
   return { ...local, signals, level, score, sources, ai: { merged, added } };
 }

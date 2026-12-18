@@ -15,7 +15,7 @@ export const NETWORK_LABEL = Object.freeze({
   uzcard: 'Uzcard', humo: 'Humo', visa: 'Visa', mastercard: 'Mastercard', unionpay: 'UnionPay', mir: 'Mir', unknown: 'Noma’lum tizim',
 });
 
-const SEP = '[ \\u00A0-]';
+const SEP = '[ \\u00A0./-]'; // v1.1: 8600.1234.5678.9012 and 8600/1234/… are cards too
 // Grouped 4-4-4-4 with one consistent separator. A fifth 4-digit group (20-digit bank account) is not a card.
 const GROUPED = new RegExp(`(?<!\\d${SEP}?)\\d{4}(${SEP})\\d{4}\\1\\d{4}\\1\\d{4}(?!\\d)(?!${SEP}\\d{4}(?!\\d))`, 'gu');
 // Solid run: exactly 13–19 digits, not part of a longer number.
@@ -34,7 +34,7 @@ export function luhnValid(digits) {
 
 /** @param {string} digits @returns {CardNetwork} */
 export function cardNetwork(digits) {
-  if (digits.length === 16 && digits.startsWith('8600')) return 'uzcard';
+  if (digits.length === 16 && (digits.startsWith('8600') || digits.startsWith('5614'))) return 'uzcard';
   if (digits.length === 16 && digits.startsWith('9860')) return 'humo';
   if (/^220[0-4]/.test(digits)) return 'mir';
   if (/^4/.test(digits)) return 'visa';

@@ -1,0 +1,16 @@
+✔ [V11-1] two-sentence window: pressure and the advance demand in neighbouring sentences (56.1854ms)
+✔ [V11-2] Uzbek dialect and Telegram short forms (1.2696ms)
+✔ [V11-3] Russian pressure and prepayment, with negation and question guards (1.5074ms)
+✔ [V11-4] short bank names and new official brands (7.11ms)
+✔ [V11-5] three medium signals (or score ≥ 65) are HIGH (0.767ms)
+✔ [V11-6] formats: 5614 Uzcard, dotted/slashed cards masked everywhere, phones without + (26.8263ms)
+✔ [V11-6] modern schemes need a lure AND an unofficial link; plain mentions stay quiet (11.9282ms)
+✔ [V11] SINOV-60 and channel cases stay at 100% with zero false positives (28.1674ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.2023

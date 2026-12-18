@@ -61,7 +61,15 @@ const CHEAP = /(?:juda|eng|o['‘’`ʻ]ta)\s+arzon|yarim\s+narx|tekin(?:ga)?\b|
 const DISCOUNT = /(\d{2})\s*%\s*(?:chegirma|skidka|скидк|off)/iu;
 const PAY_ASK = /(?:tashla|yubor|o['‘’`ʻ]?tkaz|jo['‘’`ʻ]?nat|переведи|скинь|отправь|send|transfer)\p{L}*/iu;
 const PHONE_IN_TEXT = /(?<![\d+])(\+\d[\d\s()-]{8,17}\d)/gu;
-const BRAND_WORD = new RegExp(`\\b(${Object.keys(OFFICIAL).filter((b) => b.length >= 4 && b !== 'google' && b !== 'apple').join('|')})\\b`, 'iu');
+// v1.1: Uzbek mobile numbers written without "+998" ("90 123 45 67", "(93) 123-45-67")
+const UZ_LOCAL_PHONE = /(?<![\d+])(\(?(?:9[0135789]|33|20|50|55|77|88)\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2})(?![\d])/gu;
+// generic words ("pochta", "alif", "bts") are brands too, but too common in plain text to imply a brand claim
+const BRAND_WORD = new RegExp(`\\b(${Object.keys(OFFICIAL).filter((b) => b.length >= 4 && !['google', 'apple', 'pochta', 'alif'].includes(b)).join('|')})\\b`, 'iu');
+const APO = "['‘’`ʻ]?";
+// v1.1 modern schemes. Each needs a lure AND an unofficial link in the same message (no link → no signal).
+const FAKE_DELIVERY = new RegExp(`(?:yetkazib\\s+berish|dostavka|доставк|kuryer|kurer|курьер|pochta|почт|yandex\\s*(?:go|delivery)|bts)[^.!?\\n]{0,80}?(?:to${APO}lov|to${APO}la|sug${APO}urta|kafolat\\s+pul|pulni\\s+(?:olish|qabul)|karta\\s+ma${APO}lumot|страхов|оплат|получить\\s+(?:деньги|оплату)|данные\\s+карты)|(?:sug${APO}urta|pulni\\s+(?:olish|qabul)|страхов|получить\\s+оплату)[^.!?\\n]{0,60}?(?:yetkazib\\s+berish|dostavka|доставк|kuryer|курьер)`, 'iu');
+const TG_PREMIUM = new RegExp(`(?:telegram\\s*premium|телеграм\\s*премиум|тг\\s*премиум|premium\\s+obuna)[^.!?\\n]{0,60}?(?:tekin|bepul|sovg${APO}a|yutuq|бесплатн|подар|выигр)|(?:tekin|bepul|sovg${APO}a|бесплатн|подар)[^.!?\\n]{0,40}?(?:telegram\\s*premium|премиум)`, 'iu');
+const VOTE = new RegExp(`ovoz\\s+(?:bering|berib\\s+(?:yuboring|qo${APO}ying)|bersangiz|bera\\s+olasizmi)|ovoz\\s+berish\\s+uchun|проголосу|голосовани|golos(?:ovanie|uyte)`, 'iu');
 
 /**
  * Message Check: the frozen rule analyser (analysis/analyse.js) plus extra signals.
@@ -103,7 +111,20 @@ export async function checkMessage(text, ctx = {}) {
     const off = links.find((l) => l.domain && !l.official && !own.includes(l.domain));
     if (off) signals.push(sig('msg_brand_mismatch', 'rules', { brand: own[0] || brand, domain: off.domain || '' }));
   }
-  const phones = [...text.matchAll(PHONE_IN_TEXT)].map((m) => analysePhone(m[1])).filter((p) => p.ok);
+  // v1.1 scheme lures: only together with a link that is not an official domain
+  const offLink = links.some((l) => l.domain && !l.official);
+  if (offLink && FAKE_DELIVERY.test(text)) signals.push(sig('msg_fake_delivery', 'rules', undefined, (text.match(FAKE_DELIVERY) || [''])[0].slice(0, 80)));
+  if (offLink && TG_PREMIUM.test(text)) signals.push(sig('msg_tg_premium', 'rules', undefined, (text.match(TG_PREMIUM) || [''])[0].slice(0, 80)));
+  if (offLink && VOTE.test(text)) signals.push(sig('msg_vote_scam', 'rules', undefined, (text.match(VOTE) || [''])[0].slice(0, 80)));
+
+  const cardSpans = cards.map((c) => [c.start, c.end]);
+  const intl = [...text.matchAll(PHONE_IN_TEXT)];
+  const local = [...text.matchAll(UZ_LOCAL_PHONE)].filter((m) => {
+    const a = /** @type {number} */ (m.index), b = a + m[0].length;
+    return !cardSpans.some(([s, e]) => a < e && b > s) && !intl.some((x) => a < /** @type {number} */ (x.index) + x[0].length && b > /** @type {number} */ (x.index));
+  });
+  const phones = [...intl, ...local].map((m) => analysePhone(m[1])).filter((p) => p.ok)
+    .filter((p, i, arr) => arr.findIndex((q) => q.e164 === p.e164) === i);
   for (const p of phones) if (p.country !== 'UZ') signals.push(sig('msg_foreign_phone', 'rules', { country: p.country || '?' }));
   const handles = findCandidates(text).filter((c) => c.kind === 'handle').map((c) => analyseUsername(c.raw)).filter((u) => u.ok);
 

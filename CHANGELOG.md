@@ -8,6 +8,15 @@
 - Testlar: `T18` (observationdagi uydirma manba rad etiladi) va `T25` (umumiy kunlik limit, egress 0) tekshiruvlari qo‘shildi.
 - Hujjatlar `77ee89a` holatiga moslandi (eski push 403 eslatmasi olib tashlandi).
 
+### 1A — Risk Engine v1.1 (FP = 0 saqlangan)
+- Qo‘shni gaplar oynasi: `.`/`!` bilan ajralgan ikki gapdagi bosim + oldindan to‘lov talabi bitta signal (`Вақт тугаяпти. Олдиндан пул юборинг.`).
+- Sheva va Telegram shakllari: `hozi`, `xozir`, `kk`, `tashen`, `tashavorin`, `otkazvorin`, `kutyapman` va h.k.
+- Ruscha qoliplar: `срочно`, `быстрее`, `переведите`, `скиньте`, `предоплата`, `отдам другому`, `сначала деньги`; inkor (`без предоплаты`, `не надо`), savol (`можно`, `когда`) va “при получении” himoyasi.
+- Qisqa bank nomlari (`tbc`, `sqb`, `nbu`, `gov`, `bts`, `alif`, `cbu`) faqat butun token sifatida: `@tbc_support_uz`, `sqb-bonus.xyz` ushlanadi, `alifbo.uz` emas. Rasmiy ro‘yxatga Yandex, BTS, Uzpost (pochta.uz), Asaxiy, Alif, ZoodPay qo‘shildi.
+- `levelOf`: 3+ `medium` yoki ball ≥ 65 → HIGH; fusion’da AI qo‘shgan signallar bu chegarani yolg‘iz o‘tolmaydi (AI-only maksimum CAUTION saqlandi).
+- Formatlar: `5614` Uzcard, `8600.1234.…`/`8600/1234/…` kartalar (server `maskPan`, AI redaction va `prepareCard` ham), `+` siz o‘zbek telefonlari; yangi signallar `msg_fake_delivery`, `msg_tg_premium`, `msg_vote_scam` (faqat rasmiy bo‘lmagan havola bilan birga), uz/ru/en matnlari.
+- SINOV-60: ishchi 36/36, nazorat 24/24 (avval 20/24), FP 0; kanal holatlari 24/24. Testlar: `tests/unit/risk-v11.test.mjs` (8, eski kodda 8/8 yiqiladi).
+
 ## 2026-12-18 — Sessiya 2
 
 ### Qo‘shildi

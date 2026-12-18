@@ -1,0 +1,19 @@
+
+> checkout-app@1.0.0 evaluate
+> node tools/evaluate.mjs
+
+ishchi (36):
+analyser  lotin  TP 9 TN 9 FP 0 FN 0 Upos 0 Uneg 0 · juftlik 9/9
+analyser  kirill TP 9 TN 9 FP 0 FN 0 Upos 0 Uneg 0 · juftlik 9/9
+keywords  lotin  TP 8 TN 3 FP 6 FN 1 Upos 0 Uneg 0 · juftlik 2/9
+keywords  kirill TP 3 TN 8 FP 1 FN 6 Upos 0 Uneg 0 · juftlik 2/9
+context   lotin  TP 8 TN 9 FP 0 FN 1 Upos 0 Uneg 0 · juftlik 8/9
+context   kirill TP 3 TN 9 FP 0 FN 6 Upos 0 Uneg 0 · juftlik 3/9
+nazorat (24, MUSTAQIL EMAS):
+analyser  lotin  TP 6 TN 6 FP 0 FN 0 Upos 0 Uneg 0 · juftlik 6/6
+analyser  kirill TP 6 TN 6 FP 0 FN 0 Upos 0 Uneg 0 · juftlik 6/6
+keywords  lotin  TP 5 TN 4 FP 2 FN 1 Upos 0 Uneg 0 · juftlik 3/6
+keywords  kirill TP 1 TN 6 FP 0 FN 5 Upos 0 Uneg 0 · juftlik 1/6
+context   lotin  TP 4 TN 6 FP 0 FN 2 Upos 0 Uneg 0 · juftlik 4/6
+context   kirill TP 0 TN 6 FP 0 FN 6 Upos 0 Uneg 0 · juftlik 0/6
+kanal holatlari: 24/24

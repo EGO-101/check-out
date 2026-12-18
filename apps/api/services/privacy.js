@@ -7,8 +7,8 @@
  * 13–19 digit rule; a run longer than 19 digits is masked as a whole (never kept raw).
  */
 
-/** 13+ digits, optionally separated by single spaces or dashes. */
-const DIGIT_RUN = /(?<![\d])\d(?:[ \-]?\d){12,}(?![\d])/g;
+/** 13+ digits, optionally separated by single spaces, dashes, dots or slashes (8600.1234.5678.9012). */
+const DIGIT_RUN = /(?<![\d])\d(?:[ \-./]?\d){12,}(?![\d])/g;
 
 /** @param {string} digits */
 const maskDigits = (digits) => `${digits.slice(0, 4)} •••• •••• ${digits.slice(-4)}`;
@@ -43,7 +43,7 @@ export function containsFullPan(s) {
 export function safeCardDisplay(v) {
   const s = String(v ?? '').trim();
   if (/^\d{4} •••• •••• \d{4}$/.test(s)) return s;
-  const digits = s.replace(/[\s-]/g, '');
+  const digits = s.replace(/[\s./-]/g, '');
   if (/^\d{13,19}$/.test(digits)) return maskDigits(digits);
   return '';
 }

@@ -13,9 +13,27 @@ export const OFFICIAL = Object.freeze({
   tbc: ['tbcbank.uz'], anorbank: ['anorbank.uz'], aloqabank: ['aloqabank.uz'], sqb: ['sqb.uz'],
   telegram: ['telegram.org', 't.me'], cbu: ['cbu.uz'], gov: ['gov.uz'], mygov: ['my.gov.uz'],
   google: ['google.com'], apple: ['apple.com'], wildberries: ['wildberries.uz', 'wildberries.ru'], texnomart: ['texnomart.uz'],
+  // v1.1: delivery services and marketplaces people are paid through or receive parcels from
+  yandex: ['yandex.uz', 'yandex.ru', 'yandex.com', 'go.yandex'], bts: ['bts.uz'], pochta: ['pochta.uz'], uzpost: ['pochta.uz', 'uzpost.uz'],
+  asaxiy: ['asaxiy.uz'], alif: ['alif.uz', 'alifshop.uz', 'alifbank.uz'], zoodpay: ['zoodpay.com', 'zoodpay.uz'],
 });
-const BRANDS = Object.keys(OFFICIAL).filter((b) => b.length >= 3 && !['gov', 'nbu', 'sqb', 'tbc'].includes(b));
+/**
+ * Short brands (≤ 4 letters, or common syllables) match only as a whole token of the name
+ * ("sqb-bonus", "tbc_support"), never inside another word ("alifbo", "atbcx"), to keep false positives at zero.
+ */
+export const SHORT_BRANDS = Object.freeze(['gov', 'nbu', 'sqb', 'tbc', 'bts', 'alif', 'cbu']);
+const BRANDS = Object.keys(OFFICIAL).filter((b) => b.length >= 3 && !SHORT_BRANDS.includes(b));
 const OFFICIAL_DOMAINS = new Set(Object.values(OFFICIAL).flat());
+
+/** Tokens of a domain label or username: split on - _ . and digit runs. @param {string} s */
+export function nameTokens(s) {
+  return String(s).toLowerCase().split(/[-_.]+|\d+/).filter(Boolean);
+}
+/** Short brand used as a whole token, or as the label's own prefix/suffix next to a lure word. @param {string} s */
+export function shortBrandIn(s) {
+  const toks = nameTokens(s);
+  return SHORT_BRANDS.find((b) => toks.includes(b)) || null;
+}
 
 const SECOND_LEVEL = ['com.uz', 'org.uz', 'net.uz', 'co.uz', 'gov.uz', 'edu.uz', 'co.uk', 'com.ru', 'org.ru', 'com.tr', 'com.kz'];
 const SUSPICIOUS_TLD = ['xyz', 'top', 'click', 'live', 'icu', 'buzz', 'cyou', 'rest', 'monster', 'quest', 'sbs', 'cfd', 'mom', 'lol', 'zip', 'mov', 'tk', 'ml', 'ga', 'cf', 'gq', 'work', 'support', 'online', 'site', 'shop', 'store'];
@@ -97,7 +115,16 @@ export function analyseLink(raw) {
       }
     }
     if (!brand) {
-      const subBrand = BRANDS.find((b) => subs.some((s) => skeleton(s) === b || skeleton(s).includes(b)));
+      // v1.1: tbc / sqb / nbu / gov / bts / alif only as a whole token: "sqb-bonus.xyz", "tbc.top"
+      const sb = shortBrandIn(label);
+      if (sb) {
+        brand = sb;
+        signals.push(sig(nameTokens(label).length === 1 ? 'link_lookalike' : 'link_brand_misuse', 'rules', { brand: OFFICIAL[/** @type {'payme'} */ (sb)][0], domain }));
+      }
+    }
+    if (!brand) {
+      const subBrand = BRANDS.find((b) => subs.some((s) => skeleton(s) === b || skeleton(s).includes(b)))
+        || SHORT_BRANDS.find((b) => subs.some((s) => nameTokens(s).includes(b)));
       if (subBrand) { brand = subBrand; signals.push(sig('link_brand_subdomain', 'rules', { brand: OFFICIAL[/** @type {'payme'} */ (subBrand)][0], domain })); }
     }
   }

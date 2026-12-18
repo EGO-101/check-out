@@ -1,0 +1,178 @@
+✖ [V11-1] two-sentence window: pressure and the advance demand in neighbouring sentences (23.2084ms)
+✖ [V11-2] Uzbek dialect and Telegram short forms (3.4308ms)
+✖ [V11-3] Russian pressure and prepayment, with negation and question guards (1.5204ms)
+✖ [V11-4] short bank names and new official brands (10.8606ms)
+✖ [V11-5] three medium signals (or score ≥ 65) are HIGH (0.5544ms)
+✖ [V11-6] formats: 5614 Uzcard, dotted/slashed cards masked everywhere, phones without + (0.3472ms)
+✖ [V11-6] modern schemes need a lure AND an unofficial link; plain mentions stay quiet (4.268ms)
+✖ [V11] SINOV-60 and channel cases stay at 100% with zero false positives (6.6154ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.6869
+
+✖ failing tests:
+
+test at tests\unit\risk-v11.test.mjs:19:1
+✖ [V11-1] two-sentence window: pressure and the advance demand in neighbouring sentences (23.2084ms)
+  AssertionError [ERR_ASSERTION]: Вақт тугаяпти. Олдиндан пул юборинг.
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:20:194)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:30:1
+✖ [V11-2] Uzbek dialect and Telegram short forms (3.4308ms)
+  AssertionError [ERR_ASSERTION]: Hozi tashen avansni
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:31:153)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:35:1
+✖ [V11-3] Russian pressure and prepayment, with negation and question guards (1.5204ms)
+  AssertionError [ERR_ASSERTION]: Срочно переведите предоплату, иначе отдам другому.
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:36:184)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:40:1
+✖ [V11-4] short bank names and new official brands (10.8606ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(analyseLink('sqb-bonus.xyz').signals.some((s) => s.id === 'link_brand_misuse'))
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:41:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:58:1
+✖ [V11-5] three medium signals (or score ≥ 65) are HIGH (0.5544ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'caution' !== 'high'
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:60:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'caution',
+    expected: 'high',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:70:1
+✖ [V11-6] formats: 5614 Uzcard, dotted/slashed cards masked everywhere, phones without + (0.3472ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unknown'
+  - 'uzcard'
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:71:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'uzcard',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:85:1
+✖ [V11-6] modern schemes need a lure AND an unofficial link; plain mentions stay quiet (4.268ms)
+  AssertionError [ERR_ASSERTION]: msg_fake_delivery: Kuryer: yetkazib berish uchun sug‘urta to‘lang https://bts-dostavka.top/pay
+      at on (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:86:38)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\unit\risk-v11.test.mjs:99:1
+✖ [V11] SINOV-60 and channel cases stay at 100% with zero false positives (6.6154ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'Avans kk, hozi pul tashen.',
+  +   'Вақт тугаяпти. Олдиндан пул юборинг.',
+  +   'Хози аванс ташаворин.',
+  +   '5 daqiqa qoldi! Avansni kutyapman.'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/risk-v11.test.mjs:102:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Avans kk, hozi pul tashen.', 'Вақт тугаяпти. Олдиндан пул юборинг.', 'Хози аванс ташаворин.', '5 daqiqa qoldi! Avansni kutyapman.' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

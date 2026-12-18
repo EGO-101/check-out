@@ -6,7 +6,7 @@
  */
 import { sig } from './core.js';
 import { luhnValid, cardNetwork } from '../analysis/cards.js';
-import { OFFICIAL, skeleton } from './link.js';
+import { OFFICIAL, skeleton, SHORT_BRANDS, shortBrandIn } from './link.js';
 
 export const CARD_HASH_PREFIX = 'checkout-card-v1:';
 const NETWORKS = ['uzcard', 'humo', 'visa', 'mastercard', 'unionpay', 'mir', 'unknown'];
@@ -26,7 +26,7 @@ async function sha256hex(s) {
 export async function prepareCard(raw) {
   const s = String(raw ?? '').trim();
   if (!s) return { ok: false, reason: 'empty' };
-  if (/[^\d\s-]/.test(s)) return { ok: false, reason: 'chars' };
+  if (/[^\d\s./-]/.test(s)) return { ok: false, reason: 'chars' };
   const digits = s.replace(/\D/g, '');
   if (digits.length < 13 || digits.length > 19) return { ok: false, reason: 'length' };
   return {
@@ -85,7 +85,7 @@ export function analysePhone(raw) {
 
 // ---- Telegram username
 const SUPPORT = /(support|admin|official|offical|yordam|help|service|servis|xizmat|operator|moderator|manager|menejer|bank|pay|bonus|aksiya|verify|security|xavfsizlik)/;
-const BRANDS = Object.keys(OFFICIAL).filter((b) => b.length >= 4);
+const BRANDS = Object.keys(OFFICIAL).filter((b) => b.length >= 4 && !SHORT_BRANDS.includes(b));
 
 /** @param {string} raw */
 export function analyseUsername(raw) {
@@ -97,7 +97,8 @@ export function analyseUsername(raw) {
   const name = s.toLowerCase();
   const sk = skeleton(name);
   const out = [];
-  const brand = BRANDS.find((b) => sk.includes(b));
+  // v1.1: short bank names (tbc, sqb, nbu, …) count only as a whole token: @tbc_support_uz
+  const brand = BRANDS.find((b) => sk.includes(b)) || shortBrandIn(name);
   if (brand && SUPPORT.test(name)) out.push(sig('user_impersonation', 'rules', { brand: OFFICIAL[/** @type {'payme'} */ (brand)][0] }));
   else if (brand) out.push(sig('user_support_word', 'rules', { brand: OFFICIAL[/** @type {'payme'} */ (brand)][0] }));
   else if (SUPPORT.test(name)) out.push(sig('user_support_word', 'rules', { brand: '' }));
