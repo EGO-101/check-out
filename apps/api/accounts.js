@@ -49,6 +49,18 @@ function normName(v) {
   return s;
 }
 
+const RECOVERY_COUNT = 8;
+const B32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I
+/** 10 symbols × 5 bits = 50 bits, shown as XXXXX-XXXXX. */
+function newRecoveryCode() {
+  const b = randomBytes(10);
+  let s = '';
+  for (let i = 0; i < 10; i++) s += B32[b[i] & 31];
+  return `${s.slice(0, 5)}-${s.slice(5)}`;
+}
+/** @param {string} c */
+const normCode = (c) => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+
 /** @param {string} pw @param {Buffer} salt */
 const hashPw = (pw, salt) => scrypt(pw.normalize('NFKC'), salt, 32, SCRYPT);
 
@@ -213,6 +225,8 @@ export class Accounts {
     if (['uz', 'ru', 'en'].includes(body?.lang)) out.lang = body.lang;
     if (['left', 'right'].includes(body?.edgeSide)) out.edgeSide = body.edgeSide;
     for (const k of ['privacyMode', 'notifications', 'perfMode', 'edgeAssist']) if (typeof body?.[k] === 'boolean') out[k] = body[k];
+    // MVP-024: 'ask' = offer AI per request (still needs consent each time); 'never' = AI is never offered or called.
+    if (['ask', 'never'].includes(body?.aiConsent)) out.aiConsent = body.aiConsent;
     const u = /** @type {any} */ (this.db.prepare('SELECT settings FROM users WHERE id = ?').get(userId));
     const merged = { ...JSON.parse(u?.settings || '{}'), ...out };
     const name = body?.name !== undefined ? normName(body.name) : null;
@@ -232,6 +246,76 @@ export class Accounts {
     // Other devices are signed out; this one gets a fresh session.
     this.db.prepare('DELETE FROM user_sessions WHERE userId = ?').run(userId);
     return this.startSession(userId, mfa ? 1 : 0);
+  }
+
+  // ---- MVP-024: account recovery with one-time codes
+  /** @param {string} userId @param {string} code */
+  #codeHash(userId, code) { return sha256(`recovery:${userId}:${normCode(code)}`); }
+
+  /** New set of 8 codes (password re-check). Old codes stop working. Shown once, stored only as hashes. @param {string} userId @param {any} body */
+  async recoveryCodes(userId, body) {
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId));
+    await this.verify(u, body?.password);
+    const codes = Array.from({ length: RECOVERY_COUNT }, () => newRecoveryCode());
+    const at = this.now();
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.db.prepare('DELETE FROM recovery_codes WHERE userId = ?').run(userId);
+      const ins = this.db.prepare('INSERT INTO recovery_codes (userId, codeHash, createdAt) VALUES (?,?,?)');
+      for (const c of codes) ins.run(userId, this.#codeHash(userId, c), at);
+      this.db.exec('COMMIT');
+    } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    return { codes, ...this.recoveryStatus(userId) };
+  }
+
+  /** @param {string} userId */
+  recoveryStatus(userId) {
+    const r = /** @type {any} */ (this.db.prepare('SELECT COUNT(*) AS total, SUM(CASE WHEN usedAt IS NULL THEN 1 ELSE 0 END) AS remaining, MAX(createdAt) AS createdAt FROM recovery_codes WHERE userId = ?').get(userId));
+    return { total: Number(r.total), remaining: Number(r.remaining || 0), createdAt: r.createdAt ? new Date(Number(r.createdAt)).toISOString() : null };
+  }
+
+  /**
+   * Forgotten password: login + one unused recovery code (+ TOTP when MFA is on) → new password,
+   * every session revoked, the code burned. Errors never say which part was wrong; failures count
+   * towards the same account lock as sign-in.
+   * @param {any} body
+   */
+  async recover(body) {
+    const fail = () => new AppError(401, 'recovery_invalid', 'Login yoki tiklash kodi noto‘g‘ri.');
+    let login = '';
+    try { login = normLogin(body?.login); } catch { await this.dummy; throw fail(); }
+    const pw = checkPassword(body?.password);
+    if (pw.toLowerCase().includes(login)) throw new AppError(422, 'password_weak', 'Parolda login bo‘lmasin.');
+    const u = /** @type {any} */ (this.db.prepare('SELECT * FROM users WHERE login = ?').get(login));
+    if (!u) { await this.dummy; throw fail(); }
+    if (Number(u.lockedUntil) > this.now()) {
+      const min = Math.ceil((Number(u.lockedUntil) - this.now()) / 60_000);
+      throw new AppError(429, 'account_locked', `Juda ko‘p urinish. ${min} daqiqadan keyin qayta urinib ko‘ring.`, true);
+    }
+    const bump = () => {
+      const failed = Number(u.failedCount) + 1;
+      const lock = failed >= LOCK_AFTER ? this.now() + LOCK_MS : 0;
+      this.db.prepare('UPDATE users SET failedCount = ?, lockedUntil = ? WHERE id = ?').run(lock ? 0 : failed, lock, u.id);
+    };
+    const row = /** @type {any} */ (this.db.prepare('SELECT id FROM recovery_codes WHERE userId = ? AND codeHash = ? AND usedAt IS NULL').get(u.id, this.#codeHash(u.id, String(body?.code ?? ''))));
+    if (!row) { bump(); await this.dummy; throw fail(); }
+    let step = 0;
+    if (Number(u.mfaEnabled)) {
+      if (!body?.totp) throw new AppError(401, 'mfa_required', 'Autentifikator ilovasidagi 6 xonali kodni kiriting.');
+      step = this.box ? verifyTotp(this.box.open(String(u.mfaSecret)), String(body.totp), this.now(), Number(u.mfaLastStep)) : 0;
+      if (!step) { bump(); throw new AppError(401, 'mfa_invalid', 'Kod noto‘g‘ri yoki eskirgan.'); }
+    }
+    const salt = randomBytes(16);
+    const hash = await hashPw(pw, salt);
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      // the code is burned only if it was still unused at this moment (two parallel attempts → one wins)
+      if (Number(this.db.prepare('UPDATE recovery_codes SET usedAt = ? WHERE id = ? AND usedAt IS NULL').run(this.now(), row.id).changes) !== 1) throw fail();
+      this.db.prepare('UPDATE users SET salt = ?, passHash = ?, failedCount = 0, lockedUntil = 0, mfaLastStep = CASE WHEN ? > 0 THEN ? ELSE mfaLastStep END WHERE id = ?').run(salt.toString('hex'), hash.toString('hex'), step, step, u.id);
+      this.db.prepare('DELETE FROM user_sessions WHERE userId = ?').run(u.id);
+      this.db.exec('COMMIT');
+    } catch (e) { try { this.db.exec('ROLLBACK'); } catch { /* already */ } throw e; }
+    return { ...this.startSession(u.id, step ? 1 : 0), userId: String(u.id) };
   }
 
   /** @param {string} userId @param {any} body */

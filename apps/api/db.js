@@ -344,6 +344,21 @@ CREATE TABLE moderation_actions (
 CREATE INDEX moderation_actions_report ON moderation_actions(reportId, at);
 `,
   },
+  {
+    // MVP-024: one-time recovery codes (only a salted SHA-256 is stored), the verified offline
+    // channel for a forgotten password. Deleting the account deletes its codes.
+    id: '010_recovery',
+    sql: `
+CREATE TABLE recovery_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  codeHash TEXT NOT NULL UNIQUE,
+  usedAt INTEGER,
+  createdAt INTEGER NOT NULL
+);
+CREATE INDEX recovery_codes_user ON recovery_codes(userId);
+`,
+  },
 ];
 
 /**

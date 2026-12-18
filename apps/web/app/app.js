@@ -8,7 +8,7 @@ import { renderHome } from './views/home.js';
 import { renderScan, quickScan } from './views/scan.js';
 import { renderHistory } from './views/history.js';
 import { renderAlerts } from './views/alerts.js';
-import { renderProfile, renderAuth, renderAppearance, renderPrivacy, renderAccount, renderDashboard, renderAbout } from './views/profile.js';
+import { renderProfile, renderAuth, renderRecover, renderAppearance, renderPrivacy, renderAccount, renderDashboard, renderAbout } from './views/profile.js';
 import { renderSessions, renderSession } from './views/sessions.js';
 import { renderReport } from './views/report.js';
 import { renderDemo } from './views/demo.js';
@@ -163,7 +163,7 @@ const ROUTES = {
   history: () => renderHistory(),
   alerts: () => renderAlerts(),
   profile: (arg) => (arg === 'appearance' ? renderAppearance() : arg === 'privacy' ? renderPrivacy() : arg === 'account' ? renderAccount() : renderProfile()),
-  auth: (arg) => renderAuth(arg === 'signup' ? 'signup' : 'signin'),
+  auth: (arg) => (arg === 'recover' ? renderRecover() : renderAuth(arg === 'signup' ? 'signup' : 'signin')),
   dashboard: () => renderDashboard(),
   sessions: (arg) => (arg ? renderSession(arg) : renderSessions()),
   report: () => renderReport(),

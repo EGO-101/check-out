@@ -201,6 +201,8 @@ export async function startServer(opt = {}) {
       limit(aiLimiter, req, res);
       const s = accounts.session(readUserCookie(req));
       if (s) checkCsrf(req, s.csrf);
+      // MVP-024: a signed-in user who chose "never" in the Privacy Center is never sent to a provider.
+      if (s && JSON.parse(String(s.user?.settings || '{}')).aiConsent === 'never') throw new AppError(403, 'ai_disabled_by_user', 'AI tahlili Maxfiylik markazida o‘chirilgan.');
       return sendJson(res, 200, { ai: await ai.analyse(body, { userId: s ? s.userId : null, ip: req.socket.remoteAddress || 'local' }) });
     }
     if (p === '/api/reports' && method === 'POST') {
@@ -265,9 +267,16 @@ export async function startServer(opt = {}) {
   /** Account routes. Register and sign in are guarded by the Origin check; the rest also by CSRF. */
   async function handleAccount(req, res, p, method, body, url) {
     // Stricter budget for password guesses, per address, on top of the per-account lock.
-    if ((p === '/api/auth/login' || p === '/api/auth/register') && method === 'POST') {
+    if ((p === '/api/auth/login' || p === '/api/auth/register' || p === '/api/auth/recover') && method === 'POST') {
       const w = authLimiter.take(req.socket.remoteAddress || 'local');
       if (w > 0) { res.setHeader('Retry-After', String(w)); throw new AppError(429, 'rate_limited', `Juda ko‘p urinish. ${w} soniyadan keyin qayta urinib ko‘ring.`, true); }
+      if (p.endsWith('recover')) {
+        // MVP-024: forgotten password via a one-time recovery code; every other session is revoked.
+        const r = await accounts.recover(body);
+        admin.audit(r.userId, 'account.recovered', '');
+        setUserCookie(res, r.token, accounts.secure);
+        return sendJson(res, 200, { user: r.user, csrfToken: r.csrf });
+      }
       const s = p.endsWith('register') ? await accounts.register(body) : await accounts.login(body);
       setUserCookie(res, s.token, accounts.secure);
       return sendJson(res, p.endsWith('register') ? 201 : 200, { user: s.user, csrfToken: s.csrf });
@@ -280,6 +289,8 @@ export async function startServer(opt = {}) {
     if (p === '/api/auth/mfa/setup' && method === 'POST') return sendJson(res, 200, await accounts.mfaSetup(s.userId, body));
     if (p === '/api/auth/mfa/enable' && method === 'POST') return sendJson(res, 200, { user: accounts.mfaEnable(s.userId, s.idHash, body) });
     if (p === '/api/auth/mfa/disable' && method === 'POST') return sendJson(res, 200, { user: await accounts.mfaDisable(s.userId, body) });
+    if (p === '/api/auth/recovery-codes' && method === 'GET') return sendJson(res, 200, { recovery: accounts.recoveryStatus(s.userId) });
+    if (p === '/api/auth/recovery-codes' && method === 'POST') { const r = await accounts.recoveryCodes(s.userId, body); admin.audit(s.userId, 'account.recovery_codes', ''); return sendJson(res, 200, { recovery: r }); }
     if (p === '/api/auth/logout-others' && method === 'POST') return sendJson(res, 200, { revoked: accounts.logoutOthers(s.userId, s.idHash) });
     if (p === '/api/auth/password' && method === 'POST') {
       const n = await accounts.changePassword(s.userId, body, s.mfa);
@@ -308,7 +319,7 @@ export async function startServer(opt = {}) {
     if (p === '/api/me/notifications' && method === 'GET') return sendJson(res, 200, { notifications: community.notifications(s.userId) });
     if (p === '/api/me/notifications/read' && method === 'POST') { community.markRead(s.userId); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/me/export' && method === 'GET') {
-      return sendJson(res, 200, { exportedAt: new Date().toISOString(), user: accounts.publicUser(s.user), scans: history.list(s.userId), sessions: history.sessions(s.userId).map((x) => history.session(s.userId, x.id)), reports: community.mine(s.userId), notifications: community.notifications(s.userId) });
+      return sendJson(res, 200, { exportedAt: new Date().toISOString(), user: accounts.publicUser(s.user), scans: history.list(s.userId), sessions: history.sessions(s.userId).map((x) => history.session(s.userId, x.id)), reports: community.mine(s.userId), notifications: community.notifications(s.userId), recovery: accounts.recoveryStatus(s.userId) });
     }
     throw new AppError(404, 'not_found', 'Manzil topilmadi.');
   }

@@ -28,6 +28,11 @@ await srv.accounts.register({ login: 'e2e_moderator', password: modPass });
 srv.db.prepare("UPDATE users SET role = 'moderator' WHERE login = 'e2e_moderator'").run();
 process.env.E2E_MOD_LOGIN = 'e2e_moderator';
 process.env.E2E_MOD_PASSWORD = modPass;
+const adminPass = `a-${randomBytes(9).toString('hex')}`;
+await srv.accounts.register({ login: 'e2e_admin', password: adminPass });
+srv.db.prepare("UPDATE users SET role = 'admin' WHERE login = 'e2e_admin'").run();
+process.env.E2E_ADMIN_LOGIN = 'e2e_admin';
+process.env.E2E_ADMIN_PASSWORD = adminPass;
 // MVP-003: a second server in production data mode, on its own data directory.
 const prodDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e prod '));
 const prod = await startServer({ port: 0, dataDir: prodDir, quiet: true, dataMode: 'production' });

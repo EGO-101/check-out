@@ -1,0 +1,86 @@
+✖ [MVP-024] recovery codes: password re-check, shown once, stored only as hashes, new set replaces old (179.3569ms)
+✖ [MVP-024] forgotten password: code + new password → signed in, all other sessions revoked, code single-use (272.9001ms)
+✖ [MVP-024] recovery brute force locks the account like sign-in; two parallel uses of one code → one wins (138.361ms)
+✖ [MVP-024] MFA account: recovery also needs the authenticator code (262.4272ms)
+✖ [MVP-024] Privacy Center: AI "never" is enforced on the server; "ask" still needs per-request consent (153.0234ms)
+✖ [MVP-024] lifecycle: login → logout → revoke others → export (no secrets) → delete removes codes (407.4997ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1682.1685
+
+✖ failing tests:
+
+test at tests\unit\recovery.test.mjs:33:1
+✖ [MVP-024] recovery codes: password re-check, shown once, stored only as hashes, new set replaces old (179.3569ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 403
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/recovery.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\recovery.test.mjs:50:1
+✖ [MVP-024] forgotten password: code + new password → signed in, all other sessions revoked, code single-use (272.9001ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'codes')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/recovery.test.mjs:54:110)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\unit\recovery.test.mjs:75:1
+✖ [MVP-024] recovery brute force locks the account like sign-in; two parallel uses of one code → one wins (138.361ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'codes')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/recovery.test.mjs:77:110)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\unit\recovery.test.mjs:90:1
+✖ [MVP-024] MFA account: recovery also needs the authenticator code (262.4272ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'codes')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/recovery.test.mjs:95:110)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\unit\recovery.test.mjs:103:1
+✖ [MVP-024] Privacy Center: AI "never" is enforced on the server; "ask" still needs per-request consent (153.0234ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'never'
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/recovery.test.mjs:110:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'never',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\recovery.test.mjs:120:1
+✖ [MVP-024] lifecycle: login → logout → revoke others → export (no secrets) → delete removes codes (407.4997ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'codes')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/recovery.test.mjs:130:110)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

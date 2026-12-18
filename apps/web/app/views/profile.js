@@ -53,6 +53,7 @@ export async function renderAuth(mode) {
     mode === 'signup' ? h('div', { class: 'field' }, h('label', { for: 'a-name' }, t('auth.name')), name) : null,
     mode === 'signup' ? null : totpField,
     err, btn,
+    mode === 'signup' ? null : h('p', { class: 'small' }, h('a', { href: '#/auth/recover' }, t('auth.forgot'))),
     h('p', { class: 'small muted' }, mode === 'signup' ? t('auth.haveAccount') : t('auth.noAccount'), ' ', h('a', { href: mode === 'signup' ? '#/auth/signin' : '#/auth/signup' }, mode === 'signup' ? t('profile.signin') : t('profile.signup'))));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -91,6 +92,53 @@ export async function renderAppearance() {
   return h('section', { class: 'view', 'aria-labelledby': 'ap-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'ap-h' }, t('profile.appearance'))), box);
 }
 
+/** MVP-024: forgotten password → login + one-time recovery code (+ TOTP if MFA is on) → new password. */
+export async function renderRecover() {
+  const err = h('p', { class: 'field-error', role: 'alert' });
+  const input = (/** @type {string} */ id, /** @type {Record<string,string>} */ attrs = {}) => /** @type {HTMLInputElement} */ (h('input', { class: 'input', id, ...attrs }));
+  const login = input('rc-login', { autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false' });
+  const code = input('rc-code', { autocomplete: 'one-time-code', autocapitalize: 'characters', spellcheck: 'false', maxlength: '20' });
+  const pw = input('rc-pw', { type: 'password', autocomplete: 'new-password' });
+  const totp = input('rc-totp', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6' });
+  const totpField = h('div', { class: 'field', hidden: true }, h('label', { for: 'rc-totp' }, t('mfa.code')), totp, h('p', { class: 'hint' }, t('mfa.code.hint')));
+  const btn = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, t('auth.recover.submit')));
+  const form = h('form', { class: 'glass card stack', novalidate: true },
+    h('p', { class: 'muted' }, t('auth.recover.d')),
+    h('div', { class: 'field' }, h('label', { for: 'rc-login' }, t('auth.login')), login),
+    h('div', { class: 'field' }, h('label', { for: 'rc-code' }, t('auth.recover.code')), code),
+    h('div', { class: 'field' }, h('label', { for: 'rc-pw' }, t('auth.new')), pw, h('p', { class: 'hint' }, t('auth.password.hint'))),
+    totpField, err, btn,
+    h('p', { class: 'small muted' }, t('auth.recover.nocodes')));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.textContent = '';
+    if (!login.value.trim() || !code.value.trim() || !pw.value) { err.textContent = t('common.required'); return; }
+    btn.disabled = true;
+    try {
+      await api.recover({ login: login.value.trim(), code: code.value.trim(), password: pw.value, ...(totp.value ? { totp: totp.value.trim() } : {}) });
+      toast(t('auth.recovered'));
+      location.hash = '#/profile';
+    } catch (x) {
+      const c = /** @type {any} */ (x).code;
+      if (c === 'mfa_required' || c === 'mfa_invalid') { totpField.hidden = false; totp.focus(); }
+      err.textContent = /** @type {any} */ (x).status ? /** @type {any} */ (x).message : t('state.serverDown'); btn.disabled = false;
+    }
+  });
+  return h('section', { class: 'view', 'aria-labelledby': 'rc-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/auth/signin', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'rc-h' }, t('auth.recover.title'))), form);
+}
+
+/** Privacy Center AI card: the opt-out switch and what the connected provider is (MVP-024). */
+function aiPrivacyCard() {
+  const p = store.prefs();
+  const info = h('p', { class: 'small muted' }, t('state.loading'));
+  api.aiStatus().then((st) => { info.textContent = st.provider ? t('privacy.ai.provider', { provider: st.mode === 'demo' ? `${st.provider} (DEMO)` : st.provider, model: st.model || '—', prompt: st.promptVersion || '—' }) : t('privacy.ai.local'); })
+    .catch(() => { info.textContent = t('privacy.ai.local'); });
+  return h('div', { class: 'glass card stack', id: 'ai-privacy' },
+    h('label', { class: 'setting' }, h('div', null, h('strong', null, t('privacy.ai')), h('span', { class: 'small muted' }, t('privacy.ai.d'))),
+      h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('privacy.ai'), checked: p.aiConsent !== 'never', onchange: (/** @type {any} */ e) => { applyPrefs({ aiConsent: e.target.checked ? 'ask' : 'never' }, true); } })),
+    info, h('p', { class: 'small' }, t('privacy.ai.sent')));
+}
+
 export async function renderPrivacy() {
   const p = store.prefs();
   const toggle = (/** @type {'saveHistory'|'privacyMode'|'notifications'} */ key, /** @type {string} */ label, /** @type {string} */ desc) =>
@@ -102,6 +150,7 @@ export async function renderPrivacy() {
       toggle('saveHistory', t('privacy.history'), t('privacy.history.d')),
       toggle('privacyMode', t('privacy.mode'), t('privacy.mode.d')),
       toggle('notifications', t('privacy.notifications'), t('privacy.notifications.d'))),
+    aiPrivacyCard(),
     h('div', { class: 'grid-2' },
       h('div', { class: 'glass card stack' }, h('h3', null, t('privacy.export')), h('p', { class: 'small muted' }, t('privacy.export.d')),
         h('button', { class: 'btn', type: 'button', onclick: async () => { try { downloadJson(`checkout-data-${new Date().toISOString().slice(0, 10)}.json`, await api.exportAll()); } catch (e) { toast(t('state.error', { msg: /** @type {any} */ (e).code })); } } }, ico('download'), t('privacy.export'))),
@@ -128,7 +177,7 @@ export async function renderAccount() {
   const delForm = h('form', { class: 'glass card stack', novalidate: true }, h('h2', null, t('auth.delete')), h('p', { class: 'small muted' }, t('auth.delete.d')),
     h('div', { class: 'field' }, h('label', { for: 'd-pw' }, t('auth.delete.confirm')), del), delMsg, h('button', { class: 'btn btn-danger', type: 'submit' }, ico('trash'), t('auth.delete')));
   delForm.addEventListener('submit', async (e) => { e.preventDefault(); delMsg.textContent = ''; if (!(await confirm(t('auth.delete.d'), t('auth.delete')))) return; try { await api.deleteAccount(del.value); toast(t('auth.deleted')); location.hash = '#/profile'; } catch (x) { delMsg.textContent = /** @type {any} */ (x).message; } });
-  return h('section', { class: 'view', 'aria-labelledby': 'acc-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'acc-h' }, t('profile.account'))), h('div', { class: 'grid-2' }, pwForm, delForm, mfaCard(), sessionsCard()));
+  return h('section', { class: 'view', 'aria-labelledby': 'acc-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'acc-h' }, t('profile.account'))), h('div', { class: 'grid-2' }, pwForm, delForm, mfaCard(), recoveryCard(), sessionsCard()));
 }
 
 /** Two-step sign-in (TOTP): password → secret for the authenticator app → first code. */
@@ -163,6 +212,31 @@ function mfaCard() {
     try { await api.mfaDisable(pw.value, code.value.trim()); toast(t('mfa.disabled')); draw(); } catch (x) { msg.textContent = /** @type {any} */ (x).message; }
   }
   draw();
+  return box;
+}
+
+/** MVP-024: one-time recovery codes, shown once after a password re-check. */
+function recoveryCard() {
+  const box = h('div', { class: 'glass card stack', id: 'recovery-card' });
+  const msg = h('p', { class: 'field-error', role: 'alert' });
+  const pw = /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: 'rk-pw', type: 'password', autocomplete: 'current-password' }));
+  const status = h('p', { class: 'small muted' }, t('state.loading'));
+  const show = (/** @type {any} */ st) => { status.textContent = st.total ? t('rec.status', { remaining: st.remaining, total: st.total }) : t('rec.none'); };
+  api.recoveryStatus().then(show).catch(() => { status.textContent = ''; });
+  const gen = async () => {
+    msg.textContent = '';
+    try {
+      const r = await api.recoveryCodes(pw.value);
+      pw.value = '';
+      show(r);
+      box.replaceChildren(h('h2', null, t('rec.title')), h('p', { class: 'banner' }, ico('info'), t('rec.warn')),
+        h('ol', { class: 'codes num', 'data-recovery': 'codes' }, ...r.codes.map((/** @type {string} */ c) => h('li', { class: 'pii' }, c))),
+        h('button', { class: 'btn', type: 'button', onclick: () => downloadJson('checkout-recovery-codes.json', { login: api.state.user?.login, createdAt: r.createdAt, codes: r.codes }) }, ico('download'), t('rec.download')), status);
+    } catch (x) { msg.textContent = /** @type {any} */ (x).message; }
+  };
+  box.append(h('h2', null, t('rec.title')), h('p', { class: 'small muted' }, t('rec.d')), status,
+    h('div', { class: 'field' }, h('label', { for: 'rk-pw' }, t('auth.current')), pw), msg,
+    h('button', { class: 'btn', type: 'button', onclick: gen }, t('rec.generate')));
   return box;
 }
 

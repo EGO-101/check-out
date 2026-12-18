@@ -91,7 +91,11 @@ function details(r, o, offline, saved) {
         h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(a.reply); toast(t('result.copied')); } catch { /* clipboard blocked */ } } }, ico('copy'), t('result.copy'))));
     }
   }
-  if ((o.kind === 'message' || o.kind === 'screenshot') && o.rawText && !offline) out.push(aiSection(r, o.rawText));
+  if ((o.kind === 'message' || o.kind === 'screenshot') && o.rawText && !offline) {
+    // MVP-024: "never" in the Privacy Center means the AI offer is not even shown.
+    if (store.prefs().aiConsent === 'never') out.push(h('p', { class: 'small muted' }, ico('lock'), ' ', t('ai.off.user'), ' ', h('a', { href: '#/profile/privacy' }, t('privacy.title'))));
+    else out.push(aiSection(r, o.rawText));
+  }
   if (r.extra?.parts) {
     out.push(h('section', { class: 'section' }, h('h3', null, t('kind.seller')), h('ul', { class: 'list' }, ...r.extra.parts.map((/** @type {any} */ p) => h('li', { class: 'item' }, h('div', { class: 'item-main' }, h('strong', null, t(`kind.${p.kind}`)), h('span', { class: 'pii' }, p.subject || '')), levelChip(p.level))))));
   }

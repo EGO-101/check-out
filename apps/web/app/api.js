@@ -63,6 +63,11 @@ export const isStaff = () => ['moderator', 'admin'].includes(state.user?.role ||
 export async function register(b) { const r = await call('POST', '/api/auth/register', b); state.user = r.user; emit(); return r.user; }
 /** @param {{login:string,password:string}} b */
 export async function login(b) { const r = await call('POST', '/api/auth/login', b); state.user = r.user; refreshUnread(); emit(); return r.user; }
+/** MVP-024: forgotten password with a one-time recovery code. @param {{login:string, code:string, password:string, totp?:string}} b */
+export async function recover(b) { const r = await call('POST', '/api/auth/recover', b); state.user = r.user; refreshUnread(); emit(); return r.user; }
+export const recoveryStatus = async () => (await call('GET', '/api/auth/recovery-codes')).recovery;
+/** @param {string} password */
+export const recoveryCodes = async (password) => (await call('POST', '/api/auth/recovery-codes', { password })).recovery;
 export async function logout() { try { await call('POST', '/api/auth/logout', {}); } finally { state.user = null; state.csrf = ''; state.unread = 0; emit(); } }
 /** @param {{current:string,password:string}} b */
 export async function changePassword(b) { const r = await call('POST', '/api/auth/password', b); state.user = r.user; emit(); }

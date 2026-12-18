@@ -20,6 +20,14 @@
   - moderatorga ishoralar: qayta ishlatilgan dalil, bir kunda ko‘p shikoyat (`burst`), shu obyektga boshqa shikoyatlar soni — ommaga ko‘rinmaydi;
   - UI: “Shikoyatlarim”da apellyatsiya formasi, dublikat xabari (uz/ru/en); admin panelda versiyali qaror, “Qayta ochish”, ishoralar, “Muddati o‘tdi” bo‘limi.
   - Testlar: `tests/unit/moderation.test.mjs` (8, tuzatishsiz 8/8 yiqiladi), `tests/e2e/moderation.spec.mjs` (1).
+- **MVP-024 hisobni tiklash va maxfiylik markazi**:
+  - bir martalik tiklash kodlari (`010_recovery`): 8 ta kod, parolni qayta tekshirib yaratiladi, faqat bir marta ko‘rsatiladi, serverda faqat SHA-256; yangi to‘plam eskisini bekor qiladi;
+  - `POST /api/auth/recover`: login + kod (+ MFA yoqilgan bo‘lsa TOTP) → yangi parol, barcha sessiyalar yopiladi, kod kuyadi; noto‘g‘ri urinishlar login bilan bir xil bloklashga hisoblanadi; parallel ikki urinishdan bittasi o‘tadi; `account.recovered` auditda;
+  - Maxfiylik markazida “AI tahlilini taklif qilish” (`aiConsent: ask|never`) va ulangan provider/model/prompt ma’lumoti; `never` serverda ham majburiy (403 `ai_disabled_by_user`, egress 0), natija ekranida AI taklifi ko‘rsatilmaydi;
+  - eksportga tiklash kodlari holati (kodlarning o‘zi emas) qo‘shildi; hisob o‘chirilsa kodlar ham o‘chadi;
+  - UI: “Parolni unutdingizmi?” → `#/auth/recover`, hisob sahifasida “Tiklash kodlari” kartasi (uz/ru/en); “Nima yig‘ilmaydi” matni AI roziligini to‘g‘ri aks ettiradi.
+  - Testlar: `tests/unit/recovery.test.mjs` (6, tuzatishsiz 6/6 yiqiladi), `tests/e2e/recovery.spec.mjs` (1).
+- **Admin panel → AI** (SCR-14): holat, provider/model/prompt, kill switch, limitlar, oldingi versiyaga qaytarish va 7 kunlik metrika (`/api/admin/ai/*`). E2E: `tests/e2e/admin-ai.spec.mjs`; `tools/e2e.mjs` endi tasodifiy parolli `e2e_moderator` va `e2e_admin` hisoblarini yaratadi.
 
 ## 2026-12-18 — Sessiya 1
 

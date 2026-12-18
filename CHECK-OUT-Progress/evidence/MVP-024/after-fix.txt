@@ -1,0 +1,14 @@
+✔ [MVP-024] recovery codes: password re-check, shown once, stored only as hashes, new set replaces old (590.6295ms)
+✔ [MVP-024] forgotten password: code + new password → signed in, all other sessions revoked, code single-use (788.5154ms)
+✔ [MVP-024] recovery brute force locks the account like sign-in; two parallel uses of one code → one wins (423.6357ms)
+✔ [MVP-024] MFA account: recovery also needs the authenticator code (515.4159ms)
+✔ [MVP-024] Privacy Center: AI "never" is enforced on the server; "ask" still needs per-request consent (155.6193ms)
+✔ [MVP-024] lifecycle: login → logout → revoke others → export (no secrets) → delete removes codes (913.3915ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3663.6885

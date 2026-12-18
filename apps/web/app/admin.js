@@ -18,7 +18,7 @@ setLang('uz');
 
 const TABS = [
   ['stats', 'Statistika', 'admin'], ['reports', 'Shikoyatlar', 'moderator'], ['rules', 'Risk qoidalari', 'admin'], ['fixtures', 'Demo ma’lumotlar', 'admin'],
-  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
+  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
 ];
 let tab = location.hash.replace('#', '') || '';
 
@@ -42,6 +42,37 @@ async function boot() {
 }
 
 const VIEWS = {
+  /** AI Gateway: status, kill switch, limits, rollback and 7-day metrics (MVP-023 API). No prompts or replies exist to show. */
+  async ai() {
+    const [{ config, status }, { metrics }] = await Promise.all([api.call('GET', '/api/admin/ai/config'), api.call('GET', '/api/admin/ai/metrics')]);
+    const box = h('div', { class: 'stack' });
+    const msg = h('p', { class: 'field-error', role: 'alert' });
+    const fields = /** @type {const} */ ([['timeoutMs', 'Timeout (ms)', 1000, 30000], ['userDailyLimit', 'Hisob uchun kunlik limit', 0, 100000], ['anonDailyLimit', 'Anonim kunlik limit', 0, 100000], ['globalDailyLimit', 'Umumiy kunlik limit', 0, 100000]]);
+    const inputs = Object.fromEntries(fields.map(([k, , min, max]) => [k, /** @type {HTMLInputElement} */ (h('input', { class: 'input', id: `ai-${k}`, type: 'number', min: String(min), max: String(max), step: '1', value: String(config[k]) }))]));
+    const enabled = /** @type {HTMLInputElement} */ (h('input', { class: 'switch', type: 'checkbox', role: 'switch', id: 'ai-enabled', 'aria-label': 'AI yoqilgan', checked: !!config.enabled }));
+    const save = async (/** @type {any} */ patch, /** @type {string} */ ok) => {
+      msg.textContent = '';
+      try { await api.call('PUT', '/api/admin/ai/config', patch); toast(ok); box.replaceChildren(await VIEWS.ai()); } catch (x) { msg.textContent = `Xato: ${/** @type {any} */ (x).code}`; }
+    };
+    const total = metrics.reduce((a, m) => a + m.count, 0);
+    box.append(
+      h('div', { class: 'grid-2' },
+        h('section', { class: 'glass card stack' }, h('h2', null, 'Holat'),
+          h('p', null, h('span', { class: `chip lv lv-${status.available ? 'low' : 'unknown'}` }, status.available ? 'Ishlayapti' : `Ishlamayapti: ${status.reason}`)),
+          h('p', { class: 'small' }, `Rejim: ${status.mode}${status.mode === 'demo' ? ' (DEMO)' : ''} · provider: ${status.provider || '—'} · model: ${status.model || '—'} · prompt: ${status.promptVersion}`),
+          h('label', { class: 'setting' }, h('div', null, h('strong', null, 'AI yoqilgan (kill switch)'), h('span', { class: 'small muted' }, 'O‘chirilsa, hech qanday so‘rov providerga ketmaydi; lokal natija ishlayveradi.')), enabled)),
+        h('section', { class: 'glass card stack' }, h('h2', null, 'Limitlar'),
+          ...fields.map(([k, label]) => h('div', { class: 'field' }, h('label', { for: `ai-${k}` }, label), inputs[k])), msg,
+          h('div', { class: 'row' },
+            h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save(Object.fromEntries(fields.map(([k]) => [k, Number(inputs[k].value)])), 'Saqlandi') }, 'Saqlash'),
+            h('button', { class: 'btn', type: 'button', onclick: async () => { if (!(await confirm('Oldingi konfiguratsiyaga qaytarilsinmi?', 'Qaytarish'))) return; try { await api.call('POST', '/api/admin/ai/config/rollback', {}); toast('Qaytarildi'); box.replaceChildren(await VIEWS.ai()); } catch (x) { msg.textContent = `Xato: ${/** @type {any} */ (x).code}`; } } }, 'Oldingi versiyaga qaytarish')))),
+      h('section', { class: 'glass card stack' }, h('h2', null, 'Oxirgi 7 kun'),
+        total ? table(['Holat', 'Soni', 'O‘rtacha ms', 'Rad etilgan kuzatuv', 'Token (kirish/chiqish)'], metrics.map((/** @type {any} */ m) => h('tr', null, h('td', null, m.status), h('td', { class: 'num' }, num(m.count)), h('td', { class: 'num' }, num(m.avgMs)), h('td', { class: 'num' }, num(m.rejectedObservations)), h('td', { class: 'num' }, `${num(m.tokensIn)} / ${num(m.tokensOut)}`))))
+          : h('p', { class: 'muted' }, 'Hali AI so‘rovlari yo‘q.'),
+        h('p', { class: 'small muted' }, 'Faqat texnik metadata. So‘rov matni va AI javobi saqlanmaydi.')));
+    enabled.addEventListener('change', () => save({ enabled: enabled.checked }, enabled.checked ? 'AI yoqildi' : 'AI o‘chirildi'));
+    return box;
+  },
   async stats() {
     const s = (await api.call('GET', '/api/admin/stats')).stats;
     const tile = (/** @type {string} */ l, /** @type {number} */ v, lv = 'unknown') => h('div', { class: `glass tile lv lv-${lv}` }, h('span', { class: 'num' }, num(v)), h('span', null, l));
