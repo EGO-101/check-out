@@ -13,7 +13,7 @@
     "start": "node apps/api/server.js",
     "lint": "node tools/lint.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=docs/evidence/unit-junit.xml tests/unit/",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=docs/evidence/unit-junit.xml \"tests/unit/*.test.mjs\"",
     "build": "node tools/build.mjs",
     "build:checker": "node tools/build.mjs --checker",
     "preview:checker": "node tools/preview-checker.mjs",

@@ -5,6 +5,7 @@
  * The summary is checked here too: any run of 8+ digits is masked before it is stored.
  */
 import { randomBytes } from 'node:crypto';
+import { maskPan } from './privacy.js';
 import { AppError } from '../engine.js';
 import { RULES } from '../../../packages/risk/core.js';
 import { summarize, SCAN_KINDS } from '../../../packages/risk/summary.js';
@@ -17,9 +18,7 @@ const id = (p) => `${p}-${randomBytes(8).toString('hex')}`;
 
 /** Defense in depth: mask long digit runs (cards, accounts) and cap length. @param {any} s */
 export function safeSummary(s) {
-  return String(s ?? '').replace(/[\u0000-\u001f]/g, ' ')
-    .replace(/(?:\d[\s-]?){11,}\d/g, (m) => { const d = m.replace(/\D/g, ''); return `${d.slice(0, 4)} •••• ${d.slice(-4)}`; })
-    .slice(0, 140);
+  return maskPan(String(s ?? '').replace(/[\u0000-\u001f]/g, ' ')).slice(0, 140);
 }
 
 export class History {
@@ -88,7 +87,7 @@ export class History {
   // ---- purchase sessions
   /** @param {string} userId @param {any} b */
   createSession(userId, b) {
-    const title = String(b?.title ?? '').trim().replace(/\s+/g, ' ');
+    const title = maskPan(String(b?.title ?? '').trim().replace(/\s+/g, ' '));
     if (title.length < 2 || title.length > 80) throw new AppError(422, 'title_invalid', 'title');
     const sid = id('S'); const at = this.now();
     this.db.prepare('INSERT INTO purchase_sessions (id, userId, title, createdAt, updatedAt) VALUES (?,?,?,?,?)').run(sid, userId, title, at, at);

@@ -1,5 +1,6 @@
 // @ts-check
 import { DatabaseSync } from 'node:sqlite';
+import { maskPan, safeCardDisplay } from './services/privacy.js';
 
 /**
  * Ordered, append-only migrations. Never edit a shipped migration; add a new one.
@@ -233,6 +234,26 @@ CREATE TABLE error_logs (
 );
 `,
   },
+  {
+    // MVP-001: rows written before the single masking policy may hold a full synthetic card number.
+    id: '005_mask_pan',
+    sql: '',
+    /** @param {DatabaseSync} db */
+    run(db) {
+      const rep = db.prepare('SELECT id, targetKind, targetDisplay, description, evidence FROM reports').all();
+      const up = db.prepare('UPDATE reports SET targetDisplay = ?, description = ?, evidence = ? WHERE id = ?');
+      for (const r of rep) {
+        const disp = r.targetKind === 'card' ? safeCardDisplay(r.targetDisplay) : maskPan(r.targetDisplay);
+        up.run(disp, maskPan(r.description), maskPan(r.evidence), String(r.id));
+      }
+      const upScan = db.prepare('UPDATE scans SET summary = ? WHERE id = ?');
+      for (const r of db.prepare('SELECT id, summary FROM scans').all()) upScan.run(maskPan(r.summary), String(r.id));
+      const upEv = db.prepare('UPDATE session_events SET text = ? WHERE id = ?');
+      for (const r of db.prepare('SELECT id, text FROM session_events').all()) upEv.run(maskPan(r.text), Number(r.id));
+      const upAud = db.prepare('UPDATE audit_logs SET detail = ? WHERE id = ?');
+      for (const r of db.prepare('SELECT id, detail FROM audit_logs').all()) upAud.run(maskPan(r.detail), Number(r.id));
+    },
+  },
 ];
 
 /**
@@ -254,7 +275,8 @@ export function migrate(db, upTo = MIGRATIONS.length) {
     if (done.has(m.id)) continue;
     db.exec('BEGIN IMMEDIATE');
     try {
-      db.exec(m.sql);
+      if (m.sql) db.exec(m.sql);
+      if (typeof m.run === 'function') m.run(db);
       db.prepare('INSERT INTO schema_migrations (id, appliedAt) VALUES (?, ?)').run(m.id, new Date().toISOString());
       db.exec('COMMIT');
     } catch (e) {

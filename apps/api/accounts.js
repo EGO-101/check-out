@@ -8,6 +8,7 @@
  * - Brute force: 5 wrong passwords lock the account for 5 minutes; errors never say which part was wrong.
  * - Privacy: a saved check is only { at, type }. The message text never reaches the server.
  */
+import { maskPan } from './services/privacy.js';
 import { randomBytes, scrypt as scryptCb, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { AppError } from './engine.js';
@@ -42,7 +43,7 @@ function checkPassword(v) {
 }
 /** @param {any} v */
 function normName(v) {
-  const s = String(v ?? '').trim().replace(/\s+/g, ' ');
+  const s = maskPan(String(v ?? '').trim().replace(/\s+/g, ' '));
   if (s.length > 60) throw new AppError(422, 'name_long', 'Ism 60 belgidan oshmasin.');
   return s;
 }

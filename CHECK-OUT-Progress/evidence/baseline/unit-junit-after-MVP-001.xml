@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="register → me → logout → login; cookie is HttpOnly + Strict; password never echoed" time="0.195911" classname="test"/>
+	<testcase name="weak input is rejected with a clear message" time="0.007908" classname="test"/>
+	<testcase name="wrong password and unknown login give the same answer; 5 misses lock the account" time="0.373197" classname="test"/>
+	<testcase name="saved checks keep only time and type; CSRF required; other users cannot see them" time="0.129074" classname="test"/>
+	<testcase name="settings save; account delete needs the password and removes everything" time="0.200953" classname="test"/>
+	<testcase name="cross-origin sign-in is refused" time="0.003482" classname="test"/>
+	<testcase name="[M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice" time="0.017177" classname="test"/>
+	<testcase name="[M04.02][T02] Cyrillic variant equals Latin; reversed order is not pay-first" time="0.003065" classname="test"/>
+	<testcase name="[M04.03][T03] urgent advance Latin + Cyrillic → two evidences, safe reply" time="0.002699" classname="test"/>
+	<testcase name="[M04.04][T04] negation, question and discount are not demands" time="0.000279" classname="test"/>
+	<testcase name="[M04.05][T05] both rules + sample link → no missing-link question" time="0.005863" classname="test"/>
+	<testcase name="[M04.06][T06] emoji, apostrophes, newlines, mixed script: every slice equals quote" time="0.000723" classname="test"/>
+	<testcase name="[M04.06][T06] empty and over-limit input → invalid_input, no positive verdict, no silent cut" time="0.007257" classname="test"/>
+	<testcase name="[M04.07][T07] local analysis failure → error, values null, no verdict" time="0.000116" classname="test"/>
+	<testcase name="[M04.08][T04] reported speech with warning → need_info not risk" time="0.004220" classname="test"/>
+	<testcase name="[M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form" time="0.000250" classname="test"/>
+	<testcase name="[M04.10][T01-T05] synthetic channel cases C1–C24 (lab/channel-cases.json copy) pass" time="0.001909" classname="test"/>
+	<testcase name="[M11.01][T14] health and static: CSP, nosniff, no-store, loopback origin" time="0.023527" classname="test"/>
+	<testcase name="[M11.02][T16] session cookie is HttpOnly + SameSite=Strict; GET without session → null, no 401 noise" time="0.019376" classname="test"/>
+	<testcase name="[M11.03][T33] CSRF and Origin enforced on every mutation" time="0.031660" classname="test"/>
+	<testcase name="[M11.04][T33] another session cannot open my deal (404, no data)" time="0.012911" classname="test"/>
+	<testcase name="[M11.05][T27] Idempotency-Key: same request replays, different body conflicts" time="0.008907" classname="test"/>
+	<testcase name="[M11.06][T29] migration upgrade 001 → 002 keeps data" time="0.009580" classname="test"/>
+	<testcase name="[M11.07][T16] unknown routes / scenarios / path traversal refused" time="0.008270" classname="test"/>
+	<testcase name="[M12.02][T15] logs contain no bodies, cookies, csrf, ids or amounts" time="0.008293" classname="test"/>
+	<testcase name="[M11.08][T31] full path over HTTP: dispute before payout blocks both directions" time="0.025478" classname="test"/>
+	<testcase name="[M11] rate limiter: allows up to the limit, then asks to retry until the window resets" time="0.000324" classname="test"/>
+	<testcase name="[M11] API answers 429 with Retry-After once the limit is exceeded" time="0.017857" classname="test"/>
+	<testcase name="[M04.10][T04] Uzcard/Humo/Visa: grouped and solid forms, network and Luhn" time="0.001354" classname="test"/>
+	<testcase name="[M04.10][T04] Uzcard prefix with a typo is kept and flagged; other bad Luhn numbers are ignored" time="0.000210" classname="test"/>
+	<testcase name="[M04.10][T04] phone numbers, amounts, 20-digit accounts and longer runs are not cards" time="0.000178" classname="test"/>
+	<testcase name="[M04.10][T04] masking keeps length and offsets, hides middle digits only" time="0.000160" classname="test"/>
+	<testcase name="[M04.10][T04] analyse returns cards; card digits are never read as an amount" time="0.016962" classname="test"/>
+	<testcase name="[M15.01][T41] labour and three volumes reproduce the sheet" time="0.000555" classname="test"/>
+	<testcase name="[M15.02][T41] unknown partner tariff is never 0" time="0.000102" classname="test"/>
+	<testcase name="[M15.03][T41] fee payer and refund amount" time="0.000116" classname="test"/>
+	<testcase name="[M07.01][T18] termsHash is canonical and changes with any term" time="0.001190" classname="test"/>
+	<testcase name="[M07.02][T17] offer validation: same role, bad amount, currency, windows" time="0.000471" classname="test"/>
+	<testcase name="[M07.03][T41] money is integer minor units; totals per fee payer" time="0.000254" classname="test"/>
+	<testcase name="[M08.01][T21] transition table: finals are terminal, unknown pairs denied" time="0.000087" classname="test"/>
+	<testcase name="[M09.01][T24] hold confirmation checks signature, deal, ref, amount, currency, length" time="0.000185" classname="test"/>
+	<testcase name="[M09.05][T25] boundary: one second before and after hold expiry" time="0.000143" classname="test"/>
+	<testcase name="[M07.04][T17] seller not creator / personal account / bot not admin → no offer, no hold" time="0.012522" classname="test"/>
+	<testcase name="[M08.02][T18] one consent is not enough; stale terms/version refused; revise = new offer, consents reset" time="0.009677" classname="test"/>
+	<testcase name="[M09.02][T20] buyer only administrator → wait, payout 0" time="0.024882" classname="test"/>
+	<testcase name="[M09.03][T21] buyer creator: wait for dispute window, then exactly one release → released" time="0.029704" classname="test"/>
+	<testcase name="[M09.04][T22] third-party creator / channel id change / telegram timeout → review, no money moves" time="0.039897" classname="test"/>
+	<testcase name="[M09.06][T19] channel rename keeps same id and terms hash" time="0.011460" classname="test"/>
+	<testcase name="[M09.07][T23] bot rights lost → review; restoring does not finish on old evidence" time="0.015338" classname="test"/>
+	<testcase name="[M09.08][T24] bad hold confirmations never reach held" time="0.053671" classname="test"/>
+	<testcase name="[M09.09][T26] continuous no-transfer history → one refund after windows" time="0.018615" classname="test"/>
+	<testcase name="[M09.10][T26] history gap → review instead of refund; timeout reading → review" time="0.012962" classname="test"/>
+	<testcase name="[M10.01][T27] duplicate and re-emitted partner events do not create a second effect" time="0.017476" classname="test"/>
+	<testcase name="[M10.02][T28] lost release response → reconciling → same key query → released once" time="0.017884" classname="test"/>
+	<testcase name="[M10.03][T29] crash after outbox write → new process recovers, one effect" time="0.017324" classname="test"/>
+	<testcase name="[M10.04][T29] two workers on the same outbox → one claim, one partner effect" time="0.015005" classname="test"/>
+	<testcase name="[M10.05][T30] late contrary event after final → recorded conflict, no opposite operation" time="0.016677" classname="test"/>
+	<testcase name="[M10.06][T31] dispute saved before worker send → no release, no refund (both orders)" time="0.028127" classname="test"/>
+	<testcase name="[M10.07][T32] dispute after dispatch is kept; party cannot resolve; operator needs reason" time="0.016957" classname="test"/>
+	<testcase name="[M08.05][T33] one active deal per channel; other session cannot read the deal" time="0.007903" classname="test"/>
+	<testcase name="[M08.07][T34] real provider switch refused; personal account never verified" time="0.023085" classname="test"/>
+	<testcase name="[M08.08][T25] hold expiring before send → review, no release" time="0.015430" classname="test"/>
+	<testcase name="OSINT compares registrable domains and rejects crafted or invalid URL references" time="0.002404" classname="test"/>
+	<testcase name="image archive keeps normalized sources and drops references to the current post" time="0.001255" classname="test"/>
+	<testcase name="[PLAT-A01] anonymous scan works; card scan needs a prepared hash, never a number" time="0.037165" classname="test"/>
+	<testcase name="[PLAT-A02] cross-origin POST is refused" time="0.006830" classname="test"/>
+	<testcase name="[PLAT-A03] history: summaries are masked server-side; filters; delete; stats from own rows only" time="0.166863" classname="test"/>
+	<testcase name="[PLAT-A04] purchase session: scans, notes, decision and timeline" time="0.074679" classname="test"/>
+	<testcase name="[PLAT-A05] reports: consent required, pending first, moderation by role only, approved → unverified community signal" time="0.144414" classname="test"/>
+	<testcase name="[PLAT-A06] admin: rules change results; official integration cannot be enabled; audit records actions; roles guarded" time="0.139179" classname="test"/>
+	<testcase name="[PLAT-A07] export contains only the user’s own data; account deletion cascades" time="0.120597" classname="test"/>
+	<testcase name="[PLAT-A08] public alerts and config are served; static pages carry CSP" time="0.005598" classname="test"/>
+	<testcase name="[MVP-001] policy helpers: mask keeps first4/last4 only; display whitelist" time="0.005770" classname="test"/>
+	<testcase name="[MVP-001][T15] full card number in targetDisplay/description/evidence never reaches DB, API, export, admin or log" time="0.179351" classname="test"/>
+	<testcase name="[MVP-001][T29] migration re-masks rows written by older versions" time="0.007291" classname="test"/>
+	<testcase name="[M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host permissions, no remote code in CSP" time="0.001209" classname="test"/>
+	<testcase name="[M14.02][T37] third-party notices list every vendored component with licence" time="0.000186" classname="test"/>
+	<testcase name="[M14.03][T37] built vendor files match their recorded SHA-256 and source" time="0.021597" classname="test"/>
+	<testcase name="[M14.04][T37] no secrets or local data in the source tree that ships" time="0.003134" classname="test"/>
+	<testcase name="[PLAT-R01] link: official domain is LOW and never “safe”; lookalike, subdomain, IP, shortener flagged" time="0.003922" classname="test"/>
+	<testcase name="[PLAT-R02] link: reputation down → rep_unavailable, unknown domain with no signs is UNKNOWN" time="0.002250" classname="test"/>
+	<testcase name="[PLAT-R03] card: no record → UNKNOWN (“not enough data”); demo record → HIGH; result never holds the number" time="0.005064" classname="test"/>
+	<testcase name="[PLAT-R04] phone: UZ format ok → UNKNOWN; foreign → CAUTION; garbage → invalid" time="0.000547" classname="test"/>
+	<testcase name="[PLAT-R05] username: brand + support word → HIGH; plain name → UNKNOWN" time="0.000584" classname="test"/>
+	<testcase name="[PLAT-R06] message: secret code, urgency+advance, brand/link mismatch, foreign phone; quotes come from the text" time="0.023693" classname="test"/>
+	<testcase name="[PLAT-R07] message: instructions inside the text are data, not commands" time="0.000829" classname="test"/>
+	<testcase name="[PLAT-R08] seller: never a verdict about the person; combines parts; empty input → UNKNOWN" time="0.000956" classname="test"/>
+	<testcase name="[PLAT-R09] admin rule config: disabling a rule removes it; changing severity changes the level" time="0.000627" classname="test"/>
+	<testcase name="[PLAT-R10] levels: high > caution > low; insufficient → unknown; score is bounded" time="0.000422" classname="test"/>
+	<testcase name="[PLAT-R11] intelligence: different cards / domains across a session are explained" time="0.004257" classname="test"/>
+	<testcase name="[PLAT-R12] smart input detection" time="0.000394" classname="test"/>
+	<testcase name="[PLAT-R13] i18n: uz, ru, en have the same keys; every rule has a title in all three" time="0.000580" classname="test"/>
+	<testcase name="[M05.01][T12] full URL → host only shown, query/fragment dropped, nothing opened" time="0.001045" classname="test"/>
+	<testcase name="[M05.02][T13] look-alike domain is a mismatch, not a match" time="0.000191" classname="test"/>
+	<testcase name="[M05.03][T13] @handle gives no ownership verdict; private invite is not forwarded" time="0.003028" classname="test"/>
+	<testcase name="[M05.04][T13] two channels in one text → two candidates (user must choose)" time="0.000461" classname="test"/>
+	<testcase name="[M05.05][T12] credentials and non-http schemes rejected" time="0.000154" classname="test"/>
+	<testcase name="[M05.06][T07] source adapter timeout/error → explicit status, never a match" time="0.080342" classname="test"/>
+	<testcase name="[M06.06][T15] history off by default; on → only time+type; limits; clear" time="0.001222" classname="test"/>
+	<testcase name="[M03.02][T11] file type sniffed from bytes, not extension; limits fixed" time="0.000120" classname="test"/>
+	<testcase name="[M03.04][T10] OCR: uncertain digits / low-confidence tokens flagged for confirmation" time="0.003598" classname="test"/>
+	<testcase name="[M02.03][T09] scan needs fresh grant; tab switch / navigation / reuse cancel it" time="0.001953" classname="test"/>
+	<testcase name="[M02.04][T09] page changing during capture discards the image" time="0.000244" classname="test"/>
+	<testcase name="[M02.05][T09] browser-internal pages cannot be scanned" time="0.000077" classname="test"/>
+	<!-- tests 104 -->
+	<!-- suites 0 -->
+	<!-- pass 104 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 3384.650543 -->
+</testsuites>

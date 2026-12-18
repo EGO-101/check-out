@@ -7,14 +7,14 @@
 import { randomBytes } from 'node:crypto';
 import { AppError } from '../engine.js';
 import { validKey } from './reputation.js';
-import { safeSummary } from './history.js';
+import { maskPan, safeCardDisplay } from './privacy.js';
 
 export const INCIDENTS = ['fake_shop', 'prepayment', 'phishing_link', 'fake_support', 'card_request', 'fake_delivery', 'other'];
 const TARGETS = ['card', 'domain', 'phone', 'username', 'other'];
 
 /** Strip anything that looks like a full card number or a code. @param {any} s @param {number} max */
 function clean(s, max) {
-  return safeSummary(String(s ?? '').trim()).replace(/\b\d{4,8}\b(?=\s*(?:kod|code|код))/giu, '••••').slice(0, max);
+  return maskPan(String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim()).replace(/\b\d{4,8}\b(?=\s*(?:kod|code|код))/giu, '••••').slice(0, max);
 }
 
 export class Community {
@@ -33,7 +33,8 @@ export class Community {
     const description = clean(b?.description, 500);
     if (description.length < 10) throw new AppError(422, 'description_short', 'description');
     if (b?.consent !== true) throw new AppError(422, 'consent_required', 'consent');
-    const display = targetKind === 'card' ? String(b?.targetDisplay ?? '').replace(/[^\d •]/g, '').slice(0, 24) : targetKey;
+    // MVP-001: the server never trusts a client display for cards — only the canonical masked shape survives.
+    const display = targetKind === 'card' ? safeCardDisplay(b?.targetDisplay) : maskPan(targetKey);
     const rid = `R-${randomBytes(8).toString('hex')}`;
     this.db.prepare('INSERT INTO reports (id, userId, incident, targetKind, targetKey, targetDisplay, description, evidence, createdAt) VALUES (?,?,?,?,?,?,?,?,?)')
       .run(rid, userId, incident, targetKind, targetKey, display, description, clean(b?.evidence, 300), this.now());
@@ -43,8 +44,8 @@ export class Community {
 
   /** @param {any} r @param {boolean} [mod] moderator view includes the description */
   reportRow(r, mod = false) {
-    const base = { id: String(r.id), incident: String(r.incident), targetKind: String(r.targetKind), targetDisplay: String(r.targetDisplay), status: String(r.status), reason: String(r.reason), createdAt: new Date(Number(r.createdAt)).toISOString(), moderatedAt: r.moderatedAt ? new Date(Number(r.moderatedAt)).toISOString() : null };
-    return mod ? { ...base, description: String(r.description), evidence: String(r.evidence), fromAccount: !!r.userId } : { ...base, description: String(r.description) };
+    const base = { id: String(r.id), incident: String(r.incident), targetKind: String(r.targetKind), targetDisplay: maskPan(r.targetDisplay), status: String(r.status), reason: String(r.reason), createdAt: new Date(Number(r.createdAt)).toISOString(), moderatedAt: r.moderatedAt ? new Date(Number(r.moderatedAt)).toISOString() : null };
+    return mod ? { ...base, description: maskPan(r.description), evidence: maskPan(r.evidence), fromAccount: !!r.userId } : { ...base, description: maskPan(r.description) };
   }
   /** @param {string} userId */
   mine(userId) { return this.db.prepare('SELECT * FROM reports WHERE userId = ? ORDER BY createdAt DESC LIMIT 100').all(userId).map((r) => this.reportRow(r)); }
