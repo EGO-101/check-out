@@ -1,5 +1,7 @@
 # NEXT.md — davom ettirish nuqtasi
 
+> Yangi sessiya: avval `git checkout claude/checkout-mvp2`, `git log --oneline` ni shu fayldagi SHA bilan solishtiring, keyin 'KEYINGI ANIQ QADAMLAR' dan boshlang. Avval `npm ci && npm run lint && npm run typecheck && npm test` yashil bo'lishini tekshiring.
+
 **Oxirgi yangilanish:** 2026-12-18 · branch `claude/checkout-mvp2` · asos commit `d44dd15` (undan keyingi commitlar: `git log --oneline`)
 **Muhit:** node 22.23, linux, Playwright/Chrome hali sinalmagan bu sessiyada.
 
@@ -22,7 +24,7 @@
 5. Keyin PAKET 2→6 (prompt tartibida). `npm run test:e2e` uchun Chrome kerak (T08 BLOCKED: qo'lda sinov kerak).
 
 ## To'siqlar
-- **GitHub push:** bu sessiyada akkaunt ulanmagan edi → push bo'lmadi, `tools/checkpoint.sh` bundle yaratadi.
+- GitHub push ulandi (branch `claude/checkout-mvp2` da). Yangi odam o'z akkaunti bilan repoga yozish ruxsatiga ega bo'lishi kerak; bo'lmasa `tools/checkpoint.sh` bundle yaratadi.
 - Tashqi: AI provider kaliti, hamkor sandbox, haqiqiy Windows/Android/iPhone qurilma, mustaqil auditor — tegishli ID lar TRACK.csv `Tosiq` ustunida yoziladi.
 
 ## Qoidalar (o'zgarmas)
