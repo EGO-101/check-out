@@ -1,0 +1,7 @@
+# Handoff fayllari (NEXT.md, TRACK.csv, COVERAGE.md, HANDOFF.md) git'da KUZATILADI.
+# Faqat vaqtinchalik/maxfiy narsalar chiqarib tashlanadi.
+evidence/tmp/
+evidence/raw/
+*.log
+*.bundle
+.env*

@@ -233,6 +233,18 @@ CREATE TABLE error_logs (
 );
 `,
   },
+  {
+    // MVP-001: no table may hold a full card number. Mask legacy reports.targetDisplay to the last 4 digits.
+    id: '005_mask_card_display',
+    sql: `
+UPDATE reports
+SET targetDisplay = CASE
+  WHEN length(replace(replace(targetDisplay, ' ', ''), '•', '')) >= 4
+    THEN '•••• ' || substr(replace(replace(targetDisplay, ' ', ''), '•', ''), -4)
+  ELSE '' END
+WHERE targetKind = 'card';
+`,
+  },
 ];
 
 /**

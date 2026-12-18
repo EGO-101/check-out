@@ -17,6 +17,12 @@ function clean(s, max) {
   return safeSummary(String(s ?? '').trim()).replace(/\b\d{4,8}\b(?=\s*(?:kod|code|код))/giu, '••••').slice(0, max);
 }
 
+/** MVP-001: keep at most the last 4 digits of a card; never a full number. @param {any} v */
+export function maskCard(v) {
+  const d = String(v ?? '').replace(/\D/g, '');
+  return d.length >= 4 ? `•••• ${d.slice(-4)}` : '';
+}
+
 export class Community {
   /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number}} [opt] */
   constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; }
@@ -33,7 +39,7 @@ export class Community {
     const description = clean(b?.description, 500);
     if (description.length < 10) throw new AppError(422, 'description_short', 'description');
     if (b?.consent !== true) throw new AppError(422, 'consent_required', 'consent');
-    const display = targetKind === 'card' ? String(b?.targetDisplay ?? '').replace(/[^\d •]/g, '').slice(0, 24) : targetKey;
+    const display = targetKind === 'card' ? maskCard(b?.targetDisplay) : targetKey;
     const rid = `R-${randomBytes(8).toString('hex')}`;
     this.db.prepare('INSERT INTO reports (id, userId, incident, targetKind, targetKey, targetDisplay, description, evidence, createdAt) VALUES (?,?,?,?,?,?,?,?,?)')
       .run(rid, userId, incident, targetKind, targetKey, display, description, clean(b?.evidence, 300), this.now());

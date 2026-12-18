@@ -122,7 +122,7 @@ export class Engine {
   // ------------------------------------------------------------------ helpers
   audit(dealId, sessionId, actorRole, from, to, reasonCode, corr) {
     this.db.prepare('INSERT INTO audit (dealId, sessionId, actorRole, fromState, toState, reasonCode, at, correlationId) VALUES (?,?,?,?,?,?,?,?)')
-      .run(dealId, sessionId, actorRole, from, to, reasonCode, this.simNowFor(sessionId), corr);
+      .run(dealId, sessionId, actorRole, from, to, reasonCode, this.simNowFor(sessionId), corr ?? null);
   }
   simNowFor(sessionId) {
     if (!sessionId) return this.realNow();
