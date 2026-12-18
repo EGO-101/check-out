@@ -12,12 +12,13 @@
 - **MVP-001 PASS:** `reports.targetDisplay` to'liq karta saqlardi. Regressiya testi `tests/unit/mvp001-card-display.test.mjs` (avval yiqildi, keyin o'tdi), server `maskCard()`, migratsiya `005_mask_card_display`.
 - Unit: 102 pass / 0 fail / 1 skip.
 - **MVP-005 PARTIAL:** `data/eval/SINOV-60.json` (SHA mos), `tools/evaluate.mjs` default yo'li repo ichiga; evaluate toza yo'lda ishladi. test:e2e/costs/package/trace hali toza klonda yurmagan.
+- **MVP-003 PASS:** `CHECKOUT_MODE=production` → demo seed yo'q, demo moslik natijaga kirmaydi (`mvp003-demo-boundary.test.mjs`). Unit 105/0.
 - **MVP-006 PARTIAL:** `.github/workflows/ci.yml` yozildi; GitHub'da yurmagan, Docker daemon bu muhitda yo'q.
 - `tools/coverage.mjs` (193 ID auditi) va `CHECK-OUT-Progress/TRACK.csv` (ishchi nusxa, + OtaID/Muhit/Sana ustunlari) yaratildi. Hozir: PASS=1, TODO=192.
 
 ## KEYINGI ANIQ QADAMLAR (tartib bilan)
 1. TECHNICAL-SPEC.md: 0-bo'lim (1–115 satr) va 9.1 backlog (796–845) o'qildi. QOLGAN: 116–795, 846–1870 (M01–M16, 4–8, 10–13, II/III/IV qismlar) — bo'laklab o'qing.
-1b. PAKET 1 qolgani: MVP-002 (karta tokenizatsiya dizayni), MVP-003 (demo/prod chegara testi), MVP-004 (admin bootstrap + MFA), MVP-039 (hamkor gate hujjati). Keyin PAKET 2 (MVP-016/017/026/040–042).
+1b. PAKET 1 qolgani: MVP-002 (karta tokenizatsiya dizayni), MVP-004 (admin bootstrap + MFA), MVP-039 (hamkor gate hujjati). Keyin PAKET 2 (MVP-016/017/026/040–042).
 2. TRACK.csv dagi 192 TODO ni mavjud kod bilan solishtirish: `docs/STATUS.md` va `docs/evidence/M01..M15` ga tayanib, haqiqatan o'tganlarni qayta tekshirib PASS/PARTIAL qilish.
 3. Quyi talablar (19 ekran, API metodlari, tillar, rollar, offline...) uchun alohida qatorlar qo'shish (OtaID bilan), `node tools/coverage.mjs` ni moslashtirish.
 4. PAKET 1 qolgani: server validatsiya, admin/MFA, sessiyalar, toza klonda Docker/CI. (CLAUDE-CODE-PROMPT.txt 4-bo'lim)

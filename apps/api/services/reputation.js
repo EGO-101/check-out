@@ -38,10 +38,11 @@ export function validKey(kind, key) {
 }
 
 export class Reputation {
-  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number}} [opt] */
-  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; }
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number, demo?:boolean}} [opt] */
+  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.demo = opt.demo !== false; }
 
   seed() {
+    if (!this.demo) return 0; // MVP-003: production mode never seeds demo data
     const n = /** @type {any} */ (this.db.prepare('SELECT COUNT(*) AS n FROM demo_fixtures').get()).n;
     if (Number(n) > 0) return 0;
     const ins = this.db.prepare('INSERT OR IGNORE INTO demo_fixtures (kind, key, display, label, createdAt) VALUES (?,?,?,?,?)');
@@ -58,7 +59,7 @@ export class Reputation {
     const comm = this.db.prepare("SELECT COUNT(*) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND status = 'approved'");
     return items.filter((i) => KINDS.includes(i.kind) && validKey(i.kind, i.key)).slice(0, 20).map((i) => {
       const matches = [];
-      const d = /** @type {any} */ (demo.get(i.kind, i.key));
+      const d = this.demo ? /** @type {any} */ (demo.get(i.kind, i.key)) : undefined; // MVP-003
       if (d) matches.push({ source: /** @type {'demo'} */ ('demo'), label: String(d.label), count: 1 });
       const c = Number(/** @type {any} */ (comm.get(i.kind, i.key)).n);
       if (c > 0) matches.push({ source: /** @type {'community'} */ ('community'), label: 'community_reports', count: c });

@@ -35,7 +35,7 @@ MIME['.mp4'] = 'video/mp4';
 MIME['.woff2'] = 'font/woff2';
 
 /**
- * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, allowPublic?:boolean, publicOrigin?:string}} [opt]
+ * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, allowPublic?:boolean, mode?:string, publicOrigin?:string}} [opt]
  */
 export async function startServer(opt = {}) {
   const host = opt.host ?? process.env.CHECKOUT_HOST ?? '127.0.0.1';
@@ -56,7 +56,8 @@ export async function startServer(opt = {}) {
   const payment = new PaymentAdapter(path.join(dataDir, 'sim-partner.db'));
   const engine = new Engine({ db, telegram, payment, log, realNow: opt.realNow });
   const accounts = new Accounts(db, { secure: publicOrigin.startsWith('https://') });
-  const reputation = new Reputation(db);
+  const demoMode = (opt.mode ?? process.env.CHECKOUT_MODE ?? 'demo') !== 'production'; // MVP-003
+  const reputation = new Reputation(db, { demo: demoMode });
   const history = new History(db);
   const community = new Community(db);
   const admin = new Admin(db);
@@ -99,7 +100,7 @@ export async function startServer(opt = {}) {
     const url = new URL(req.url || '/', 'http://local');
     const p = url.pathname;
     if (!p.startsWith('/api/')) return serveStatic(res, webRoot, p);
-    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: true, version: '1.0.0', uptimeS: Math.round(process.uptime()) });
+    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: demoMode, version: '1.0.0', uptimeS: Math.round(process.uptime()) });
     const wait = limiter.take(req.socket.remoteAddress || 'local');
     if (wait > 0) {
       res.setHeader('Retry-After', String(wait));
