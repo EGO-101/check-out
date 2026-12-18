@@ -255,7 +255,7 @@ export default {
   'report.privacy': 'I don’t include another person’s personal data (address, passport, family). I understand the report is moderated and does not prove guilt.',
   'report.send': 'Send report', 'report.sent': 'Report sent. It counts after moderation.',
   'report.mine.empty': 'You haven’t sent any reports.',
-  'report.status.pending': 'In moderation', 'report.status.approved': 'Accepted', 'report.status.rejected': 'Rejected',
+  'report.status.pending': 'In moderation', 'report.status.approved': 'Accepted', 'report.status.rejected': 'Rejected', 'report.status.review': 'Under review', 'report.status.appealed': 'Under appeal', 'report.status.expired': 'Expired', 'report.appeal': 'Appeal', 'report.appeal.ph': 'Why should the decision be reviewed? Add any new evidence (never write card numbers, codes or passwords).', 'report.appeal.send': 'Send', 'report.appeal.sent': 'Appeal sent. Another moderator will review it.', 'report.duplicate': 'You already have a report on this target. Follow its status under “My reports”.',
 
   'demo.title': 'Demo mode',
   'demo.d': 'Three synthetic cases. Each runs the real check flow — no result is pre-written.',

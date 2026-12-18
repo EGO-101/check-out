@@ -60,7 +60,8 @@ export class Reputation {
    */
   lookup(items) {
     const demo = this.db.prepare('SELECT label FROM demo_fixtures WHERE kind = ? AND key = ?');
-    const comm = this.db.prepare("SELECT COUNT(*) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND status = 'approved'");
+    // MVP-022: one reporter, one vote — repeated reports from the same person never inflate the count.
+    const comm = this.db.prepare("SELECT COUNT(DISTINCT reporterKey) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND status = 'approved'");
     return items.filter((i) => KINDS.includes(i.kind) && validKey(i.kind, i.key)).slice(0, 20).map((i) => {
       const matches = [];
       const d = this.demoAllowed ? /** @type {any} */ (demo.get(i.kind, i.key)) : null;

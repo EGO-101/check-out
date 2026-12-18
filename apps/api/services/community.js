@@ -4,7 +4,7 @@
  * A report never accuses anyone by itself: it is "pending" until a moderator reviews it, and even an
  * approved report is shown only as an unverified user report with a count — never names or texts.
  */
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { AppError } from '../engine.js';
 import { validKey } from './reputation.js';
 import { maskPan, safeCardDisplay } from './privacy.js';
@@ -17,13 +17,45 @@ function clean(s, max) {
   return maskPan(String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim()).replace(/\b\d{4,8}\b(?=\s*(?:kod|code|код))/giu, '••••').slice(0, max);
 }
 
+/** Report statuses (MVP-022). Open ones can still be decided; only appeal reopens a decision. */
+export const REPORT_STATUSES = ['pending', 'review', 'approved', 'rejected', 'appealed', 'expired'];
+const OPEN = ['pending', 'review', 'appealed'];
+const DAY = 86400_000;
+/** Pending reports nobody reviewed expire; approved ones age out so the signal is recalculated. */
+export const REPORT_TTL = { pendingDays: 30, approvedDays: 365, appealDays: 30 };
+/** More reports than this on one target within a day are flagged for the moderator (possible mass targeting). */
+export const BURST = { perDay: 5 };
+
 export class Community {
   /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number}} [opt] */
-  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; }
+  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.salt = this.#salt(); }
+
+  /** Per-install random salt so reporter keys cannot be reversed from an IP list. */
+  #salt() {
+    try {
+      const row = /** @type {any} */ (this.db.prepare("SELECT value FROM app_meta WHERE key = 'reporter_salt'").get());
+      if (row) return String(row.value);
+      const v = randomBytes(16).toString('hex');
+      this.db.prepare("INSERT INTO app_meta (key, value, at) VALUES ('reporter_salt', ?, ?)").run(v, this.now());
+      return v;
+    } catch { return 'no-meta'; }
+  }
+  /** @param {string} s */
+  #hash(s) { return createHash('sha256').update(`${this.salt}:${s}`).digest('hex'); }
+
+  /** @param {string} rid @param {string|null} actorId @param {string} action @param {string} from @param {string} to @param {string} reason @param {number} version */
+  #act(rid, actorId, action, from, to, reason, version) {
+    this.db.prepare('INSERT INTO moderation_actions (reportId, actorId, action, fromStatus, toStatus, reason, version, at) VALUES (?,?,?,?,?,?,?,?)')
+      .run(rid, actorId, action, from, to, reason, version, this.now());
+  }
 
   // ---- reports
-  /** @param {string|null} userId @param {any} b */
-  submit(userId, b) {
+  /**
+   * @param {string|null} userId
+   * @param {any} b
+   * @param {{ip?:string}} [ctx] the caller's address, only as a salted hash for anonymous duplicate control
+   */
+  submit(userId, b, ctx = {}) {
     const incident = String(b?.incident ?? '');
     const targetKind = String(b?.targetKind ?? 'other');
     if (!INCIDENTS.includes(incident)) throw new AppError(422, 'incident_invalid', 'incident');
@@ -33,37 +65,123 @@ export class Community {
     const description = clean(b?.description, 500);
     if (description.length < 10) throw new AppError(422, 'description_short', 'description');
     if (b?.consent !== true) throw new AppError(422, 'consent_required', 'consent');
+    const evidence = clean(b?.evidence, 300);
+    // MVP-022: one reporter, one open report per target. Accounts are keyed by id, anonymous by salted IP.
+    const reporterKey = this.#hash(userId ? `u:${userId}` : `ip:${ctx.ip || 'local'}`);
+    const subject = targetKind === 'other' ? `other:${description.toLowerCase().replace(/\s+/g, ' ')}` : `${targetKind}:${targetKey}`;
+    const fingerprint = this.#hash(`${reporterKey}|${subject}`);
+    const dup = /** @type {any} */ (this.db.prepare(`SELECT id, status FROM reports WHERE fingerprint = ? AND status IN ('pending','review','approved','appealed') LIMIT 1`).get(fingerprint));
+    if (dup) throw Object.assign(new AppError(409, 'report_duplicate', 'Bu obyekt bo‘yicha shikoyatingiz allaqachon ko‘rib chiqilmoqda.'), { existing: { id: String(dup.id), status: String(dup.status) } });
+    const evidenceKey = evidence.length >= 10 ? this.#hash(`ev:${evidence.toLowerCase().replace(/\s+/g, ' ')}`) : '';
     // MVP-001: the server never trusts a client display for cards — only the canonical masked shape survives.
     const display = targetKind === 'card' ? safeCardDisplay(b?.targetDisplay) : maskPan(targetKey);
     const rid = `R-${randomBytes(8).toString('hex')}`;
-    this.db.prepare('INSERT INTO reports (id, userId, incident, targetKind, targetKey, targetDisplay, description, evidence, createdAt) VALUES (?,?,?,?,?,?,?,?,?)')
-      .run(rid, userId, incident, targetKind, targetKey, display, description, clean(b?.evidence, 300), this.now());
+    const at = this.now();
+    this.db.prepare('INSERT INTO reports (id, userId, incident, targetKind, targetKey, targetDisplay, description, evidence, createdAt, reporterKey, fingerprint, evidenceKey, updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(rid, userId, incident, targetKind, targetKey, display, description, evidence, at, reporterKey, fingerprint, evidenceKey, at);
+    this.#act(rid, userId, 'submit', '', 'pending', '', 1);
     if (userId) this.notify(userId, 'report_received', { id: rid });
     return { id: rid, status: 'pending' };
   }
 
+  /** Moderator hints: other reports on the same target, reused evidence, bursts. Never shown publicly. @param {any} r */
+  #flags(r) {
+    const flags = [];
+    let sameTarget = 0;
+    if (r.targetKind !== 'other') {
+      sameTarget = Number(/** @type {any} */ (this.db.prepare('SELECT COUNT(*) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND id != ?').get(r.targetKind, r.targetKey, r.id)).n);
+      const burst = Number(/** @type {any} */ (this.db.prepare('SELECT COUNT(*) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND createdAt >= ?').get(r.targetKind, r.targetKey, Number(r.createdAt) - DAY)).n);
+      if (burst > BURST.perDay) flags.push('burst');
+    }
+    if (r.evidenceKey && Number(/** @type {any} */ (this.db.prepare('SELECT COUNT(*) AS n FROM reports WHERE evidenceKey = ? AND reporterKey != ?').get(r.evidenceKey, r.reporterKey)).n) > 0) flags.push('evidence_reused');
+    return { sameTarget, flags };
+  }
+
   /** @param {any} r @param {boolean} [mod] moderator view includes the description */
   reportRow(r, mod = false) {
-    const base = { id: String(r.id), incident: String(r.incident), targetKind: String(r.targetKind), targetDisplay: maskPan(r.targetDisplay), status: String(r.status), reason: String(r.reason), createdAt: new Date(Number(r.createdAt)).toISOString(), moderatedAt: r.moderatedAt ? new Date(Number(r.moderatedAt)).toISOString() : null };
-    return mod ? { ...base, description: maskPan(r.description), evidence: maskPan(r.evidence), fromAccount: !!r.userId } : { ...base, description: maskPan(r.description) };
+    const base = { id: String(r.id), incident: String(r.incident), targetKind: String(r.targetKind), targetDisplay: maskPan(r.targetDisplay), status: String(r.status), reason: String(r.reason), createdAt: new Date(Number(r.createdAt)).toISOString(), moderatedAt: r.moderatedAt ? new Date(Number(r.moderatedAt)).toISOString() : null, version: Number(r.version ?? 1), canAppeal: this.#canAppeal(r) };
+    if (!mod) return { ...base, description: maskPan(r.description) };
+    return { ...base, description: maskPan(r.description), evidence: maskPan(r.evidence), fromAccount: !!r.userId, appealText: maskPan(r.appealText ?? ''), ...this.#flags(r) };
   }
+  /** @param {any} r */
+  #canAppeal(r) { return r.status === 'rejected' && !!r.userId && !r.appealAt && this.now() - Number(r.moderatedAt || 0) <= REPORT_TTL.appealDays * DAY; }
+
   /** @param {string} userId */
   mine(userId) { return this.db.prepare('SELECT * FROM reports WHERE userId = ? ORDER BY createdAt DESC LIMIT 100').all(userId).map((r) => this.reportRow(r)); }
-  /** @param {string} [status] */
+  /** @param {string} [status] 'pending' lists every open report (pending, in review, appealed) */
   queue(status = 'pending') {
-    const st = ['pending', 'approved', 'rejected'].includes(status) ? status : 'pending';
-    return this.db.prepare('SELECT * FROM reports WHERE status = ? ORDER BY createdAt ASC LIMIT 200').all(st).map((r) => this.reportRow(r, true));
+    const st = REPORT_STATUSES.includes(status) ? status : 'pending';
+    const list = st === 'pending' ? OPEN : [st];
+    return this.db.prepare(`SELECT * FROM reports WHERE status IN (${list.map(() => '?').join(',')}) ORDER BY createdAt ASC LIMIT 200`).all(...list).map((r) => this.reportRow(r, true));
   }
-  /** @param {string} moderatorId @param {string} rid @param {any} b */
+  /** @param {string} rid */
+  history(rid) {
+    return this.db.prepare('SELECT m.*, u.login FROM moderation_actions m LEFT JOIN users u ON u.id = m.actorId WHERE reportId = ? ORDER BY m.id').all(rid)
+      .map((a) => ({ action: String(a.action), from: String(a.fromStatus), to: String(a.toStatus), actor: a.login ? String(a.login) : (a.actorId ? 'user' : 'system'), reason: String(a.reason), version: Number(a.version), at: new Date(Number(a.at)).toISOString() }));
+  }
+
+  /**
+   * Decide a report. Concurrency: the UPDATE only succeeds while the report is still open and at the
+   * version the moderator saw, so two moderators acting at once produce exactly one outcome (the other
+   * gets 409 report_conflict). Decisions: review (claim) · approved · rejected · reopen (approved → appealed,
+   * on an objection from the reported party; needs a reason).
+   * @param {string} moderatorId @param {string} rid @param {any} b
+   */
   moderate(moderatorId, rid, b) {
     const decision = String(b?.decision ?? '');
-    if (!['approved', 'rejected'].includes(decision)) throw new AppError(422, 'decision_invalid', 'decision');
+    if (!['review', 'approved', 'rejected', 'reopen'].includes(decision)) throw new AppError(422, 'decision_invalid', 'decision');
     const r = /** @type {any} */ (this.db.prepare('SELECT * FROM reports WHERE id = ?').get(rid));
     if (!r) throw new AppError(404, 'report_not_found', 'report');
     const reason = String(b?.reason ?? '').trim().slice(0, 200);
-    this.db.prepare('UPDATE reports SET status = ?, moderatorId = ?, moderatedAt = ?, reason = ? WHERE id = ?').run(decision, moderatorId, this.now(), reason, rid);
-    if (r.userId) this.notify(String(r.userId), decision === 'approved' ? 'report_approved' : 'report_rejected', { id: rid });
+    const version = b?.expectedVersion === undefined ? Number(r.version) : Number(b.expectedVersion);
+    if (!Number.isInteger(version)) throw new AppError(422, 'version_invalid', 'expectedVersion');
+    if (version !== Number(r.version)) throw new AppError(409, 'report_conflict', 'Shikoyatni boshqa moderator o‘zgartirdi. Ro‘yxatni yangilang.');
+    let from = OPEN; let to = decision;
+    if (decision === 'review') from = ['pending'];
+    if (decision === 'reopen') { from = ['approved']; to = 'appealed'; if (reason.length < 3) throw new AppError(422, 'reason_required', 'reason'); }
+    if (!from.includes(String(r.status))) throw new AppError(409, r.status === 'expired' ? 'report_expired' : 'report_closed', String(r.status));
+    // An appeal is decided by someone other than the moderator who made the first decision.
+    if (r.status === 'appealed' && ['approved', 'rejected'].includes(decision) && r.moderatorId === moderatorId) throw new AppError(409, 'appeal_needs_other_moderator', 'moderator');
+    const at = this.now();
+    const final = ['approved', 'rejected'].includes(decision);
+    const res = this.db.prepare(`UPDATE reports SET status = ?, version = version + 1, updatedAt = ?,
+        moderatorId = CASE WHEN ? THEN ? ELSE moderatorId END, moderatedAt = CASE WHEN ? THEN ? ELSE moderatedAt END,
+        reason = CASE WHEN ? THEN ? ELSE reason END, reviewerId = CASE WHEN ? = 'review' THEN ? ELSE reviewerId END
+      WHERE id = ? AND version = ? AND status IN (${from.map(() => '?').join(',')})`)
+      .run(to, at, final ? 1 : 0, moderatorId, final ? 1 : 0, at, final || decision === 'reopen' ? 1 : 0, reason, decision, moderatorId, rid, version, ...from);
+    if (Number(res.changes) !== 1) throw new AppError(409, 'report_conflict', 'Shikoyatni boshqa moderator o‘zgartirdi. Ro‘yxatni yangilang.');
+    this.#act(rid, moderatorId, decision, String(r.status), to, reason, version + 1);
+    if (r.userId && final) this.notify(String(r.userId), decision === 'approved' ? 'report_approved' : 'report_rejected', { id: rid });
     return this.reportRow(this.db.prepare('SELECT * FROM reports WHERE id = ?').get(rid), true);
+  }
+
+  /** The reporter contests a rejection once, within the appeal window. @param {string} userId @param {string} rid @param {any} b */
+  appeal(userId, rid, b) {
+    const r = /** @type {any} */ (this.db.prepare('SELECT * FROM reports WHERE id = ? AND userId = ?').get(rid, userId));
+    if (!r) throw new AppError(404, 'report_not_found', 'report');
+    if (!this.#canAppeal(r)) throw new AppError(409, r.appealAt ? 'appeal_used' : 'appeal_not_allowed', String(r.status));
+    const text = clean(b?.text, 500);
+    if (text.length < 10) throw new AppError(422, 'appeal_short', 'text');
+    const at = this.now();
+    const res = this.db.prepare("UPDATE reports SET status = 'appealed', appealText = ?, appealAt = ?, version = version + 1, updatedAt = ? WHERE id = ? AND status = 'rejected' AND appealAt IS NULL").run(text, at, at, rid);
+    if (Number(res.changes) !== 1) throw new AppError(409, 'appeal_used', 'appeal');
+    this.#act(rid, userId, 'appeal', 'rejected', 'appealed', '', Number(r.version) + 1);
+    return this.reportRow(this.db.prepare('SELECT * FROM reports WHERE id = ?').get(rid));
+  }
+
+  /** Age out stale reports (run at start and periodically). Returns how many changed. */
+  expire() {
+    const now = this.now();
+    let n = 0;
+    for (const [status, days] of /** @type {const} */ ([['pending', REPORT_TTL.pendingDays], ['review', REPORT_TTL.pendingDays], ['approved', REPORT_TTL.approvedDays]])) {
+      const col = status === 'approved' ? 'COALESCE(moderatedAt, createdAt)' : 'updatedAt';
+      const rows = this.db.prepare(`SELECT id, version FROM reports WHERE status = ? AND ${col} < ?`).all(status, now - days * DAY);
+      for (const r of rows) {
+        const ch = Number(this.db.prepare("UPDATE reports SET status = 'expired', version = version + 1, updatedAt = ? WHERE id = ? AND status = ? AND version = ?").run(now, r.id, status, r.version).changes);
+        if (ch) { this.#act(String(r.id), null, 'expire', status, 'expired', '', Number(r.version) + 1); n++; }
+      }
+    }
+    return n;
   }
 
   // ---- notifications

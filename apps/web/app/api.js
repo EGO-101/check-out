@@ -140,6 +140,8 @@ export async function removeSession(id) {
 /** @param {any} b */
 export async function submitReport(b) { return (await call('POST', '/api/reports', b)).report; }
 export async function myReports() { return state.user ? (await call('GET', '/api/me/reports')).reports : []; }
+/** MVP-022: contest a rejected report once. @param {string} id @param {string} text */
+export async function appealReport(id, text) { return (await call('POST', `/api/me/reports/${encodeURIComponent(id)}/appeal`, { text })).report; }
 export async function alerts() { return (await call('GET', '/api/alerts')).alerts; }
 export async function notifications() { return state.user ? (await call('GET', '/api/me/notifications')).notifications : []; }
 export async function markRead() { if (state.user) { await call('POST', '/api/me/notifications/read', {}); state.unread = 0; emit(); } }

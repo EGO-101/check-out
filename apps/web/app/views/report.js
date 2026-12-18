@@ -53,13 +53,30 @@ export async function renderReport() {
       await api.submitReport({ incident: inc.value, targetKind: tk.value, targetKey: k.key, targetDisplay: k.display, description: desc.value.trim(), evidence: ev.value.trim(), consent: true });
       toast(t('report.sent'));
       location.hash = api.signedIn() ? '#/profile' : '#/alerts';
-    } catch (x) { err.textContent = t('state.error', { msg: /** @type {any} */ (x).code }); }
+    } catch (x) {
+      const code = /** @type {any} */ (x).code;
+      err.textContent = code === 'report_duplicate' ? t('report.duplicate') : t('state.error', { msg: code });
+    }
   });
+  /** Inline appeal form for a rejected report (MVP-022). @param {any} r */
+  const appealBox = (r) => {
+    if (!r.canAppeal) return null;
+    const box = h('details', { class: 'stack' });
+    const txt = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', rows: '3', maxlength: '500', 'aria-label': t('report.appeal'), placeholder: t('report.appeal.ph') }));
+    const e2 = h('p', { class: 'field-error', role: 'alert' });
+    const send = h('button', { class: 'btn btn-sm', type: 'button' }, t('report.appeal.send'));
+    send.addEventListener('click', async () => {
+      e2.textContent = '';
+      if (txt.value.trim().length < 10) { e2.textContent = t('common.required'); txt.focus(); return; }
+      try { await api.appealReport(r.id, txt.value.trim()); toast(t('report.appeal.sent')); drawMine(); } catch (x) { e2.textContent = t('state.error', { msg: /** @type {any} */ (x).code }); }
+    });
+    box.append(h('summary', null, t('report.appeal')), txt, e2, send);
+    return box;
+  };
   const mine = h('div', { class: 'stack' });
-  if (api.signedIn()) {
-    api.myReports().then((list) => mine.replaceChildren(h('h2', null, t('profile.reports')), list.length ? h('ul', { class: 'list' }, ...list.map((/** @type {any} */ r) => h('li', { class: 'item' },
-      h('div', { class: 'item-main' }, h('strong', null, t(`inc.${r.incident}`)), h('span', { class: 'pii' }, [r.targetDisplay, when(r.createdAt)].filter(Boolean).join(' · '))),
-      h('span', { class: `chip lv lv-${r.status === 'approved' ? 'low' : r.status === 'rejected' ? 'unknown' : 'caution'}` }, t(`report.status.${r.status}`))))) : h('p', { class: 'muted' }, t('report.mine.empty')))).catch(() => {});
-  }
+  const drawMine = () => api.myReports().then((list) => mine.replaceChildren(h('h2', null, t('profile.reports')), list.length ? h('ul', { class: 'list' }, ...list.map((/** @type {any} */ r) => h('li', { class: 'item' },
+    h('div', { class: 'item-main' }, h('strong', null, t(`inc.${r.incident}`)), h('span', { class: 'pii' }, [r.targetDisplay, when(r.createdAt)].filter(Boolean).join(' · ')), appealBox(r)),
+    h('span', { class: `chip lv lv-${r.status === 'approved' ? 'low' : ['rejected', 'expired'].includes(r.status) ? 'unknown' : 'caution'}` }, t(`report.status.${r.status}`))))) : h('p', { class: 'muted' }, t('report.mine.empty')))).catch(() => {});
+  if (api.signedIn()) drawMine();
   return h('section', { class: 'view', 'aria-labelledby': 'r-h' }, h('div', { class: 'view-head' }, h('h1', { id: 'r-h' }, t('report.title'))), h('div', { class: 'grid-2' }, form, mine));
 }

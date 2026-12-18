@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../apps/api/server.js';
 import { MockProvider } from '../apps/api/services/ai-providers/mock.js';
@@ -21,6 +22,12 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e '));
 // AI DEMO mode with the deterministic mock provider: no external network in E2E.
 const srv = await startServer({ port: 0, dataDir, quiet: true, aiProvider: new MockProvider() });
 process.env.BASE_URL = srv.origin;
+// MVP-022: one moderator account for the appeal flow, random password, this run only.
+const modPass = `m-${randomBytes(9).toString('hex')}`;
+await srv.accounts.register({ login: 'e2e_moderator', password: modPass });
+srv.db.prepare("UPDATE users SET role = 'moderator' WHERE login = 'e2e_moderator'").run();
+process.env.E2E_MOD_LOGIN = 'e2e_moderator';
+process.env.E2E_MOD_PASSWORD = modPass;
 // MVP-003: a second server in production data mode, on its own data directory.
 const prodDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e prod '));
 const prod = await startServer({ port: 0, dataDir: prodDir, quiet: true, dataMode: 'production' });

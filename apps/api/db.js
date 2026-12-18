@@ -296,6 +296,54 @@ CREATE TABLE app_meta (
 );
 `,
   },
+  {
+    // MVP-022: moderation workflow PENDING → REVIEW → APPROVED/REJECTED → APPEALED/EXPIRED,
+    // optimistic version for concurrent moderators, reporter fingerprint for duplicates and
+    // one-reporter-one-vote counting, and an append-only moderation_actions audit trail.
+    // SQLite cannot widen a CHECK constraint in place, so reports is rebuilt (data kept).
+    id: '009_moderation',
+    sql: `
+CREATE TABLE reports_new (
+  id TEXT PRIMARY KEY,
+  userId TEXT REFERENCES users(id) ON DELETE SET NULL,
+  incident TEXT NOT NULL,
+  targetKind TEXT NOT NULL CHECK (targetKind IN ('card','domain','phone','username','other')),
+  targetKey TEXT NOT NULL DEFAULT '',
+  targetDisplay TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL,
+  evidence TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','review','approved','rejected','appealed','expired')),
+  moderatorId TEXT, moderatedAt INTEGER, reason TEXT NOT NULL DEFAULT '',
+  createdAt INTEGER NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  reporterKey TEXT NOT NULL DEFAULT '',
+  fingerprint TEXT NOT NULL DEFAULT '',
+  evidenceKey TEXT NOT NULL DEFAULT '',
+  reviewerId TEXT,
+  appealText TEXT NOT NULL DEFAULT '',
+  appealAt INTEGER,
+  updatedAt INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO reports_new (id, userId, incident, targetKind, targetKey, targetDisplay, description, evidence, status, moderatorId, moderatedAt, reason, createdAt, reporterKey, updatedAt)
+  SELECT id, userId, incident, targetKind, targetKey, targetDisplay, description, evidence, status, moderatorId, moderatedAt, reason, createdAt, 'legacy:' || id, COALESCE(moderatedAt, createdAt) FROM reports;
+DROP TABLE reports;
+ALTER TABLE reports_new RENAME TO reports;
+CREATE INDEX reports_target ON reports(targetKind, targetKey, status);
+CREATE INDEX reports_fingerprint ON reports(fingerprint, status);
+CREATE INDEX reports_status ON reports(status, createdAt);
+CREATE TABLE moderation_actions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reportId TEXT NOT NULL,
+  actorId TEXT,
+  action TEXT NOT NULL,
+  fromStatus TEXT NOT NULL, toStatus TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  version INTEGER NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX moderation_actions_report ON moderation_actions(reportId, at);
+`,
+  },
 ];
 
 /**

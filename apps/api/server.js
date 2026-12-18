@@ -77,6 +77,7 @@ export async function startServer(opt = {}) {
   const aiLimiter = createRateLimiter(opt.aiRateLimit ?? { limit: 20, windowMs: 60_000 });
   reputation.seed();
   community.seedAlerts();
+  community.expire();
   // MVP-004: the env bootstrap is a local convenience only. It never runs on a public deployment
   // (use the CLI: npm run make-admin) and never once an admin exists, so a restart cannot re-promote.
   const bootAdmin = process.env.CHECKOUT_ADMIN_LOGIN;
@@ -89,7 +90,7 @@ export async function startServer(opt = {}) {
   engine.cleanupExpired();
   accounts.cleanup();
   await engine.recover();
-  const cleanup = setInterval(() => { engine.cleanupExpired(); accounts.cleanup(); }, 10 * 60_000);
+  const cleanup = setInterval(() => { engine.cleanupExpired(); accounts.cleanup(); community.expire(); }, 10 * 60_000);
   cleanup.unref();
 
   let origin = '';
@@ -206,7 +207,7 @@ export async function startServer(opt = {}) {
       limit(reportLimiter, req, res);
       const s = accounts.session(readUserCookie(req));
       if (s) checkCsrf(req, s.csrf);
-      return sendJson(res, 201, { report: community.submit(s ? s.userId : null, body) });
+      return sendJson(res, 201, { report: community.submit(s ? s.userId : null, body, { ip: req.socket.remoteAddress || 'local' }) });
     }
     throw new AppError(405, 'method_not_allowed', 'Bu amal qo‘llab-quvvatlanmaydi.');
   }
@@ -231,6 +232,7 @@ export async function startServer(opt = {}) {
       admin.audit(s.userId, `report.${r.status}`, m[1]);
       return sendJson(res, 200, { report: r });
     }
+    if ((m = p.match(/^\/api\/admin\/reports\/(R-[0-9a-f]{16})\/history$/)) && method === 'GET') { need('moderator'); return sendJson(res, 200, { history: community.history(m[1]) }); }
     need('admin');
     if (p === '/api/admin/stats' && method === 'GET') return sendJson(res, 200, { stats: admin.stats() });
     if (p === '/api/admin/rules' && method === 'GET') return sendJson(res, 200, { rules: admin.rules() });
@@ -302,6 +304,7 @@ export async function startServer(opt = {}) {
     if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})\/notes$/)) && method === 'POST') return sendJson(res, 200, { session: history.addNote(s.userId, m[1], body) });
     if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})\/decision$/)) && method === 'POST') return sendJson(res, 200, { session: history.decide(s.userId, m[1], body) });
     if (p === '/api/me/reports' && method === 'GET') return sendJson(res, 200, { reports: community.mine(s.userId) });
+    if ((m = p.match(/^\/api\/me\/reports\/(R-[0-9a-f]{16})\/appeal$/)) && method === 'POST') return sendJson(res, 200, { report: community.appeal(s.userId, m[1], body) });
     if (p === '/api/me/notifications' && method === 'GET') return sendJson(res, 200, { notifications: community.notifications(s.userId) });
     if (p === '/api/me/notifications/read' && method === 'POST') { community.markRead(s.userId); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/me/export' && method === 'GET') {
@@ -319,7 +322,7 @@ export async function startServer(opt = {}) {
   log({ level: 'info', event: 'listening', port, webRoot: path.basename(webRoot) });
   if (publicOrigin) origin = publicOrigin;
   return {
-    port, origin, engine, db, payment, accounts, admin, reputation, ai, dataMode,
+    port, origin, engine, db, payment, accounts, admin, reputation, ai, dataMode, community,
     close: () => new Promise((r) => { clearInterval(cleanup); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
   };
 }

@@ -1,0 +1,16 @@
+✔ [MVP-022] duplicate: same reporter cannot open a second report on the same target (account and anonymous) (200.0923ms)
+✔ [MVP-022] one reporter, one vote: repeated approved rows from one reporter count once (423.8629ms)
+✔ [MVP-022] concurrency: two moderators deciding at once produce exactly one outcome (510.8295ms)
+✔ [MVP-022] appeal: reporter contests a rejection once; another moderator decides; history is audited (612.7188ms)
+✔ [MVP-022] objection: an approved report can be reopened with a reason; the public signal is recalculated (421.7744ms)
+✔ [MVP-022] expiry: stale pending and aged approved reports expire; the signal drops (449.3932ms)
+✔ [MVP-022] moderator hints: reused evidence and bursts on one target are flagged, never shown publicly (586.0285ms)
+✔ [MVP-022] 009_moderation keeps existing reports (status, text) and marks them as legacy reporters (60.066ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3555.4871

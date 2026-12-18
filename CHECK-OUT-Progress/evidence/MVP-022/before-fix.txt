@@ -1,0 +1,136 @@
+✖ [MVP-022] duplicate: same reporter cannot open a second report on the same target (account and anonymous) (169.8106ms)
+✖ [MVP-022] one reporter, one vote: repeated approved rows from one reporter count once (432.9844ms)
+✖ [MVP-022] concurrency: two moderators deciding at once produce exactly one outcome (424.5665ms)
+✖ [MVP-022] appeal: reporter contests a rejection once; another moderator decides; history is audited (581.0152ms)
+✖ [MVP-022] objection: an approved report can be reopened with a reason; the public signal is recalculated (419.0476ms)
+✖ [MVP-022] expiry: stale pending and aged approved reports expire; the signal drops (405.0235ms)
+✖ [MVP-022] moderator hints: reused evidence and bursts on one target are flagged, never shown publicly (405.7864ms)
+✖ [MVP-022] 009_moderation keeps existing reports (status, text) and marks them as legacy reporters (157.4844ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3293.8274
+
+✖ failing tests:
+
+test at tests\unit\moderation.test.mjs:36:1
+✖ [MVP-022] duplicate: same reporter cannot open a second report on the same target (account and anonymous) (169.8106ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:40:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\moderation.test.mjs:50:1
+✖ [MVP-022] one reporter, one vote: repeated approved rows from one reporter count once (432.9844ms)
+  Error: no such column: reporterKey
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:58:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests\unit\moderation.test.mjs:63:1
+✖ [MVP-022] concurrency: two moderators deciding at once produce exactly one outcome (424.5665ms)
+  AssertionError [ERR_ASSERTION]: round 0: one wins, one conflicts
+  + actual - expected
+  
+    [
+      200,
+  +   200
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:73:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 200, 200 ],
+    expected: [ 200, 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\moderation.test.mjs:93:1
+✖ [MVP-022] appeal: reporter contests a rejection once; another moderator decides; history is audited (581.0152ms)
+  AssertionError [ERR_ASSERTION]: nothing to appeal while pending
+  
+  404 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:97:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\moderation.test.mjs:116:1
+✖ [MVP-022] objection: an approved report can be reopened with a reason; the public signal is recalculated (419.0476ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'status')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:123:140)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\unit\moderation.test.mjs:129:1
+✖ [MVP-022] expiry: stale pending and aged approved reports expire; the signal drops (405.0235ms)
+  Error: no such column: updatedAt
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:136:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests\unit\moderation.test.mjs:146:1
+✖ [MVP-022] moderator hints: reused evidence and bursts on one target are flagged, never shown publicly (405.7864ms)
+  Error: table reports has no column named reporterKey
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:153:38)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests\unit\moderation.test.mjs:162:1
+✖ [MVP-022] 009_moderation keeps existing reports (status, text) and marks them as legacy reporters (157.4844ms)
+  Error: EPERM, Permission denied: 'C:\Users\User\AppData\Local\Temp\checkout test mZ018u'
+      at Object.rmSync (node:fs:1596:18)
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/moderation.test.mjs:176:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: 1,
+    code: 'EPERM',
+    path: 'C:\\Users\\User\\AppData\\Local\\Temp\\checkout test mZ018u',
+    syscall: 'rm'
+  }

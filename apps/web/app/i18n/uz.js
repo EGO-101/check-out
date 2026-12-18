@@ -255,7 +255,7 @@ export default {
   'report.privacy': 'Shikoyatda boshqa odamning shaxsiy ma’lumotlarini (manzil, pasport, oila) yozmayman. Shikoyat moderatsiyadan o‘tishini va aybni isbotlamasligini tushunaman.',
   'report.send': 'Shikoyat yuborish', 'report.sent': 'Shikoyat yuborildi. Moderatsiyadan keyin hisobga olinadi.',
   'report.mine.empty': 'Hali shikoyat yubormagansiz.',
-  'report.status.pending': 'Moderatsiyada', 'report.status.approved': 'Qabul qilindi', 'report.status.rejected': 'Rad etildi',
+  'report.status.pending': 'Moderatsiyada', 'report.status.approved': 'Qabul qilindi', 'report.status.rejected': 'Rad etildi', 'report.status.review': 'Ko‘rib chiqilmoqda', 'report.status.appealed': 'Apellyatsiyada', 'report.status.expired': 'Muddati o‘tdi', 'report.appeal': 'Apellyatsiya berish', 'report.appeal.ph': 'Nega qaror qayta ko‘rilishi kerak? Yangi dalil bo‘lsa yozing (karta raqami, kod va parol yozmang).', 'report.appeal.send': 'Yuborish', 'report.appeal.sent': 'Apellyatsiya yuborildi. Boshqa moderator ko‘rib chiqadi.', 'report.duplicate': 'Bu obyekt bo‘yicha shikoyatingiz allaqachon bor. Holatini “Shikoyatlarim” bo‘limida kuzating.',
 
   'demo.title': 'Demo rejim',
   'demo.d': 'Uchta sun’iy vaziyat. Har birida haqiqiy tekshiruv jarayoni ishlaydi — natija oldindan yozilmagan.',

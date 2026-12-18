@@ -56,14 +56,25 @@ const VIEWS = {
     const box = h('div', { class: 'stack' });
     const draw = async (/** @type {string} */ status) => {
       const list = (await api.call('GET', `/api/admin/reports?status=${status}`)).reports;
+      // MVP-022: every decision carries the version the moderator saw; a parallel decision returns 409.
+      const ERR = { report_conflict: 'Boshqa moderator allaqachon o‘zgartirdi — ro‘yxat yangilandi.', appeal_needs_other_moderator: 'Apellyatsiyani birinchi qaror bergan emas, boshqa moderator ko‘rishi kerak.', report_closed: 'Shikoyat yopilgan.', report_expired: 'Shikoyat muddati o‘tgan.', reason_required: 'Sabab yozing.' };
+      const act = async (/** @type {any} */ r, /** @type {string} */ decision, /** @type {string} */ reason, /** @type {string} */ ok) => {
+        try { await api.call('POST', `/api/admin/reports/${r.id}`, { decision, reason, expectedVersion: r.version }); toast(ok); } catch (x) { toast(/** @type {any} */ (ERR)[/** @type {any} */ (x).code] || /** @type {any} */ (x).code); }
+        draw(status);
+      };
+      const FLAG = { burst: 'Bir kunda ko‘p shikoyat', evidence_reused: 'Dalil boshqa shikoyatda ham bor' };
+      const open = (/** @type {string} */ s) => ['pending', 'review', 'appealed'].includes(s);
       box.replaceChildren(
-        h('div', { class: 'seg' }, ...['pending', 'approved', 'rejected'].map((s) => h('button', { type: 'button', 'aria-pressed': String(s === status), onclick: () => draw(s) }, t(`report.status.${s}`)))),
+        h('div', { class: 'seg' }, ...['pending', 'approved', 'rejected', 'expired'].map((s) => h('button', { type: 'button', 'aria-pressed': String(s === status), onclick: () => draw(s) }, t(`report.status.${s}`)))),
         list.length ? table(['Sana', 'Hodisa', 'Obyekt', 'Izoh', 'Amal'], list.map((/** @type {any} */ r) => h('tr', null,
-          h('td', null, when(r.createdAt)), h('td', null, t(`inc.${r.incident}`)), h('td', null, `${r.targetKind}: ${r.targetDisplay || '—'}`),
-          h('td', null, h('p', null, r.description), r.evidence ? h('p', { class: 'small muted' }, r.evidence) : '', h('p', { class: 'small muted' }, r.fromAccount ? 'Hisobdan' : 'Anonim')),
-          h('td', null, status === 'pending' ? h('div', { class: 'row' },
-            h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { await api.call('POST', `/api/admin/reports/${r.id}`, { decision: 'approved' }); toast('Qabul qilindi'); draw(status); } }, ico('check'), 'Qabul'),
-            h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: async () => { await api.call('POST', `/api/admin/reports/${r.id}`, { decision: 'rejected', reason: 'moderator' }); toast('Rad etildi'); draw(status); } }, ico('x'), 'Rad')) : t(`report.status.${r.status}`))))) : h('p', { class: 'muted' }, 'Ro‘yxat bo‘sh.'),
+          h('td', null, when(r.createdAt), h('p', { class: 'small muted' }, t(`report.status.${r.status}`))), h('td', null, t(`inc.${r.incident}`)), h('td', null, `${r.targetKind}: ${r.targetDisplay || '—'}`, r.sameTarget ? h('p', { class: 'small muted' }, `Shu obyektga yana: ${r.sameTarget}`) : ''),
+          h('td', null, h('p', null, r.description), r.evidence ? h('p', { class: 'small muted' }, r.evidence) : '', r.appealText ? h('p', { class: 'small' }, `Apellyatsiya: ${r.appealText}`) : '', h('p', { class: 'small muted' }, r.fromAccount ? 'Hisobdan' : 'Anonim'),
+            ...(r.flags || []).map((/** @type {string} */ f) => h('span', { class: 'chip lv lv-caution' }, /** @type {any} */ (FLAG)[f] || f))),
+          h('td', null, open(r.status) ? h('div', { class: 'row' },
+            h('button', { class: 'btn btn-sm', type: 'button', onclick: () => act(r, 'approved', '', 'Qabul qilindi') }, ico('check'), 'Qabul'),
+            h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => act(r, 'rejected', 'moderator', 'Rad etildi') }, ico('x'), 'Rad'))
+            : r.status === 'approved' ? h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { const why = window.prompt('E’tiroz sababi (majburiy):') || ''; if (why.trim()) act(r, 'reopen', why.trim(), 'Qayta ochildi'); } }, 'Qayta ochish')
+            : t(`report.status.${r.status}`))))) : h('p', { class: 'muted' }, 'Ro‘yxat bo‘sh.'),
         h('p', { class: 'small muted' }, 'Qabul qilingan shikoyat foydalanuvchilarga faqat “tasdiqlanmagan hamjamiyat shikoyati” va soni sifatida ko‘rinadi. Matn va muallif ko‘rsatilmaydi.'));
     };
     await draw('pending');

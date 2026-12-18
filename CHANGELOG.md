@@ -10,6 +10,16 @@
   - Testlar: `tests/unit/data-mode.test.mjs` (6), `tests/e2e/data-mode.spec.mjs` (2). Tuzatishsiz 2 test yiqiladi (`CHECK-OUT-Progress/evidence/MVP-003/before-fix.txt`).
 - `tools/e2e.mjs` endi production rejimidagi ikkinchi serverni ham ko‘taradi (`PROD_BASE_URL`).
 - Dockerfile va `.env.example`: `CHECKOUT_DATA_MODE`; `docs/DEPLOY.md` — rejimlar jadvali.
+- **MVP-022 shikoyat moderatsiyasi va anti-abuse** (`apps/api/services/community.js`, `009_moderation`):
+  - holatlar: pending → review → approved/rejected → appealed/expired; har o‘tish `moderation_actions` jurnaliga yoziladi (`GET /api/admin/reports/{id}/history`);
+  - dublikat: bir muallif bir obyektga faqat bitta ochiq shikoyat (hisob — id, anonim — tuzlangan IP xeshi), 409 `report_duplicate`;
+  - “bir muallif — bir ovoz”: hamjamiyat signali `COUNT(DISTINCT reporterKey)`;
+  - parallel moderatsiya: `expectedVersion` + shartli UPDATE — ikki moderatordan faqat bittasi yakunlaydi, ikkinchisi 409 `report_conflict`;
+  - apellyatsiya: muallif rad etilgan shikoyatga 30 kun ichida bir marta (`POST /api/me/reports/{id}/appeal`); uni birinchi qaror bergan emas, boshqa moderator hal qiladi; tasdiqlangan shikoyat e’tiroz bo‘yicha sabab bilan qayta ochiladi (signal darhol qayta hisoblanadi);
+  - muddati: 30 kun ko‘rilmagan va 365 kunlik tasdiqlangan shikoyatlar `expired` bo‘ladi (start + 10 daqiqalik tozalash);
+  - moderatorga ishoralar: qayta ishlatilgan dalil, bir kunda ko‘p shikoyat (`burst`), shu obyektga boshqa shikoyatlar soni — ommaga ko‘rinmaydi;
+  - UI: “Shikoyatlarim”da apellyatsiya formasi, dublikat xabari (uz/ru/en); admin panelda versiyali qaror, “Qayta ochish”, ishoralar, “Muddati o‘tdi” bo‘limi.
+  - Testlar: `tests/unit/moderation.test.mjs` (8, tuzatishsiz 8/8 yiqiladi), `tests/e2e/moderation.spec.mjs` (1).
 
 ## 2026-12-18 — Sessiya 1
 
