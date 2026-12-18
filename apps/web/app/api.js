@@ -149,3 +149,8 @@ export async function exportAll() {
   if (!state.user) return device;
   return { device, account: await call('GET', '/api/me/export') };
 }
+
+// ---- AI Gateway (consent per request; only masked segments are sent)
+export const aiStatus = async () => (await call('GET', '/api/ai/status')).ai;
+/** @param {any} request */
+export const aiAnalyse = async (request) => (await call('POST', '/api/ai/analyse', { consent: true, request })).ai;

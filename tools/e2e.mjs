@@ -11,13 +11,15 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../apps/api/server.js';
+import { MockProvider } from '../apps/api/services/ai-providers/mock.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const b = spawnSync(process.execPath, [path.join(root, 'tools', 'build.mjs')], { stdio: 'inherit' });
 if (b.status !== 0) process.exit(b.status ?? 1);
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e '));
-const srv = await startServer({ port: 0, dataDir, quiet: true });
+// AI DEMO mode with the deterministic mock provider: no external network in E2E.
+const srv = await startServer({ port: 0, dataDir, quiet: true, aiProvider: new MockProvider() });
 process.env.BASE_URL = srv.origin;
 // async spawn: the in-process server must keep serving while Playwright runs
 const cli = path.join(root, 'node_modules', '@playwright', 'test', 'cli.js');

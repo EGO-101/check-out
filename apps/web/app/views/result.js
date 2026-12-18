@@ -10,6 +10,9 @@ import { run, maskedText } from '../runner.js';
 import { t, when } from '../i18n/index.js';
 import { h, ico, meter, signalItem, stagger, levelChip, toast, announce, haptic, LEVEL_ICON } from '../ui.js';
 import { setReportPrefill } from './report.js';
+import { buildSegments, residualSecrets } from '../../../../packages/ai-contract/contract.js';
+import { fuse } from '../../../../packages/risk/fusion.js';
+import { getLang } from '../i18n/index.js';
 
 const STAGES = { id: ['parse', 'rules', 'reputation', 'done'], local: ['parse', 'local', 'reputation', 'done'] };
 
@@ -88,6 +91,7 @@ function details(r, o, offline, saved) {
         h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(a.reply); toast(t('result.copied')); } catch { /* clipboard blocked */ } } }, ico('copy'), t('result.copy'))));
     }
   }
+  if ((o.kind === 'message' || o.kind === 'screenshot') && o.rawText && !offline) out.push(aiSection(r, o.rawText));
   if (r.extra?.parts) {
     out.push(h('section', { class: 'section' }, h('h3', null, t('kind.seller')), h('ul', { class: 'list' }, ...r.extra.parts.map((/** @type {any} */ p) => h('li', { class: 'item' }, h('div', { class: 'item-main' }, h('strong', null, t(`kind.${p.kind}`)), h('span', { class: 'pii' }, p.subject || '')), levelChip(p.level))))));
   }
@@ -109,6 +113,71 @@ function details(r, o, offline, saved) {
   if (!o.sessionId && !o.compact) actions.append(h('a', { class: 'btn btn-ghost', href: '#/sessions' }, ico('folder'), t('result.toSession')));
   out.push(actions);
   return out;
+}
+
+/**
+ * AI context analysis: local result is already shown; AI runs only after explicit consent for this text,
+ * with a preview of exactly what leaves the device. Evidence IDs map back to the original text locally.
+ * @param {any} local @param {string} rawText
+ */
+function aiSection(local, rawText) {
+  const box = h('section', { class: 'section glass card ai-box', 'aria-live': 'polite' }, h('h3', null, ico('sparkle'), ' ', t('ai.title')), h('p', { class: 'muted small' }, t('state.loading')));
+  const head = box.firstChild;
+  let startView = () => {};
+  api.aiStatus().then((st) => {
+    if (!st.available) { box.replaceChildren(head, h('p', { class: 'muted small' }, t(st.reason === 'disabled' ? 'ai.disabled' : 'ai.local'))); return; }
+    startView = () => box.replaceChildren(head, st.mode === 'demo' ? h('p', { class: 'banner' }, h('span', { class: 'demo-tag' }, 'DEMO'), t('ai.demo')) : '',
+      h('p', { class: 'small muted' }, t('ai.local')), h('button', { class: 'btn', type: 'button', onclick: () => preview(st) }, t('ai.start')));
+    startView();
+  }).catch(() => box.replaceChildren(head, h('p', { class: 'muted small' }, t('ai.local'))));
+
+  /** @param {any} st */
+  function preview(st) {
+    const { segments, originals } = buildSegments(rawText);
+    const left = segments.flatMap((sg) => residualSecrets(sg.text));
+    const pre = h('ol', { class: 'ai-preview original' }, ...segments.map((sg) => h('li', null, sg.text)));
+    if (left.length) { box.replaceChildren(head, pre, h('p', { class: 'banner err' }, ico('alert'), t('ai.secret', { k: [...new Set(left)].join(', ') }))); return; }
+    const request = { schemaVersion: '1.0', language: getLang(), analysisKind: 'message', segments, knownSignals: local.signals.filter((/** @type {any} */ x) => x.source === 'rules').map((/** @type {any} */ x) => ({ id: x.id, evidenceIds: [] })) };
+    box.replaceChildren(head, h('p', { class: 'small' }, t('ai.preview')), pre, h('p', { class: 'small muted' }, t('ai.provider', { p: st.provider, m: st.model })),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn btn-primary', type: 'button', 'data-ai': 'send', onclick: () => send(request, originals) }, t('ai.send')),
+        h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => startView() }, t('ai.cancel'))));
+  }
+
+  /** @param {any} request @param {Record<string,string>} originals */
+  async function send(request, originals) {
+    box.replaceChildren(head, h('p', { class: 'muted' }, t('ai.running')));
+    let res;
+    try { res = await api.aiAnalyse(request); } catch (e) {
+      const code = /** @type {any} */ (e)?.code;
+      box.replaceChildren(head, h('p', { class: 'banner warn' }, ico('alert'), code === 'ai_quota' ? t('ai.quota') : code === 'ai_residual_secret' ? t('ai.secret', { k: '—' }) : t('ai.unavailable', { r: code || 'error' })));
+      return;
+    }
+    if (res.status === 'unavailable' || res.status === 'partial') {
+      box.replaceChildren(head, h('p', { class: 'banner warn' }, ico('alert'), res.status === 'partial' ? t('ai.partial') : t('ai.unavailable', { r: res.reason })), replyBlock(res.result.replyDraft));
+      return;
+    }
+    const v = res.result;
+    const fused = fuse(local, v);
+    const obs = v.observations.length
+      ? h('ul', { class: 'signals' }, ...v.observations.map((/** @type {any} */ ob) => h('li', { class: 'signal' }, h('strong', null, t(`aiobs.${ob.type}`)), h('span', { class: 'small muted' }, ` · ${t(`aistr.${ob.strength}`)}`),
+        ...ob.evidenceIds.map((/** @type {string} */ id) => h('q', { class: 'pii small' }, maskedText(originals[id] || ''))))))
+      : h('p', { class: 'muted' }, t('ai.none'));
+    box.replaceChildren(head,
+      h('p', { class: `lv lv-${fused.level}` }, h('strong', null, t('ai.fused', { l: t(`level.${fused.level}`) }))),
+      h('h4', null, t('ai.obs')), obs,
+      v.missingInformation.length ? h('div', null, h('h4', null, t('ai.missing')), h('ul', { class: 'list' }, ...v.missingInformation.map((/** @type {string} */ m) => h('li', { class: 'item' }, m)))) : '',
+      v.suggestedActionIds.length ? h('ol', { class: 'recs' }, ...v.suggestedActionIds.map((/** @type {string} */ a) => h('li', null, t(`aiact.${a}`)))) : '',
+      h('p', { class: 'small muted' }, t('ai.uncertainty', { u: t(`unc.${v.uncertainty}`) }), ` · ${res.provider}/${res.model} · ${res.promptVersion}`),
+      replyBlock(v.replyDraft));
+  }
+
+  /** @param {string} text */
+  function replyBlock(text) {
+    return h('div', null, h('h4', null, t('ai.reply')), h('p', { class: 'original' }, text),
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(text); toast(t('result.copied')); } catch { /* clipboard blocked */ } } }, ico('copy'), t('result.copy')));
+  }
+  return box;
 }
 
 export { LEVEL_ICON, api };
