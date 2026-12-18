@@ -140,6 +140,99 @@ CREATE TABLE user_checks (
 CREATE INDEX user_checks_user ON user_checks(userId, at);
 `,
   },
+  {
+    // CHECK-OUT platform: roles, scan history, purchase sessions, reports, alerts, notifications,
+    // admin-managed rules/integrations/demo fixtures, audit and error logs.
+    // Privacy: no table holds a full card number, a message text or an image.
+    id: '004_platform',
+    sql: `
+ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','moderator','admin'));
+CREATE TABLE scans (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('link','card','phone','username','message','screenshot','seller')),
+  level TEXT NOT NULL CHECK (level IN ('low','caution','high','unknown')),
+  score INTEGER NOT NULL DEFAULT 0,
+  summary TEXT NOT NULL DEFAULT '',
+  sessionId TEXT,
+  demo INTEGER NOT NULL DEFAULT 0,
+  at INTEGER NOT NULL
+);
+CREATE INDEX scans_user ON scans(userId, at);
+CREATE TABLE risk_signals (
+  scanId TEXT NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+  ruleId TEXT NOT NULL, sev TEXT NOT NULL
+);
+CREATE INDEX risk_signals_scan ON risk_signals(scanId);
+CREATE TABLE purchase_sessions (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed')),
+  decision TEXT NOT NULL DEFAULT '' CHECK (decision IN ('','paid','cancelled','postponed')),
+  createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL
+);
+CREATE TABLE session_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sessionId TEXT NOT NULL REFERENCES purchase_sessions(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('created','scan','note','decision')),
+  scanId TEXT, text TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL
+);
+CREATE INDEX session_events_s ON session_events(sessionId, at);
+CREATE TABLE reports (
+  id TEXT PRIMARY KEY,
+  userId TEXT REFERENCES users(id) ON DELETE SET NULL,
+  incident TEXT NOT NULL,
+  targetKind TEXT NOT NULL CHECK (targetKind IN ('card','domain','phone','username','other')),
+  targetKey TEXT NOT NULL DEFAULT '',
+  targetDisplay TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL,
+  evidence TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  moderatorId TEXT, moderatedAt INTEGER, reason TEXT NOT NULL DEFAULT '',
+  createdAt INTEGER NOT NULL
+);
+CREATE INDEX reports_target ON reports(targetKind, targetKey, status);
+CREATE TABLE alerts (
+  id TEXT PRIMARY KEY,
+  level TEXT NOT NULL CHECK (level IN ('info','caution','high')),
+  title TEXT NOT NULL, body TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'all',
+  active INTEGER NOT NULL DEFAULT 1,
+  createdBy TEXT, createdAt INTEGER NOT NULL
+);
+CREATE TABLE notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL, params TEXT NOT NULL DEFAULT '{}',
+  readAt INTEGER, createdAt INTEGER NOT NULL
+);
+CREATE INDEX notifications_user ON notifications(userId, createdAt);
+CREATE TABLE risk_rules (
+  id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1,
+  sev TEXT CHECK (sev IS NULL OR sev IN ('info','low','medium','high')),
+  updatedAt INTEGER NOT NULL, updatedBy TEXT
+);
+CREATE TABLE integrations (
+  id TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0,
+  config TEXT NOT NULL DEFAULT '{}', updatedAt INTEGER NOT NULL, updatedBy TEXT
+);
+CREATE TABLE audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actorId TEXT, action TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL
+);
+CREATE TABLE demo_fixtures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('card','domain','phone','username')),
+  key TEXT NOT NULL, display TEXT NOT NULL, label TEXT NOT NULL,
+  createdAt INTEGER NOT NULL,
+  UNIQUE (kind, key)
+);
+CREATE TABLE error_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  route TEXT NOT NULL, code TEXT NOT NULL, status INTEGER NOT NULL, correlationId TEXT, at INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /**

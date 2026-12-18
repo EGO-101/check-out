@@ -21,7 +21,7 @@ import { analyse, viewFor, ANALYSIS_VERSION } from '../packages/analysis/analyse
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHA = '70f2250b075c81b61446c1e8d061e8a28ac9e4290028c8f813671a8348a671ee';
-const dataFile = path.resolve(process.argv[2] || path.join(root, '..', 'CHECK-OUT-V2', 'lab', 'SINOV-60.json'));
+const dataFile = path.resolve(process.argv[2] || path.join(root, '..', 'HUJJATLAR', 'CHECK-OUT-V2', 'lab', 'SINOV-60.json'));
 const outDir = path.join(root, 'docs', 'evidence', 'M13');
 fs.mkdirSync(outDir, { recursive: true });
 const sha = (/** @type {Buffer|string} */ b) => createHash('sha256').update(b).digest('hex');

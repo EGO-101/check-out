@@ -1,6 +1,6 @@
 # M02 · Chrome ruxsati — dalil
 
-Build: `83f2179cad8cd601` · yaratildi 2026-12-16T17:38:46.560Z
+Build: `b5dda8a484229da8` · yaratildi 2026-12-17T20:16:16.849Z
 
 Kod: apps/extension/{worker,scan-guard,sidepanel}.js · manifest.json
 
@@ -14,7 +14,7 @@ Buyruqlar: npm run lint · npm run typecheck · npm test · npm run test:e2e · 
 |T08|BLOCKED|0/0|Haqiqiy Chrome’da ikonka bosish → captureVisibleTab avtomatik sinovda bajarilmadi (brended Chrome --load-extension ni o‘chirgan; foydalanuvchi imo-ishorasi kerak). Qo‘riqchi mantiq T09 da soxta chrome API bilan sinalgan. “Chrome tasdiqlandi” deb yozilmaydi.|
 |T09|PASS|3/3|unit: [M02.03][T09] scan needs fresh grant; tab switch / navigation / reuse cancel it<br>unit: [M02.04][T09] page changing during capture discards the image<br>unit: [M02.05][T09] browser-internal pages cannot be scanned|
 |T14|PASS|2/2|unit: [M11.01][T14] health and static: CSP, nosniff, no-store, loopback origin<br>e2e: [M14.05][T14] API down → deal page shows failure, never success|
-|T37|PASS|4/4|lint: manifest faqat sidePanel+activeTab, masofaviy kod yo‘q; THIRD_PARTY_NOTICES.md; dist/vendor/MANIFEST.json checksumlari; sirlar skaneri.<br>unit: [M02.07][T37] manifest: only sidePanel + activeTab, no host permissions, no remote code in CSP<br>unit: [M14.02][T37] third-party notices list every vendored component with licence<br>unit: [M14.03][T37] built vendor files match their recorded SHA-256 and source<br>unit: [M14.04][T37] no secrets or local data in the source tree that ships|
+|T37|PASS|4/4|lint: manifest faqat sidePanel+activeTab, masofaviy kod yo‘q; THIRD_PARTY_NOTICES.md; dist/vendor/MANIFEST.json checksumlari; sirlar skaneri.<br>unit: [M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host permissions, no remote code in CSP<br>unit: [M14.02][T37] third-party notices list every vendored component with licence<br>unit: [M14.03][T37] built vendor files match their recorded SHA-256 and source<br>unit: [M14.04][T37] no secrets or local data in the source tree that ships|
 
 ## Audit qatorlari (kutilgan → kuzatilgan)
 

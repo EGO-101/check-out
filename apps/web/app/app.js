@@ -1,0 +1,229 @@
+// @ts-check
+/** CHECK-OUT platform shell: theme, language, top bar, floating nav, router, Edge Assist, PWA. */
+import * as api from './api.js';
+import * as store from './store.js';
+import { t, setLang, getLang, LANGS } from './i18n/index.js';
+import { h, ico, sheet, magnetic, toast } from './ui.js';
+import { renderHome } from './views/home.js';
+import { renderScan, quickScan } from './views/scan.js';
+import { renderHistory } from './views/history.js';
+import { renderAlerts } from './views/alerts.js';
+import { renderProfile, renderAuth, renderAppearance, renderPrivacy, renderAccount, renderDashboard, renderAbout } from './views/profile.js';
+import { renderSessions, renderSession } from './views/sessions.js';
+import { renderReport } from './views/report.js';
+import { renderDemo } from './views/demo.js';
+
+export const APP_VERSION = '1.0.0';
+const main = /** @type {HTMLElement} */ (document.getElementById('main'));
+const topbar = /** @type {HTMLElement} */ (document.getElementById('topbar'));
+const nav = /** @type {HTMLElement} */ (document.getElementById('nav'));
+const root = document.documentElement;
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+// ---------------- theme & preferences
+const META_COLOR = { ruby: { dark: '#0D080A', light: '#F6EFF0' }, golden: { dark: '#100D08', light: '#F5EEDF' }, cyber: { dark: '#050D19', light: '#EAF2FA' } };
+/** @param {Partial<import('./store.js').Prefs>} [patch] @param {boolean} [sync] */
+export function applyPrefs(patch, sync = false) {
+  const p = patch ? store.savePrefs(patch) : store.prefs();
+  const mode = p.theme === 'auto' ? (systemDark.matches ? 'dark' : 'light') : p.theme;
+  root.classList.add('theme-switching');
+  root.dataset.palette = p.palette;
+  root.dataset.theme = mode;
+  root.dataset.perf = p.perfMode ? 'on' : 'off';
+  root.dataset.privacy = p.privacyMode ? 'on' : 'off';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', META_COLOR[p.palette][mode]);
+  if (getLang() !== p.lang) setLang(p.lang);
+  if (sync && patch) api.saveSettings(patch);
+  return p;
+}
+systemDark.addEventListener('change', () => { if (store.prefs().theme === 'auto') applyPrefs(); });
+
+/** Particles: a handful of slow dots; none in performance mode or reduced motion. */
+function particles() {
+  const box = document.querySelector('.bg-particles');
+  if (!box || box.childElementCount) return;
+  for (let i = 0; i < 14; i++) {
+    const d = h('i');
+    d.style.left = `${Math.random() * 100}%`;
+    d.style.top = `${70 + Math.random() * 40}%`;
+    d.style.animationDelay = `${-Math.random() * 18}s`;
+    d.style.animationDuration = `${14 + Math.random() * 14}s`;
+    box.append(d);
+  }
+}
+/** Slow parallax of the background with pointer/scroll (cheap: one transform). */
+function parallax() {
+  const img = /** @type {HTMLElement|null} */ (document.querySelector('.bg-mesh'));
+  if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0;
+  addEventListener('pointermove', (e) => {
+    if (root.dataset.perf === 'on' || raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; img.style.translate = `${(e.clientX / innerWidth - .5) * -18}px ${(e.clientY / innerHeight - .5) * -14}px`; });
+  }, { passive: true });
+}
+
+// ---------------- top bar & nav
+const NAV = [
+  ['home', '#/', 'home'], ['scan', '#/scan', 'scan'], ['history', '#/history', 'history'], ['alerts', '#/alerts', 'bell'], ['profile', '#/profile', 'user'],
+];
+function renderChrome() {
+  const p = store.prefs();
+  const brand = h('a', { class: 'brand', href: '#/', 'aria-label': 'CHECK-OUT' },
+    logo(),
+    h('span', { class: 'brand-word' }, 'CHECK-OUT', h('small', null, t('brand.tagline'))));
+  const langBtn = h('button', { class: 'icon-btn lang-btn', type: 'button', 'aria-label': `${t('top.lang')}: ${t(`lang.${p.lang}`)}`, onclick: openLang }, p.lang.toUpperCase());
+  const themeBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('top.theme'), onclick: openTheme }, ico('palette'));
+  const bell = h('a', { class: 'icon-btn', href: '#/alerts', 'aria-label': t('top.notifications') + (api.state.unread ? ` (${api.state.unread})` : '') }, ico('bell'), api.state.unread ? h('span', { class: 'badge-dot' }, String(api.state.unread)) : null);
+  const prof = h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('top.profile') }, ico('user'));
+  topbar.replaceChildren(brand, langBtn, themeBtn, bell, prof);
+  nav.setAttribute('aria-label', t('nav.main'));
+  const pill = h('span', { class: 'nav-pill', 'aria-hidden': 'true' });
+  nav.replaceChildren(pill, ...NAV.map(([id, href, icon]) => h('a', { href, 'data-nav': id, class: id === 'scan' ? 'nav-scan' : '' }, ico(icon), h('span', null, t(`nav.${id}`)))));
+  const skip = document.getElementById('skip');
+  if (skip) skip.textContent = t('skip');
+  markNav();
+}
+function logo() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 48 48'); svg.setAttribute('class', 'brand-mark'); svg.setAttribute('aria-hidden', 'true');
+  const shield = document.createElementNS(ns, 'path');
+  shield.setAttribute('d', 'M24 3l17 6v13c0 11-7.4 19.4-17 23C14.4 41.4 7 33 7 22V9z');
+  shield.setAttribute('fill', 'color-mix(in oklab, var(--c3) 18%, transparent)');
+  shield.setAttribute('stroke', 'var(--accent)'); shield.setAttribute('stroke-width', '2.4');
+  const tick = document.createElementNS(ns, 'path');
+  tick.setAttribute('d', 'M16 24.5l6 6 11-12'); tick.setAttribute('fill', 'none'); tick.setAttribute('stroke', 'var(--c4)'); tick.setAttribute('stroke-width', '3.2'); tick.setAttribute('stroke-linecap', 'round'); tick.setAttribute('stroke-linejoin', 'round');
+  svg.append(shield, tick);
+  return svg;
+}
+function markNav() {
+  const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
+  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile' };
+  const cur = /** @type {any} */ (map)[route] || 'home';
+  /** @type {HTMLElement|null} */ let active = null;
+  for (const a of nav.querySelectorAll('a')) {
+    const on = a.getAttribute('data-nav') === cur;
+    if (on) { a.setAttribute('aria-current', 'page'); active = /** @type {HTMLElement} */ (a); } else a.removeAttribute('aria-current');
+  }
+  const pill = /** @type {HTMLElement|null} */ (nav.querySelector('.nav-pill'));
+  if (pill && active) {
+    const vertical = matchMedia('(min-width: 1024px)').matches;
+    if (vertical) { pill.style.transform = `translateY(${active.offsetTop}px)`; pill.style.width = ''; }
+    else { pill.style.transform = `translateX(${active.offsetLeft - 6}px)`; pill.style.width = `${active.offsetWidth}px`; }
+  }
+}
+addEventListener('resize', () => markNav());
+
+function openLang() {
+  const close = sheet(t('top.lang'), h('div', { class: 'stack' }, ...LANGS.map((l) => h('button', { class: 'btn btn-block', type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { applyPrefs({ lang: l }, true); close(); rerender(); } }, t(`lang.${l}`)))));
+}
+function openTheme() {
+  const body = h('div', { class: 'stack' });
+  const draw = () => body.replaceChildren(...appearanceControls(() => draw()));
+  draw();
+  sheet(t('top.theme'), body);
+}
+/** Shared theme controls (sheet + profile). @param {() => void} after */
+export function appearanceControls(after) {
+  const p = store.prefs();
+  const seg = (/** @type {string} */ label, /** @type {string[]} */ opts, /** @type {string} */ cur, /** @type {(v:string)=>void} */ set, /** @type {(v:string)=>string} */ txt) =>
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, ...opts.map((o) => h('button', { type: 'button', 'aria-pressed': String(cur === o), onclick: () => { set(o); after(); } }, txt(o)))));
+  return [
+    seg(t('theme.palette'), ['ruby', 'golden', 'cyber'], p.palette, (v) => applyPrefs({ palette: /** @type {any} */ (v) }, true), (v) => t(`theme.${v}`)),
+    seg(t('theme.mode'), ['light', 'dark', 'auto'], p.theme, (v) => applyPrefs({ theme: /** @type {any} */ (v) }, true), (v) => t(`theme.${v}`)),
+    h('label', { class: 'setting' }, h('div', null, h('strong', null, t('perf.mode')), h('span', { class: 'small muted' }, t('perf.mode.d'))),
+      h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: p.perfMode, onchange: (/** @type {any} */ e) => { applyPrefs({ perfMode: e.target.checked }, true); after(); } })),
+  ];
+}
+
+// ---------------- Edge Assist (in-page; the browser extension has its own)
+export function renderEdge() {
+  const host = /** @type {HTMLElement} */ (document.getElementById('edge-root'));
+  const p = store.prefs();
+  if (!p.edgeAssist) { host.replaceChildren(); return; }
+  const capsule = h('div', { class: 'edge-capsule', hidden: true, role: 'group', 'aria-label': t('edge.open') },
+    magnetic(h('button', { type: 'button', 'aria-label': t('edge.quick'), title: t('edge.quick'), onclick: () => { toggle(false); quickScan(); } }, ico('scan'))),
+    magnetic(h('button', { type: 'button', 'aria-label': t('edge.app'), title: t('edge.app'), onclick: () => { toggle(false); location.hash = '#/scan'; } }, ico('shield'))));
+  const handle = h('button', { class: 'edge-handle', type: 'button', 'aria-expanded': 'false', 'aria-label': t('edge.open'), onclick: () => toggle() });
+  const edge = h('div', { class: `edge ${p.edgeSide}`, 'data-open': 'false' }, handle, capsule);
+  function toggle(/** @type {boolean} */ open = capsule.hidden) {
+    capsule.hidden = !open;
+    edge.dataset.open = String(open);
+    handle.setAttribute('aria-expanded', String(open));
+  }
+  edge.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggle(false); handle.focus(); } });
+  host.replaceChildren(edge);
+}
+
+// ---------------- router
+/** @type {Record<string, (arg:string) => Promise<Node>|Node>} */
+const ROUTES = {
+  '': () => renderHome(), home: () => renderHome(),
+  scan: (arg) => renderScan(arg),
+  history: () => renderHistory(),
+  alerts: () => renderAlerts(),
+  profile: (arg) => (arg === 'appearance' ? renderAppearance() : arg === 'privacy' ? renderPrivacy() : arg === 'account' ? renderAccount() : renderProfile()),
+  auth: (arg) => renderAuth(arg === 'signup' ? 'signup' : 'signin'),
+  dashboard: () => renderDashboard(),
+  sessions: (arg) => (arg ? renderSession(arg) : renderSessions()),
+  report: () => renderReport(),
+  demo: () => renderDemo(),
+  about: () => renderAbout(),
+};
+let renderSeq = 0;
+export async function rerender() {
+  const seq = ++renderSeq;
+  renderChrome();
+  renderEdge();
+  const [route, arg = ''] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  const fn = ROUTES[route] || ROUTES[''];
+  main.setAttribute('aria-busy', 'true');
+  let view;
+  try { view = await fn(decodeURIComponent(arg)); } catch (e) {
+    view = h('section', { class: 'view' }, h('p', { class: 'banner err' }, ico('alert'), t('state.error', { msg: /** @type {any} */ (e)?.code || 'error' })));
+  }
+  if (seq !== renderSeq) return;
+  const hadFocusInside = main.contains(document.activeElement);
+  main.replaceChildren(view);
+  main.removeAttribute('aria-busy');
+  // The focused control was replaced: keep keyboard users in the content, not back at the skip link.
+  if (hadFocusInside || document.activeElement === document.body) main.focus({ preventScroll: true });
+  const title = view instanceof HTMLElement ? view.querySelector('h1, h2')?.textContent : '';
+  document.title = title ? `${title} · CHECK-OUT` : 'CHECK-OUT · O‘yla. Tekshir. To‘la.';
+}
+let lastRoute = '';
+addEventListener('hashchange', () => {
+  const r = location.hash.split('?')[0];
+  if (r !== lastRoute) { lastRoute = r; scrollTo({ top: 0 }); main.focus({ preventScroll: true }); }
+  rerender();
+});
+
+// ---------------- PWA
+let installEvent = /** @type {any} */ (null);
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+export const canInstall = () => !!installEvent;
+export async function install() { if (installEvent) { installEvent.prompt(); installEvent = null; } }
+function registerSW() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => { /* app works without it */ });
+  }
+}
+addEventListener('online', () => toast(t('stage.done')));
+addEventListener('offline', () => toast(t('state.offline')));
+
+// ---------------- boot
+async function boot() {
+  applyPrefs();
+  particles();
+  parallax();
+  api.onChange(() => renderChrome());
+  lastRoute = location.hash.split('?')[0];
+  await api.init();
+  const s = api.state.user?.settings;
+  if (s) applyPrefs(Object.fromEntries(Object.entries(s).filter(([k]) => ['palette', 'theme', 'lang', 'saveHistory', 'privacyMode', 'notifications', 'perfMode', 'edgeAssist', 'edgeSide'].includes(k))));
+  await rerender();
+  document.getElementById('boot')?.classList.add('gone');
+  setTimeout(() => document.getElementById('boot')?.remove(), 600);
+  registerSW();
+}
+boot();

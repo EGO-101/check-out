@@ -1,6 +1,6 @@
 # M09 · Band va yakun — dalil
 
-Build: `83f2179cad8cd601` · yaratildi 2026-12-16T17:38:46.560Z
+Build: `b5dda8a484229da8` · yaratildi 2026-12-17T20:16:16.849Z
 
 Kod: packages/deals/machine.js · engine.ingestEvent/recheck
 

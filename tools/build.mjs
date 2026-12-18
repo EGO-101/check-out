@@ -23,7 +23,7 @@ const VENDOR = [
   ['lang/uzb.traineddata.gz', '@tesseract.js-data/uzb/4.0.0_best_int/uzb.traineddata.gz'],
   ['lang/uzb_cyrl.traineddata.gz', '@tesseract.js-data/uzb_cyrl/4.0.0_best_int/uzb_cyrl.traineddata.gz'],
 ];
-const SHARED_PACKAGES = ['analysis', 'sources', 'ui', 'ocr'];
+const SHARED_PACKAGES = ['analysis', 'sources', 'ui', 'ocr', 'risk'];
 
 function rm(p) { fs.rmSync(p, { recursive: true, force: true }); }
 /** @param {string} src @param {string} dst @param {(p:string)=>boolean} [filter] */
@@ -122,9 +122,25 @@ export function build({ quiet = false } = {}) {
   const web = path.join(dist, 'web');
   const ext = path.join(dist, 'extension');
   copyDir(path.join(root, 'apps', 'web'), web);
+  // Platform sources import shared packages with source-tree relative paths (so tsc checks them);
+  // in the build the packages live at /packages, so those specifiers are rewritten to absolute ones.
+  for (const f of walk(path.join(web, 'app'))) {
+    if (!f.endsWith('.js')) continue;
+    const t = fs.readFileSync(f, 'utf8');
+    const r = t.replace(/(['"])(?:\.\.\/)+packages\//g, '$1/packages/');
+    if (r !== t) fs.writeFileSync(f, r);
+  }
   copyDir(path.join(root, 'apps', 'extension'), ext, (p) => !p.endsWith('.test.js'));
   for (const target of [web, ext]) copySharedAssets(target);
   fs.writeFileSync(path.join(web, 'favicon.svg'), FAVICON);
+  fs.mkdirSync(path.join(web, 'icons'), { recursive: true });
+  for (const s of [192, 512]) fs.writeFileSync(path.join(web, 'icons', `${s}.png`), iconPng(s));
+  // PWA: precache the app shell (not the large OCR data — that is cached on first use).
+  const shell = ['/', '/index.html', '/admin.html', '/favicon.svg', '/manifest.webmanifest', '/icons/192.png', '/icons/512.png', '/vendor/tesseract/tesseract.min.js',
+    ...walk(web).map((f) => '/' + path.relative(web, f).split(path.sep).join('/')).filter((u) => /^\/(app|assets)\//.test(u) || /^\/packages\/(risk|analysis|sources|ocr|ui)\/[^/]+\.(js|css|svg)$/.test(u))].sort();
+  const swHash = createHash('sha256').update(shell.map((u) => u === '/' ? '' : sha(path.join(web, u))).join('|')).digest('hex').slice(0, 12);
+  const swFile = path.join(web, 'sw.js');
+  fs.writeFileSync(swFile, fs.readFileSync(swFile, 'utf8').replace("'__BUILD__'", JSON.stringify(swHash)).replace("'__PRECACHE__'", JSON.stringify(JSON.stringify([...new Set(shell)]))));
   fs.mkdirSync(path.join(ext, 'icons'), { recursive: true });
   for (const s of [16, 32, 48, 128]) fs.writeFileSync(path.join(ext, 'icons', `${s}.png`), iconPng(s));
   const summary = path.join(root, 'docs', 'evidence', 'summary.json');

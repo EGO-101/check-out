@@ -1,4 +1,32 @@
-# CHECK-OUT — pul yuborishdan oldin tekshiring (lokal demo)
+# CHECK-OUT — Digital Shopping Protection Platform
+
+**O‘yla. Tekshir. To‘la. · Think. Check. Pay.** — PARADOX CORE · Three Minds. One Core.
+
+To‘lovdan oldin firibgarlik alomatlarini aniqlashga yordam beradigan platforma: havola, karta, telefon, Telegram nomi, xabar, skrinshot va sotuvchi tekshiruvi; xarid sessiyalari va CHECK-OUT Intelligence; shaxsiy panel, tarix, shikoyatlar, Maxfiylik markazi va admin panel. Uchta mavzu (Ruby Red, Golden Wave, Cyber Blue) × Kunduzgi/Tungi, uch til (o‘zbek, rus, ingliz), PWA va brauzer kengaytmasi.
+
+## Tez boshlash
+
+Windows: ota papkadagi **`CHECK-OUT-OCHISH.cmd`** ni ikki marta bosing. Yoki:
+
+```powershell
+npm ci
+npm run dev
+```
+
+`http://127.0.0.1:5178/` — platforma · `/admin.html` — admin panel · `/classic.html` — avvalgi tekshiruvchi va “Sinov bitimi” simulyatori.
+
+| Hujjat | Mazmuni |
+|---|---|
+| [docs/PLATFORM.md](docs/PLATFORM.md) | Arxitektura, Risk Engine, ma’lumotlar bazasi, API, xavfsizlik, **nima haqiqiy / lokal / simulyatsiya** |
+| [docs/DEMO.md](docs/DEMO.md) | Demo rejim, sun’iy kartalar va yozuvlar |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Lokal, Docker, production, admin tayinlash, testlar |
+| [docs/evidence/PLATFORM/RESULTS.md](docs/evidence/PLATFORM/RESULTS.md) | Test natijalari |
+
+> Real bank, Markaziy bank yoki IIV bazasiga ulanish **yo‘q**. Karta bo‘yicha yozuv topilmasa natija “Ma’lumot yetarli emas”. Demo ma’lumotlar ekranda doim belgilanadi.
+
+---
+
+# Klassik qism: pul yuborishdan oldin tekshiring (lokal demo)
 
 ## CHECK-OUT v1 · mobil web tekshiruv
 

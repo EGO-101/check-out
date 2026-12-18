@@ -1,4 +1,4 @@
-// Browser E2E on installed Google Chrome. Names carry [M..][T..] tags for TRACE.
+// Browser E2E on installed Google Chrome (classic checker + test deal, now at /classic.html). Names carry [M..][T..] tags for TRACE.
 import { test as base, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,7 @@ async function checkSample(page) {
 }
 
 test('[M04.01][T01] seller message → risk card, original quote, ask for link', async ({ page, external }) => {
-  await page.goto('/');
+  await page.goto('/classic.html');
   await checkSample(page);
   const p = panel(page);
   await expect(p.getByRole('heading', { name: 'Pulni hozircha yubormang' })).toBeVisible();
@@ -46,7 +46,7 @@ test('[M04.01][T01] seller message → risk card, original quote, ask for link',
 });
 
 test('[M04.04][T04] negation/question texts → no risk verdict', async ({ page, external }) => {
-  await page.goto('/');
+  await page.goto('/classic.html');
   const box = panel(page).getByRole('textbox');
   for (const t of ['5 daqiqada yetkazamiz, avans kerak emas', 'Avans shartmi?']) {
     await box.fill(t);
@@ -58,7 +58,7 @@ test('[M04.04][T04] negation/question texts → no risk verdict', async ({ page,
 });
 
 test('[M05.01][T12] URL is compared locally: host only, nothing opened, no query sent', async ({ page, external, context }) => {
-  await page.goto('/');
+  await page.goto('/classic.html');
   const box = panel(page).getByRole('textbox');
   await box.fill('Mana do‘kon: https://shop.example/item?order=demo#x Oldin pul, keyin admin');
   await panel(page).getByRole('button', { name: 'Tekshirish', exact: true }).click();
@@ -70,7 +70,7 @@ test('[M05.01][T12] URL is compared locally: host only, nothing opened, no query
 });
 
 test('OSINT opens from a text verdict with the payment domain prefilled', async ({ page, external }) => {
-  await page.goto('/');
+  await page.goto('/classic.html');
   const p = panel(page);
   await p.getByRole('textbox', { name: 'Xabar matni' }).fill('Avans yuboring. https://example.co.uk.pay-demo.net/order');
   await p.getByRole('button', { name: 'Tekshirish', exact: true }).click();
@@ -85,7 +85,7 @@ test('OSINT opens from a text verdict with the payment domain prefilled', async 
 });
 
 test('[M06.06][T15] history is opt-in and stores time + type only', async ({ page, external }) => {
-  await page.goto('/#/tarix');
+  await page.goto('/classic.html#/tarix');
   const before = await page.evaluate(() => JSON.stringify(localStorage));
   expect(before).not.toContain('admin');
   await expect(page.locator('#hist-switch')).not.toBeChecked();
@@ -112,7 +112,7 @@ test('[M06.06][T15] history is opt-in and stores time + type only', async ({ pag
 
 test('[M03.01][T10] OCR on a synthetic image: raw + editable text, flagged number must be confirmed', async ({ page, external }) => {
   test.slow();
-  await page.goto('/');
+  await page.goto('/classic.html');
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas'); c.width = 900; c.height = 160;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 160);
@@ -134,7 +134,7 @@ test('[M03.01][T10] OCR on a synthetic image: raw + editable text, flagged numbe
 });
 
 test('[M03.02][T11] non-image file → reason shown, nothing analysed', async ({ page, external }) => {
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.locator('input[type=file]').first().setInputFiles({ name: 'rasm.png', mimeType: 'image/png', buffer: Buffer.from('%PDF-1.4 not an image') });
   await expect(panel(page).getByText(/PNG, JPEG yoki WebP rasm emas/)).toBeVisible();
   expect(external.out).toEqual([]);
@@ -143,7 +143,7 @@ test('[M03.02][T11] non-image file → reason shown, nothing analysed', async ({
 async function role(page, name) { await page.getByRole('button', { name, exact: true }).click(); }
 async function sim(page, name) { await page.getByRole('button', { name: `Simulyator: ${name}` }).first().click(); await page.waitForLoadState('networkidle'); }
 async function startDeal(page) {
-  await page.goto('/#/demo/deal');
+  await page.goto('/classic.html#/demo/deal');
   await page.getByRole('button', { name: 'Qayta boshlash' }).click();
   await role(page, 'Sotuvchi');
   await page.getByRole('button', { name: 'Taklif yuborish' }).click();
@@ -207,7 +207,7 @@ test('[M10.06][T31] path 3: dispute before payout → release 0, refund 0', asyn
 });
 
 test('[M14.05][T14] API down → deal page shows failure, never success', async ({ page, external }) => {
-  await page.goto('/#/demo/deal');
+  await page.goto('/classic.html#/demo/deal');
   await expect(page.getByRole('button', { name: 'Qayta boshlash' })).toBeVisible();
   await page.route('**/api/**', (r) => r.abort());
   await role(page, 'Sotuvchi');
@@ -217,7 +217,7 @@ test('[M14.05][T14] API down → deal page shows failure, never success', async 
 });
 
 test('[M06.07][T16] no real payment fields anywhere; demo marks visible', async ({ page, external }) => {
-  for (const r of ['/', '/#/tarix', '/#/profil', '/#/demo/deal', '/#/dalil']) {
+  for (const r of ['/classic.html', '/classic.html#/tarix', '/classic.html#/profil', '/classic.html#/demo/deal', '/classic.html#/dalil']) {
     await page.goto(r);
     await page.waitForLoadState('networkidle');
     const html = (await page.content()).toLowerCase();
@@ -231,12 +231,12 @@ test('[M06.07][T16] no real payment fields anywhere; demo marks visible', async 
 for (const [w, h] of [[360, 740], [390, 844], [400, 860], [1366, 768]]) {
   test(`[M12.01][T35] layout ${w}px: no horizontal overflow on check, result and deal`, async ({ page, external }) => {
     await page.setViewportSize({ width: w, height: h });
-    await page.goto('/');
+    await page.goto('/classic.html');
     await checkSample(page);
     await expect(panel(page).getByRole('heading', { name: 'Pulni hozircha yubormang' })).toBeVisible();
     const over1 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.screenshot({ path: path.join(shots, `T35-result-${w}.png`) });
-    await page.goto('/#/demo/deal');
+    await page.goto('/classic.html#/demo/deal');
     await expect(page.getByRole('button', { name: 'Qayta boshlash' })).toBeVisible();
     const over2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.screenshot({ path: path.join(shots, `T35-deal-${w}.png`) });
@@ -247,7 +247,7 @@ for (const [w, h] of [[360, 740], [390, 844], [400, 860], [1366, 768]]) {
 }
 
 test('[M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus return', async ({ page, external }) => {
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.keyboard.press('Tab');
   await expect(page.locator('a.skip')).toBeFocused();
   for (let i = 0; i < 40; i++) {
@@ -261,13 +261,13 @@ test('[M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus r
 });
 
 test('[M12.03][T35] dark theme renders and 200% zoom keeps content reachable', async ({ page, external }) => {
-  await page.goto('/#/profil');
+  await page.goto('/classic.html#/profil');
   await page.getByRole('tab', { name: 'Ko‘rinish' }).click();
   await page.getByRole('button', { name: 'Tun' }).click();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await page.screenshot({ path: path.join(shots, 'T35-dark-1366.png') });
   await page.setViewportSize({ width: 683, height: 384 }); // 1366×768 at 200 %
-  await page.goto('/');
+  await page.goto('/classic.html');
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(0);
   await page.screenshot({ path: path.join(shots, 'T35-zoom200.png') });
@@ -276,7 +276,7 @@ test('[M12.03][T35] dark theme renders and 200% zoom keeps content reachable', a
 test('[ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in', async ({ page, external }) => {
   const login = `e2e_${Date.now().toString(36)}`;
   const pw = 'E2eSinov2026';
-  await page.goto('/#/kirish/yangi');
+  await page.goto('/classic.html#/kirish/yangi');
   await page.getByLabel('Login').fill(login);
   await page.getByLabel('Parol', { exact: true }).fill('qisqa');
   await page.getByRole('button', { name: 'Hisob ochish' }).click();
@@ -290,14 +290,14 @@ test('[ACC][T40] sign up → check saved to the account (time + type only) → s
   const saved = await page.evaluate(() => fetch('/api/me/checks').then((r) => r.json()));
   expect(Object.keys(saved.checks[0]).sort()).toEqual(['at', 'type']);
   expect(JSON.stringify(saved)).not.toContain('admin');
-  await page.goto('/#/profil');
+  await page.goto('/classic.html#/profil');
   await page.getByRole('button', { name: 'Chiqish' }).click();
   await expect(page.getByRole('link', { name: 'Ro‘yxatdan o‘tish' })).toBeVisible();
-  await page.goto('/#/kirish');
+  await page.goto('/classic.html#/kirish');
   await page.getByLabel('Login').fill(login);
   await page.getByLabel('Parol', { exact: true }).fill(pw);
   await page.getByRole('button', { name: 'Kirish', exact: true }).click();
-  await page.goto('/#/tarix');
+  await page.goto('/classic.html#/tarix');
   await expect(page.locator('main .hist-item')).toHaveCount(1);
   // The rejected short password shows up as a 422 in the console: expected, nothing else may.
   expect(external.errors.filter((e) => !/status of 422/.test(e))).toEqual([]);

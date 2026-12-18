@@ -1,0 +1,21 @@
+{
+  "name": "CHECK-OUT · Think. Check. Pay.",
+  "short_name": "CHECK-OUT",
+  "description": "To‘lovdan oldin firibgarlik alomatlarini tekshiring. PARADOX CORE.",
+  "start_url": "/#/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050D19",
+  "theme_color": "#050D19",
+  "lang": "uz",
+  "categories": ["security", "finance", "utilities"],
+  "icons": [
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tekshirish", "url": "/#/scan" },
+    { "name": "Tarix", "url": "/#/history" }
+  ]
+}

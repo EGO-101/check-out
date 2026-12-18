@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T11:28:42.745Z",
-  "analysisVersion": "checkout-analysis 2.0.0",
+  "generatedAt": "2026-12-17T20:16:16.674Z",
+  "analysisVersion": "checkout-analysis 2.1.0",
   "fixtureSha256": "997c3c42c9bca7cd892753700b3d6b8af06ff3b889e243ddc56ca495907b70f1",
   "total": 24,
   "passed": 24,

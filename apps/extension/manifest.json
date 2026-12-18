@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CHECK-OUT (sinov)",
   "short_name": "CHECK-OUT",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Pul yuborishdan oldin xabarni qurilmada tekshiring. Sinov versiyasi: haqiqiy pul ishlatilmaydi.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "activeTab", "scripting"],

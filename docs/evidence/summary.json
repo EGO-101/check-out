@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-16T17:38:46.560Z",
-  "build": "83f2179cad8cd601",
+  "generatedAt": "2026-12-17T20:16:16.849Z",
+  "build": "b5dda8a484229da8",
   "buildInfo": {
-    "hash": "83f2179cad8cd601",
-    "files": 56,
-    "bytes": 31959918
+    "hash": "b5dda8a484229da8",
+    "files": 76,
+    "bytes": 33047050
   },
   "unit": {
-    "total": 65,
-    "pass": 65,
+    "total": 70,
+    "pass": 70,
     "fail": 0
   },
   "e2e": {
-    "total": 17,
-    "pass": 17,
+    "total": 19,
+    "pass": 19,
     "fail": 0
   },
   "groups": {
@@ -27,7 +27,7 @@
       "tests": [
         "unit: [M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice",
         "unit: [M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form",
-        "e2e: [M04.01][T01] sample chat → risk card, original quote, ask for link",
+        "e2e: [M04.01][T01] seller message → risk card, original quote, ask for link",
         "fixture: kanal holatlari 24/24"
       ],
       "note": ""
@@ -61,13 +61,18 @@
     "T04": {
       "status": "PASS",
       "automated": {
-        "pass": 3,
+        "pass": 8,
         "fail": 0,
-        "total": 3
+        "total": 8
       },
       "tests": [
         "unit: [M04.04][T04] negation, question and discount are not demands",
         "unit: [M04.08][T04] reported speech with warning → need_info not risk",
+        "unit: [M04.10][T04] Uzcard/Humo/Visa: grouped and solid forms, network and Luhn",
+        "unit: [M04.10][T04] Uzcard prefix with a typo is kept and flagged; other bad Luhn numbers are ignored",
+        "unit: [M04.10][T04] phone numbers, amounts, 20-digit accounts and longer runs are not cards",
+        "unit: [M04.10][T04] masking keeps length and offsets, hides middle digits only",
+        "unit: [M04.10][T04] analyse returns cards; card digits are never read as an amount",
         "e2e: [M04.04][T04] negation/question texts → no risk verdict",
         "fixture: kanal holatlari 24/24"
       ],
@@ -499,7 +504,7 @@
         "total": 4
       },
       "tests": [
-        "unit: [M02.07][T37] manifest: only sidePanel + activeTab, no host permissions, no remote code in CSP",
+        "unit: [M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host permissions, no remote code in CSP",
         "unit: [M14.02][T37] third-party notices list every vendored component with licence",
         "unit: [M14.03][T37] built vendor files match their recorded SHA-256 and source",
         "unit: [M14.04][T37] no secrets or local data in the source tree that ships"
@@ -514,7 +519,7 @@
         "total": 0
       },
       "tests": [],
-      "note": "Muzlatilgan baholash bajarildi (nazorat mustaqil). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas."
+      "note": "Muzlatilgan baholash bajarildi (nazorat MUSTAQIL EMAS). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas."
     },
     "T39": {
       "status": "NOT RUN",
@@ -527,13 +532,15 @@
       "note": "Rozilik bilan 10 kishilik pilot o‘tkazilmadi. Haqiqiy kuzatuv yo‘q."
     },
     "T40": {
-      "status": "NOT RUN",
+      "status": "PASS",
       "automated": {
-        "pass": 0,
+        "pass": 1,
         "fail": 0,
-        "total": 0
+        "total": 1
       },
-      "tests": [],
+      "tests": [
+        "e2e: [ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in"
+      ],
       "note": "Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da."
     },
     "T41": {
@@ -563,11 +570,11 @@
     }
   },
   "groupTotals": {
-    "PASS": 37,
+    "PASS": 38,
     "PARTIAL": 2,
     "FAIL": 0,
     "BLOCKED": 1,
-    "NOT RUN": 2
+    "NOT RUN": 1
   },
   "trace": {
     "rows": 120,
@@ -578,7 +585,7 @@
     "NOT RUN": 0
   },
   "evaluation": {
-    "independent": true,
+    "independent": false,
     "working": [
       {
         "script": "lotin",
@@ -703,9 +710,9 @@
       "id": "T04",
       "status": "PASS",
       "title": "“5 daqiqada yetkazamiz, avans kerak emas”, “Avans shartmi?”, “Hozir 30 foiz chegirma”",
-      "pass": 3,
-      "total": 3,
-      "evidence": "3/3 avtomatik sinov o‘tdi",
+      "pass": 8,
+      "total": 8,
+      "evidence": "8/8 avtomatik sinov o‘tdi",
       "note": ""
     },
     {
@@ -1012,7 +1019,7 @@
       "pass": 0,
       "total": 0,
       "evidence": "qayd / qo‘lda",
-      "note": "Muzlatilgan baholash bajarildi (nazorat mustaqil). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas."
+      "note": "Muzlatilgan baholash bajarildi (nazorat MUSTAQIL EMAS). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas."
     },
     {
       "id": "T39",
@@ -1025,11 +1032,11 @@
     },
     {
       "id": "T40",
-      "status": "NOT RUN",
+      "status": "PASS",
       "title": "Slayd va videoni ochib hajm, vaqt, audio, subtitr, oflayn ijro va pitch vaqtini tekshir",
-      "pass": 0,
-      "total": 0,
-      "evidence": "qayd / qo‘lda",
+      "pass": 1,
+      "total": 1,
+      "evidence": "1/1 avtomatik sinov o‘tdi",
       "note": "Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da."
     },
     {

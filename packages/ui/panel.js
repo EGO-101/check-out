@@ -10,7 +10,8 @@ import { validateFile, decodeImage, flagTokens, OcrRunner } from '../ocr/ocr.js'
 import { readHistory, setHistoryEnabled, addHistory, clearHistory } from './history.js';
 import { h, icon, tashkent, openDialog } from './dom.js';
 import { osintView } from './osint.js';
-import { STATUS, WHY, NEED, NEXT, SOURCE, EXAMPLES } from './strings.js';
+import { STATUS, WHY, NEED, NEXT, SOURCE, EXAMPLES, CARD } from './strings.js';
+import { maskCards, NETWORK_LABEL } from '../analysis/cards.js';
 
 /**
  * @typedef {{ok:boolean, domain?:string, reason?:string}} ScanPrep
@@ -293,15 +294,19 @@ export function createPanel(root, opt) {
     // Order: verdict → one next step → evidence → details (independent review, P1).
     parts.push(h('div', { class: 'next-step' }, h('h3', null, 'Endi nima qilaman?'), primaryAction(r)));
     // original text with highlighted evidence
+    // Card digits are masked on screen; masking keeps length, so evidence offsets stay valid.
+    const cards = r.cards || [];
+    const shownText = maskCards(st.text, cards);
     parts.push(h('h3', null, r.evidence.length ? 'Xabardagi belgilar' : 'Tekshirilgan matn'));
-    parts.push(h('div', { class: 'original', 'aria-label': 'Asl matn, topilgan qismlar belgilangan' }, ...highlight(st.text, r.evidence)));
+    parts.push(h('div', { class: 'original', 'aria-label': 'Asl matn, topilgan qismlar belgilangan' }, ...highlight(shownText, r.evidence)));
     if (r.evidence.length) {
       const shown = r.status === 'risk' && r.paymentBeforeControl ? WHY.PAY_BEFORE_CONTROL : '';
       parts.push(h('ul', { class: 'evidence' }, ...r.evidence.map((e) => {
         const why = WHY[/** @type {keyof typeof WHY} */ (e.ruleId)];
-        return h('li', { class: `ev ev-${e.ruleId}` }, h('q', null, e.quote), h('span', null, e.reason), why && why !== shown ? h('span', { class: 'ev-why' }, why) : null);
+        return h('li', { class: `ev ev-${e.ruleId}` }, h('q', null, shownText.slice(e.start, e.end)), h('span', null, e.reason), why && why !== shown ? h('span', { class: 'ev-why' }, why) : null);
       })));
     }
+    if (cards.length) parts.push(cardBlock(cards));
     if (r.reply) parts.push(h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => setView('reply', '#reply-text') }, 'Javob matnini ko‘rish'));
     parts.push(h('button', { class: 'btn btn-secondary btn-explain', type: 'button', onclick: () => setView('explain') }, icon('scan'), 'Tahlil qanday ishladi'));
     if (st.source) parts.push(sourceBlock());
@@ -539,13 +544,15 @@ export function createPanel(root, opt) {
     const lat = /[A-Za-z]/.test(text);
     const sentences = text.split(/[.!?\n]+/).filter((x) => x.trim()).length;
     const byRule = (id) => r.evidence.filter((e) => e.ruleId === id);
-    const quotes = (list) => list.length ? h('span', { class: 'xp-quotes' }, ...list.map((e) => h('q', null, e.quote))) : null;
+    const shown = maskCards(text, r.cards || []);
+    const quotes = (list) => list.length ? h('span', { class: 'xp-quotes' }, ...list.map((e) => h('q', null, shown.slice(e.start, e.end)))) : null;
     const signal = (label, on, list, why) => h('li', { class: `xp-signal ${on ? 'on' : 'off'}` },
       h('span', { class: 'xp-mark', 'aria-hidden': 'true' }, on ? '!' : '–'),
       h('span', null, h('strong', null, label), h('small', null, on ? why : 'Topilmadi'), quotes(list)));
     const steps = [
       ['Matnni o‘qish', `${text.length} belgi · ${cyr && lat ? 'lotin va kirill' : cyr ? 'kirill' : 'lotin'} yozuvi bir xil ko‘rinishga keltirildi`],
       ['Gaplarga ajratish', `${sentences} ta gap. Havolalar va @nomlar buyruq sifatida o‘qilmaydi`],
+      ['Karta raqamlari', (r.cards || []).length ? `${r.cards.length} ta karta raqami topildi: tizim prefiksdan, to‘g‘riligi Luhn nazorat raqamidan aniqlandi. Raqam summa deb o‘qilmaydi` : 'Karta raqami topilmadi'],
       ['Belgilarni tekshirish', h('ul', { class: 'xp-signals' },
         signal('Shoshirish', byRule('URGENCY').length > 0, byRule('URGENCY'), WHY.URGENCY),
         signal('Oldindan to‘lov talabi', byRule('ADVANCE_DEMAND').length > 0, byRule('ADVANCE_DEMAND'), WHY.ADVANCE_DEMAND),
@@ -595,6 +602,23 @@ export function createPanel(root, opt) {
     chooseImage: () => fileInput.click(),
     state: st,
   };
+}
+
+/**
+ * Card numbers found in the text: masked number, network, Luhn check, and what to do.
+ * It never says whose card it is: the number alone cannot tell that.
+ * @param {import('../analysis/cards.js').CardMatch[]} cards
+ */
+export function cardBlock(cards) {
+  return h('section', { class: 'card-block', 'aria-labelledby': 'card-h' },
+    h('h3', { id: 'card-h' }, CARD.title),
+    h('ul', { class: 'card-list' }, ...cards.map((c) => h('li', { class: `card-item ${c.luhn ? '' : 'card-bad'}` },
+      h('span', { class: 'card-num', 'aria-label': `${NETWORK_LABEL[c.network]} karta, oxirgi to‘rt raqam ${c.last4}` }, c.masked),
+      h('span', { class: 'card-net' }, NETWORK_LABEL[c.network]),
+      h('span', null, c.luhn ? CARD.luhnOk : CARD.luhnBad)))),
+    cards.length > 1 ? h('p', null, CARD.several) : null,
+    h('p', null, CARD.owner),
+    h('p', { class: 'fineprint' }, CARD.masked));
 }
 
 /** Build text nodes with <mark> for evidence ranges (merged for display). */

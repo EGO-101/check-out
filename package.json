@@ -1,6 +1,6 @@
 {
   "name": "checkout-app",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "CHECK-OUT — pul yuborishdan oldin tekshiring. Lokal, sintetik hakaton MVP (haqiqiy pul ishlatilmaydi).",
   "type": "module",
@@ -22,7 +22,8 @@
     "evaluate": "node tools/evaluate.mjs",
     "package": "node tools/package.mjs",
     "trace": "node tools/trace.mjs",
-    "costs": "node tools/costs.mjs"
+    "costs": "node tools/costs.mjs",
+    "make-admin": "node tools/make-admin.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

@@ -23,6 +23,15 @@ export const NEED = Object.freeze({
   channel_sale_no_terms: 'Kanal savdosi haqida gap bor, lekin to‘lov va egalik tartibi yozilmagan.',
 });
 
+export const CARD = Object.freeze({
+  title: 'Matndagi karta raqami',
+  luhnOk: 'Raqam tuzilishi to‘g‘ri (Luhn nazorat raqami mos).',
+  luhnBad: 'Nazorat raqami mos emas: raqam xato yozilgan bo‘lishi mumkin. To‘g‘ri raqamni so‘rang.',
+  owner: 'CHECK-OUT karta kimga tegishli ekanini bilmaydi. Pul yuborishdan oldin bank ilovangizda karta egasining ismini ko‘ring va sotuvchi aytgan ism bilan solishtiring.',
+  several: 'Bitta xabarda bir nechta karta: qaysi biriga to‘lash kerakligini aniqlang.',
+  masked: 'Karta raqami ekranda yashirildi.',
+});
+
 export const NEXT = Object.freeze({
   enter_link: 'Kanal havolasini kiriting',
   check_link: 'Havolani tekshirish',

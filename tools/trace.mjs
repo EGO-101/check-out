@@ -72,10 +72,10 @@ for (let i = 1; i <= 42; i++) {
 if (channel) for (const t of ['T01', 'T02', 'T03', 'T04', 'T05']) groups[t].tests.push(`fixture: kanal holatlari ${channel.passed}/${channel.total}`);
 
 // audit trace rows
-const csvFile = path.join(root, '..', 'CHECK-OUT-V2', 'TRACE.csv');
+const csvFile = path.join(root, '..', 'HUJJATLAR', 'CHECK-OUT-V2', 'TRACE.csv');
 const CODE = {
   M01: 'apps/web/main.js · packages/ui/panel.js', M02: 'apps/extension/{worker,scan-guard,sidepanel}.js · manifest.json', M03: 'packages/ocr/ocr.js · vendor/tesseract',
-  M04: 'packages/analysis/{analyse,normalize}.js', M05: 'packages/sources/{parse,catalog}.js', M06: 'packages/ui/{panel,strings,history}.js',
+  M04: 'packages/analysis/{analyse,normalize,cards}.js', M05: 'packages/sources/{parse,catalog}.js', M06: 'packages/ui/{panel,strings,history}.js',
   M07: 'apps/api/adapters.js (TelegramAdapter) · engine.createDeal/recheck', M08: 'packages/deals/terms.js · engine.createDeal/accept/revise', M09: 'packages/deals/machine.js · engine.ingestEvent/recheck',
   M10: 'apps/api/engine.js (outbox, worker, reconcile, disputes)', M11: 'apps/api/{server,db}.js', M12: 'packages/ui/app.css · apps/web/web.css',
   M13: 'tools/evaluate.mjs', M14: 'tools/{build,package,lint}.mjs', M15: 'tools/costs.mjs · docs/pilot.md',
@@ -102,7 +102,7 @@ if (fs.existsSync(csvFile)) {
 const build = readJson(path.join(root, 'dist', 'BUILD.json'));
 // short scenario titles from the audit test plan (read-only)
 /** @type {Record<string,string>} */ const TITLES = {};
-const plan = path.join(root, '..', 'CHECK-OUT-V2', '02-SINOV.md');
+const plan = path.join(root, '..', 'HUJJATLAR', 'CHECK-OUT-V2', '02-SINOV.md');
 if (fs.existsSync(plan)) for (const m of fs.readFileSync(plan, 'utf8').matchAll(/^\|(T\d\d)\|([^|]*)\|/gm)) TITLES[m[1]] = m[2].trim();
 const unit = tests.filter((x) => x.source === 'unit'), e2eT = tests.filter((x) => x.source === 'e2e');
 const count = (/** @type {typeof tests} */ a) => ({ total: a.length, pass: a.filter((x) => x.status === 'pass').length, fail: a.filter((x) => x.status === 'fail').length });

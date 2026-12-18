@@ -1,0 +1,13 @@
+/* Admin panel: denser layout on the same glass system. */
+.admin main { max-width: 1280px; padding-bottom: 48px; }
+.admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-tabs button { border: 1px solid var(--edge); background: var(--glass); border-radius: var(--r-pill); padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-2); min-height: 40px; }
+.admin-tabs button[aria-selected="true"] { color: var(--text); background: var(--accent-soft); border-color: var(--edge-2); }
+.table-wrap { overflow-x: auto; border-radius: var(--r-md); }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th, table.t td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+table.t th { font-weight: 600; color: var(--text-2); font-size: 13px; white-space: nowrap; }
+table.t td .row { flex-wrap: nowrap; }
+.admin .stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.admin .inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.admin .inline-form .field { min-width: 160px; flex: 1; }

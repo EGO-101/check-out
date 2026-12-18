@@ -12,6 +12,11 @@ import { openDb } from './db.js';
 import { Engine, AppError, SCENARIOS } from './engine.js';
 import { TelegramAdapter, PaymentAdapter } from './adapters.js';
 import { Accounts, readUserCookie, setUserCookie, clearUserCookie } from './accounts.js';
+import { Reputation, validKey } from './services/reputation.js';
+import { History } from './services/history.js';
+import { Community } from './services/community.js';
+import { Admin } from './services/admin.js';
+import { ScanService } from './services/scan.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,14 +29,21 @@ export function safeLog(entry, sink = (/** @type {string} */ l) => process.stdou
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
-const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'";
+MIME['.webmanifest'] = 'application/manifest+json; charset=utf-8';
+MIME['.mp4'] = 'video/mp4';
+MIME['.woff2'] = 'font/woff2';
 
 /**
- * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}}} [opt]
+ * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, allowPublic?:boolean, publicOrigin?:string}} [opt]
  */
 export async function startServer(opt = {}) {
-  const host = opt.host ?? '127.0.0.1';
-  if (!['127.0.0.1', '::1', 'localhost'].includes(host)) throw new Error('Faqat loopback manzil (127.0.0.1) ruxsat etilgan.');
+  const host = opt.host ?? process.env.CHECKOUT_HOST ?? '127.0.0.1';
+  // Public binding only on purpose (Docker / reverse proxy): CHECKOUT_ALLOW_PUBLIC=1 and a public origin.
+  const allowPublic = opt.allowPublic ?? process.env.CHECKOUT_ALLOW_PUBLIC === '1';
+  if (!['127.0.0.1', '::1', 'localhost'].includes(host) && !allowPublic) throw new Error('Faqat loopback manzil (127.0.0.1) ruxsat etilgan.');
+  const publicOrigin = opt.publicOrigin ?? process.env.CHECKOUT_PUBLIC_ORIGIN ?? '';
+  if (allowPublic && !['127.0.0.1', '::1', 'localhost'].includes(host) && !/^https?:\/\/[^/]+$/.test(publicOrigin)) throw new Error('CHECKOUT_PUBLIC_ORIGIN kerak (masalan https://checkout.example.uz).');
   if (process.env.CHECKOUT_PAYMENT_PROVIDER && process.env.CHECKOUT_PAYMENT_PROVIDER !== 'simulator') {
     throw new Error('Real to‘lov provayderi yopiq (NO-GO). Faqat simulator ishlaydi.');
   }
@@ -43,7 +55,16 @@ export async function startServer(opt = {}) {
   const telegram = new TelegramAdapter(db);
   const payment = new PaymentAdapter(path.join(dataDir, 'sim-partner.db'));
   const engine = new Engine({ db, telegram, payment, log, realNow: opt.realNow });
-  const accounts = new Accounts(db);
+  const accounts = new Accounts(db, { secure: publicOrigin.startsWith('https://') });
+  const reputation = new Reputation(db);
+  const history = new History(db);
+  const community = new Community(db);
+  const admin = new Admin(db);
+  const scans = new ScanService({ reputation, admin });
+  reputation.seed();
+  community.seedAlerts();
+  const bootAdmin = process.env.CHECKOUT_ADMIN_LOGIN;
+  if (bootAdmin) db.prepare("UPDATE users SET role = 'admin' WHERE login = ?").run(bootAdmin.toLowerCase());
   engine.cleanupExpired();
   accounts.cleanup();
   await engine.recover();
@@ -53,12 +74,20 @@ export async function startServer(opt = {}) {
   let origin = '';
   const limiter = createRateLimiter(opt.rateLimit ?? { limit: 600, windowMs: 60_000 });
   const authLimiter = createRateLimiter(opt.authRateLimit ?? { limit: 20, windowMs: 60_000 });
+  const scanLimiter = createRateLimiter(opt.scanRateLimit ?? { limit: 120, windowMs: 60_000 });
+  const reportLimiter = createRateLimiter(opt.reportRateLimit ?? { limit: 10, windowMs: 10 * 60_000 });
+  /** @param {ReturnType<typeof createRateLimiter>} l @param {http.IncomingMessage} req @param {http.ServerResponse} res */
+  const limit = (l, req, res) => {
+    const w = l.take(req.socket.remoteAddress || 'local');
+    if (w > 0) { res.setHeader('Retry-After', String(w)); throw new AppError(429, 'rate_limited', `So‘rovlar juda ko‘p. ${w} soniyadan keyin qayta urinib ko‘ring.`, true); }
+  };
   const server = http.createServer((req, res) => {
     const t0 = Date.now();
     const corr = randomUUID();
     handle(req, res, corr).catch((e) => {
       const err = e instanceof AppError ? e : new AppError(500, 'internal', 'Ichki xato. Qayta urinib ko‘ring.', true);
       if (!(e instanceof AppError)) log({ level: 'error', event: 'unhandled', correlationId: corr, message: String(e?.code || 'error') });
+      if (err.status >= 500) { try { admin.logError(routeTemplate(req.url || ''), err.code, err.status, corr); } catch { /* db closed */ } }
       sendJson(res, err.status, { code: err.code, message: err.message, correlationId: corr, retryable: err.retryable });
     }).finally(() => {
       log({ level: 'info', event: 'http', method: req.method, route: routeTemplate(req.url || ''), status: res.statusCode, ms: Date.now() - t0, correlationId: corr });
@@ -70,7 +99,7 @@ export async function startServer(opt = {}) {
     const url = new URL(req.url || '/', 'http://local');
     const p = url.pathname;
     if (!p.startsWith('/api/')) return serveStatic(res, webRoot, p);
-    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: true, version: '0.2.0', uptimeS: Math.round(process.uptime()) });
+    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: true, version: '1.0.0', uptimeS: Math.round(process.uptime()) });
     const wait = limiter.take(req.socket.remoteAddress || 'local');
     if (wait > 0) {
       res.setHeader('Retry-After', String(wait));
@@ -82,7 +111,9 @@ export async function startServer(opt = {}) {
     if (mutating) checkOrigin(req, origin);
     const body = mutating ? await readJson(req) : null;
 
-    if (p.startsWith('/api/auth/') || p.startsWith('/api/me')) return handleAccount(req, res, p, method, body);
+    if (p.startsWith('/api/auth/') || p.startsWith('/api/me')) return handleAccount(req, res, p, method, body, url);
+    if (p.startsWith('/api/admin/')) return handleAdmin(req, res, p, method, body, url);
+    if (PLATFORM_ROUTES.has(p)) return handlePlatform(req, res, p, method, body);
 
     if (p === '/api/demo/session' && method === 'POST') {
       const s = engine.createSession();
@@ -132,31 +163,110 @@ export async function startServer(opt = {}) {
     throw new AppError(404, 'not_found', 'Manzil topilmadi.');
   }
 
+  /** Public platform routes: work without an account. Mutations are guarded by the Origin check. */
+  async function handlePlatform(req, res, p, method, body) {
+    if (p === '/api/config' && method === 'GET') {
+      return sendJson(res, 200, { rules: admin.ruleConfig(), sources: { demo: admin.integrationEnabled('demo_fixtures'), community: admin.integrationEnabled('community_reports') }, version: '1.0.0', demo: true });
+    }
+    if (p === '/api/scan' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { result: await scans.run(body) }); }
+    if (p === '/api/reputation' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { results: await scans.lookup(body?.items) }); }
+    if (p === '/api/alerts' && method === 'GET') return sendJson(res, 200, { alerts: community.alerts() });
+    if (p === '/api/reports' && method === 'POST') {
+      limit(reportLimiter, req, res);
+      const s = accounts.session(readUserCookie(req));
+      if (s) checkCsrf(req, s.csrf);
+      return sendJson(res, 201, { report: community.submit(s ? s.userId : null, body) });
+    }
+    throw new AppError(405, 'method_not_allowed', 'Bu amal qo‘llab-quvvatlanmaydi.');
+  }
+
+  /** Admin routes: role checked on the server for every call; every change is audited. */
+  async function handleAdmin(req, res, p, method, body, url) {
+    const s = accounts.session(readUserCookie(req));
+    if (!s) throw new AppError(401, 'signed_out', 'Hisobga kiring.');
+    const role = String(s.user.role || 'user');
+    const need = (/** @type {'moderator'|'admin'} */ r) => {
+      const ok = r === 'moderator' ? ['moderator', 'admin'].includes(role) : role === 'admin';
+      if (!ok) { admin.audit(s.userId, 'denied', p); throw new AppError(403, 'forbidden', 'Bu bo‘lim uchun ruxsat yo‘q.'); }
+    };
+    if (method !== 'GET') checkCsrf(req, s.csrf);
+    let m;
+    if (p === '/api/admin/me' && method === 'GET') return sendJson(res, 200, { role });
+    if (p === '/api/admin/reports' && method === 'GET') { need('moderator'); return sendJson(res, 200, { reports: community.queue(url.searchParams.get('status') || 'pending') }); }
+    if ((m = p.match(/^\/api\/admin\/reports\/(R-[0-9a-f]{16})$/)) && method === 'POST') {
+      need('moderator');
+      const r = community.moderate(s.userId, m[1], body);
+      admin.audit(s.userId, `report.${r.status}`, m[1]);
+      return sendJson(res, 200, { report: r });
+    }
+    need('admin');
+    if (p === '/api/admin/stats' && method === 'GET') return sendJson(res, 200, { stats: admin.stats() });
+    if (p === '/api/admin/rules' && method === 'GET') return sendJson(res, 200, { rules: admin.rules() });
+    if ((m = p.match(/^\/api\/admin\/rules\/([a-z_]+)$/)) && method === 'PUT') return sendJson(res, 200, { rule: admin.setRule(s.userId, m[1], body) });
+    if (p === '/api/admin/integrations' && method === 'GET') return sendJson(res, 200, { integrations: admin.integrations() });
+    if ((m = p.match(/^\/api\/admin\/integrations\/([a-z_]+)$/)) && method === 'PUT') return sendJson(res, 200, { integration: admin.setIntegration(s.userId, m[1], body) });
+    if (p === '/api/admin/fixtures' && method === 'GET') return sendJson(res, 200, { fixtures: reputation.listFixtures() });
+    if (p === '/api/admin/fixtures' && method === 'POST') {
+      const kind = String(body?.kind ?? ''); const key = String(body?.key ?? '');
+      if (!['card', 'domain', 'phone', 'username'].includes(kind) || !validKey(kind, key)) throw new AppError(422, 'fixture_invalid', 'fixture');
+      const display = String(body?.display ?? key).replace(/(?:\d[\s-]?){8,}/g, '•••• ••••').slice(0, 40);
+      reputation.addFixture({ kind, key, display, label: String(body?.label || 'demo_custom').slice(0, 40) });
+      admin.audit(s.userId, 'fixture.add', `${kind}:${display}`);
+      return sendJson(res, 201, { fixtures: reputation.listFixtures() });
+    }
+    if ((m = p.match(/^\/api\/admin\/fixtures\/(\d+)$/)) && method === 'DELETE') { reputation.removeFixture(Number(m[1])); admin.audit(s.userId, 'fixture.remove', m[1]); return sendJson(res, 200, { fixtures: reputation.listFixtures() }); }
+    if (p === '/api/admin/alerts' && method === 'POST') { const id = community.addAlert(s.userId, body); admin.audit(s.userId, 'alert.add', id); return sendJson(res, 201, { alerts: community.alerts() }); }
+    if ((m = p.match(/^\/api\/admin\/alerts\/(A-[0-9a-z-]+)$/)) && method === 'DELETE') { community.archiveAlert(m[1]); admin.audit(s.userId, 'alert.archive', m[1]); return sendJson(res, 200, { alerts: community.alerts() }); }
+    if (p === '/api/admin/audit' && method === 'GET') return sendJson(res, 200, { audit: admin.auditList() });
+    if (p === '/api/admin/errors' && method === 'GET') return sendJson(res, 200, { errors: admin.errors() });
+    if (p === '/api/admin/users' && method === 'GET') return sendJson(res, 200, { users: admin.users() });
+    if ((m = p.match(/^\/api\/admin\/users\/([a-z0-9_.]{3,32})\/role$/)) && method === 'PUT') return sendJson(res, 200, { user: admin.setRole(s.userId, m[1], body) });
+    throw new AppError(404, 'not_found', 'Manzil topilmadi.');
+  }
+
   /** Account routes. Register and sign in are guarded by the Origin check; the rest also by CSRF. */
-  async function handleAccount(req, res, p, method, body) {
+  async function handleAccount(req, res, p, method, body, url) {
     // Stricter budget for password guesses, per address, on top of the per-account lock.
     if ((p === '/api/auth/login' || p === '/api/auth/register') && method === 'POST') {
       const w = authLimiter.take(req.socket.remoteAddress || 'local');
       if (w > 0) { res.setHeader('Retry-After', String(w)); throw new AppError(429, 'rate_limited', `Juda ko‘p urinish. ${w} soniyadan keyin qayta urinib ko‘ring.`, true); }
       const s = p.endsWith('register') ? await accounts.register(body) : await accounts.login(body);
-      setUserCookie(res, s.token);
+      setUserCookie(res, s.token, accounts.secure);
       return sendJson(res, p.endsWith('register') ? 201 : 200, { user: s.user, csrfToken: s.csrf });
     }
     const s = accounts.session(readUserCookie(req));
     if (p === '/api/auth/me' && method === 'GET') return sendJson(res, 200, s ? { user: accounts.publicUser(s.user), csrfToken: s.csrf } : { user: null, csrfToken: null });
     if (!s) throw new AppError(401, 'signed_out', 'Hisobga kiring.');
     if (method !== 'GET') checkCsrf(req, s.csrf);
-    if (p === '/api/auth/logout' && method === 'POST') { accounts.logout(s.idHash); clearUserCookie(res); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/auth/logout' && method === 'POST') { accounts.logout(s.idHash); clearUserCookie(res, accounts.secure); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/auth/password' && method === 'POST') {
       const n = await accounts.changePassword(s.userId, body);
-      setUserCookie(res, n.token);
+      setUserCookie(res, n.token, accounts.secure);
       return sendJson(res, 200, { user: n.user, csrfToken: n.csrf });
     }
     if (p === '/api/me/checks' && method === 'GET') return sendJson(res, 200, { checks: accounts.checks(s.userId) });
     if (p === '/api/me/checks' && method === 'POST') return sendJson(res, 201, { checks: accounts.addCheck(s.userId, body) });
     if (p === '/api/me/checks' && method === 'DELETE') { accounts.clearChecks(s.userId); return sendJson(res, 200, { checks: [] }); }
     if (p === '/api/me/settings' && method === 'PUT') return sendJson(res, 200, { user: accounts.saveSettings(s.userId, body) });
-    if (p === '/api/me' && method === 'DELETE') { await accounts.deleteAccount(s.userId, body); clearUserCookie(res); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/me' && method === 'DELETE') { await accounts.deleteAccount(s.userId, body); clearUserCookie(res, accounts.secure); return sendJson(res, 200, { ok: true }); }
+    let m;
+    if (p === '/api/me/scans' && method === 'GET') return sendJson(res, 200, { scans: history.list(s.userId, { kind: url.searchParams.get('kind') || '', level: url.searchParams.get('level') || '', q: url.searchParams.get('q') || '' }) });
+    if (p === '/api/me/scans' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 201, { scan: history.add(s.userId, body) }); }
+    if (p === '/api/me/scans' && method === 'DELETE') { history.clear(s.userId); return sendJson(res, 200, { scans: [] }); }
+    if ((m = p.match(/^\/api\/me\/scans\/(C-[0-9a-f]{16})$/)) && method === 'DELETE') { history.remove(s.userId, m[1]); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/me/stats' && method === 'GET') return sendJson(res, 200, { stats: history.stats(s.userId) });
+    if (p === '/api/me/sessions' && method === 'GET') return sendJson(res, 200, { sessions: history.sessions(s.userId) });
+    if (p === '/api/me/sessions' && method === 'POST') return sendJson(res, 201, { session: history.createSession(s.userId, body) });
+    if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})$/)) && method === 'GET') return sendJson(res, 200, { session: history.session(s.userId, m[1]) });
+    if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})$/)) && method === 'DELETE') { history.removeSession(s.userId, m[1]); return sendJson(res, 200, { ok: true }); }
+    if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})\/notes$/)) && method === 'POST') return sendJson(res, 200, { session: history.addNote(s.userId, m[1], body) });
+    if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})\/decision$/)) && method === 'POST') return sendJson(res, 200, { session: history.decide(s.userId, m[1], body) });
+    if (p === '/api/me/reports' && method === 'GET') return sendJson(res, 200, { reports: community.mine(s.userId) });
+    if (p === '/api/me/notifications' && method === 'GET') return sendJson(res, 200, { notifications: community.notifications(s.userId) });
+    if (p === '/api/me/notifications/read' && method === 'POST') { community.markRead(s.userId); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/me/export' && method === 'GET') {
+      return sendJson(res, 200, { exportedAt: new Date().toISOString(), user: accounts.publicUser(s.user), scans: history.list(s.userId), sessions: history.sessions(s.userId).map((x) => history.session(s.userId, x.id)), reports: community.mine(s.userId), notifications: community.notifications(s.userId) });
+    }
     throw new AppError(404, 'not_found', 'Manzil topilmadi.');
   }
 
@@ -167,8 +277,9 @@ export async function startServer(opt = {}) {
   const port = await listen(server, host, opt.port ?? 5178);
   origin = `http://${host === '::1' ? '[::1]' : host}:${port}`;
   log({ level: 'info', event: 'listening', port, webRoot: path.basename(webRoot) });
+  if (publicOrigin) origin = publicOrigin;
   return {
-    port, origin, engine, db, payment,
+    port, origin, engine, db, payment, accounts, admin, reputation,
     close: () => new Promise((r) => { clearInterval(cleanup); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
   };
 }
@@ -218,8 +329,11 @@ function listen(server, host, port) {
   });
 }
 
+const PLATFORM_ROUTES = new Set(['/api/config', '/api/scan', '/api/reputation', '/api/alerts', '/api/reports']);
+
 function routeTemplate(u) {
-  return u.split('?')[0].replace(/D-[a-f0-9]{12}/g, ':deal').replace(/N-[a-f0-9]{10}/g, ':dispute').replace(/scenarios\/[^/]+$/, 'scenarios/:key');
+  return u.split('?')[0].replace(/D-[a-f0-9]{12}/g, ':deal').replace(/N-[a-f0-9]{10}/g, ':dispute').replace(/scenarios\/[^/]+$/, 'scenarios/:key')
+    .replace(/[CSRA]-[0-9a-f-]{6,}/g, ':id').replace(/\/users\/[^/]+\/role/, '/users/:login/role');
 }
 
 function serveStatic(res, root, p) {

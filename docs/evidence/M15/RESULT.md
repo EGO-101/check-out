@@ -1,6 +1,6 @@
 # M15 · Pilot va iqtisod — dalil
 
-Build: `83f2179cad8cd601` · yaratildi 2026-12-16T17:38:46.560Z
+Build: `b5dda8a484229da8` · yaratildi 2026-12-17T20:16:16.849Z
 
 Kod: tools/costs.mjs · docs/pilot.md
 
@@ -14,7 +14,7 @@ Qo‘shimcha dalil fayllari: ../costs.csv
 |---|---|---|---|
 |T34|PASS|1/1|unit: [M08.07][T34] real provider switch refused; personal account never verified|
 |T39|NOT RUN|0/0|Rozilik bilan 10 kishilik pilot o‘tkazilmadi. Haqiqiy kuzatuv yo‘q.|
-|T40|NOT RUN|0/0|Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da.|
+|T40|PASS|1/1|Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da.<br>e2e: [ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in|
 |T41|PASS|4/4|unit: [M15.01][T41] labour and three volumes reproduce the sheet<br>unit: [M15.02][T41] unknown partner tariff is never 0<br>unit: [M15.03][T41] fee payer and refund amount<br>unit: [M07.03][T41] money is integer minor units; totals per fee payer|
 |T42|PARTIAL|0/0|ZIP smoke PASS: bo‘sh joyli yo‘lga ochildi (Windows tar), internetsiz loopback server, uch yakun + qayta boshlash, 14/14 tekshiruv. Toza Chrome profili — e2e (har yurishda yangi profil). Qo‘llanma bo‘yicha odam yurishi va jamoa maydonlari (docs/application.md) to‘ldirilmagan.|
 

@@ -1,0 +1,9 @@
+node_modules
+dist
+release
+.data
+.e2e-output
+android
+*.zip
+.env
+.git

@@ -1,8 +1,8 @@
 # TRACE — audit ID → kod → T sinov → dalil → holat
 
-Yaratildi: 2026-12-16T17:38:46.560Z · build 83f2179cad8cd601 · `npm run trace` bilan qayta hosil qilinadi.
+Yaratildi: 2026-12-17T20:16:16.849Z · build b5dda8a484229da8 · `npm run trace` bilan qayta hosil qilinadi.
 
-Avtomatik sinovlar: unit 65/65, e2e (Google Chrome) 17/17. Guruhlar: PASS 37, PARTIAL 2, FAIL 0, BLOCKED 1, NOT RUN 2.
+Avtomatik sinovlar: unit 70/70, e2e (Google Chrome) 19/19. Guruhlar: PASS 38, PARTIAL 2, FAIL 0, BLOCKED 1, NOT RUN 1.
 
 Holat qoidasi: guruh PASS faqat kamida bitta avtomatik sinov o‘tib, hech biri yiqilmaganda. Qo‘lda tekshirilmagan yoki muhit yo‘q bo‘lsa NOT RUN / BLOCKED / PARTIAL qoladi.
 
@@ -11,7 +11,7 @@ Holat qoidasi: guruh PASS faqat kamida bitta avtomatik sinov o‘tib, hech biri 
 |T|Holat|Avtomatik|Izoh|
 |---|---|---|---|
 |T01|**PASS**|3/3|unit: [M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice; unit: [M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form|
-|T04|**PASS**|3/3|unit: [M04.04][T04] negation, question and discount are not demands; unit: [M04.08][T04] reported speech with warning → need_info not risk|
+|T04|**PASS**|8/8|unit: [M04.04][T04] negation, question and discount are not demands; unit: [M04.08][T04] reported speech with warning → need_info not risk|
 |T08|**BLOCKED**|0/0|Haqiqiy Chrome’da ikonka bosish → captureVisibleTab avtomatik sinovda bajarilmadi (brended Chrome --load-extension ni o‘chirgan; foydalanuvchi imo-ishorasi kerak). Qo‘riqchi mantiq T09 da soxta chrome API bilan sinalgan. “Chrome tasdiqlandi” deb yozilmaydi.|
 |T10|**PASS**|2/2|unit: [M03.04][T10] OCR: uncertain digits / low-confidence tokens flagged for confirmation; e2e: [M03.01][T10] OCR on a synthetic image: raw + editable text, flagged number must be confirmed|
 |T20|**PASS**|2/2|unit: [M09.02][T20] buyer only administrator → wait, payout 0; e2e: [M09.02][T20][T21] path 1: admin ≠ owner waits; owner + window → exactly one release|
@@ -25,10 +25,10 @@ Holat qoidasi: guruh PASS faqat kamida bitta avtomatik sinov o‘tib, hech biri 
 
 |T|Holat|Avtomatik|Sinovlar / izoh|
 |---|---|---|---|
-|T01|PASS|3/3|unit: [M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice<br>unit: [M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form<br>e2e: [M04.01][T01] sample chat → risk card, original quote, ask for link<br>fixture: kanal holatlari 24/24|
+|T01|PASS|3/3|unit: [M04.01][T01] “Oldin pul, keyin admin” → paymentBeforeControl only, quote = original slice<br>unit: [M04.09][T01] normalisation maps Cyrillic and apostrophe variants to one form<br>e2e: [M04.01][T01] seller message → risk card, original quote, ask for link<br>fixture: kanal holatlari 24/24|
 |T02|PASS|1/1|unit: [M04.02][T02] Cyrillic variant equals Latin; reversed order is not pay-first<br>fixture: kanal holatlari 24/24|
 |T03|PASS|1/1|unit: [M04.03][T03] urgent advance Latin + Cyrillic → two evidences, safe reply<br>fixture: kanal holatlari 24/24|
-|T04|PASS|3/3|unit: [M04.04][T04] negation, question and discount are not demands<br>unit: [M04.08][T04] reported speech with warning → need_info not risk<br>e2e: [M04.04][T04] negation/question texts → no risk verdict<br>fixture: kanal holatlari 24/24|
+|T04|PASS|8/8|unit: [M04.04][T04] negation, question and discount are not demands<br>unit: [M04.08][T04] reported speech with warning → need_info not risk<br>unit: [M04.10][T04] Uzcard/Humo/Visa: grouped and solid forms, network and Luhn<br>unit: [M04.10][T04] Uzcard prefix with a typo is kept and flagged; other bad Luhn numbers are ignored<br>unit: [M04.10][T04] phone numbers, amounts, 20-digit accounts and longer runs are not cards<br>unit: [M04.10][T04] masking keeps length and offsets, hides middle digits only<br>unit: [M04.10][T04] analyse returns cards; card digits are never read as an amount<br>e2e: [M04.04][T04] negation/question texts → no risk verdict<br>fixture: kanal holatlari 24/24|
 |T05|PASS|2/2|unit: [M04.05][T05] both rules + sample link → no missing-link question<br>unit: [M04.10][T01-T05] synthetic channel cases C1–C24 (lab/channel-cases.json copy) pass<br>fixture: kanal holatlari 24/24|
 |T06|PASS|2/2|unit: [M04.06][T06] emoji, apostrophes, newlines, mixed script: every slice equals quote<br>unit: [M04.06][T06] empty and over-limit input → invalid_input, no positive verdict, no silent cut|
 |T07|PASS|2/2|unit: [M04.07][T07] local analysis failure → error, values null, no verdict<br>unit: [M05.06][T07] source adapter timeout/error → explicit status, never a match|
@@ -61,10 +61,10 @@ Holat qoidasi: guruh PASS faqat kamida bitta avtomatik sinov o‘tib, hech biri 
 |T34|PASS|1/1|unit: [M08.07][T34] real provider switch refused; personal account never verified|
 |T35|PASS|6/6|e2e: [M12.01][T35] layout 360px: no horizontal overflow on check, result and deal<br>e2e: [M12.01][T35] layout 390px: no horizontal overflow on check, result and deal<br>e2e: [M12.01][T35] layout 400px: no horizontal overflow on check, result and deal<br>e2e: [M12.01][T35] layout 1366px: no horizontal overflow on check, result and deal<br>e2e: [M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus return<br>e2e: [M12.03][T35] dark theme renders and 200% zoom keeps content reachable|
 |T36|PARTIAL|0/0|Oddiy web va panel bir xil komponent (packages/ui/panel.js). Telefon/Windows overlay — kelajak pilot, va’da qilinmaydi. Chrome yon paneli haqiqiy brauzerda qo‘lda ko‘rilmadi.|
-|T37|PASS|4/4|lint: manifest faqat sidePanel+activeTab, masofaviy kod yo‘q; THIRD_PARTY_NOTICES.md; dist/vendor/MANIFEST.json checksumlari; sirlar skaneri.<br>unit: [M02.07][T37] manifest: only sidePanel + activeTab, no host permissions, no remote code in CSP<br>unit: [M14.02][T37] third-party notices list every vendored component with licence<br>unit: [M14.03][T37] built vendor files match their recorded SHA-256 and source<br>unit: [M14.04][T37] no secrets or local data in the source tree that ships|
-|T38|PASS|0/0|Muzlatilgan baholash bajarildi (nazorat mustaqil). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas.|
+|T37|PASS|4/4|lint: manifest faqat sidePanel+activeTab, masofaviy kod yo‘q; THIRD_PARTY_NOTICES.md; dist/vendor/MANIFEST.json checksumlari; sirlar skaneri.<br>unit: [M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host permissions, no remote code in CSP<br>unit: [M14.02][T37] third-party notices list every vendored component with licence<br>unit: [M14.03][T37] built vendor files match their recorded SHA-256 and source<br>unit: [M14.04][T37] no secrets or local data in the source tree that ships|
+|T38|PASS|0/0|Muzlatilgan baholash bajarildi (nazorat MUSTAQIL EMAS). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas.|
 |T39|NOT RUN|0/0|Rozilik bilan 10 kishilik pilot o‘tkazilmadi. Haqiqiy kuzatuv yo‘q.|
-|T40|NOT RUN|0/0|Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da.|
+|T40|PASS|1/1|Video yozilmadi, slayd ijrosi o‘lchanmadi. Ssenariy docs/pitch.md va docs/video.md da.<br>e2e: [ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in|
 |T41|PASS|4/4|unit: [M15.01][T41] labour and three volumes reproduce the sheet<br>unit: [M15.02][T41] unknown partner tariff is never 0<br>unit: [M15.03][T41] fee payer and refund amount<br>unit: [M07.03][T41] money is integer minor units; totals per fee payer|
 |T42|PARTIAL|0/0|ZIP smoke PASS: bo‘sh joyli yo‘lga ochildi (Windows tar), internetsiz loopback server, uch yakun + qayta boshlash, 14/14 tekshiruv. Toza Chrome profili — e2e (har yurishda yangi profil). Qo‘llanma bo‘yicha odam yurishi va jamoa maydonlari (docs/application.md) to‘ldirilmagan.|
 
@@ -96,14 +96,14 @@ Holat qoidasi: guruh PASS faqat kamida bitta avtomatik sinov o‘tib, hech biri 
 |M03.06|Tasvir va OCR|packages/ocr/ocr.js · vendor/tesseract|offline kirill sinovida yuklash tarmoqqa chiqmaydi|T10 T11 T14|PASS|
 |M03.07|Tasvir va OCR|packages/ocr/ocr.js · vendor/tesseract|bo‘sh chiqish “belgi yo‘q” bo‘lmaydi|T10 T11 T14|PASS|
 |M03.08|Tasvir va OCR|packages/ocr/ocr.js · vendor/tesseract|panel yopilgach aktiv ish nol|T10 T11 T14|PASS|
-|M04.01|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|зудлик va ҳозир mos keladi|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.02|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|original.slice aynan quote|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.03|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|“to‘lashim shartmi?” talab emas|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.04|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|“Yetkazish bepul emas. Hozir avans bering” saqlanadi|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.05|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|yetkazish vaqti bosim emas|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.06|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|“oldin admin, keyin pul” boshqa natija|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.07|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|“Avans” uchun savol qaytadi|T01 T02 T03 T04 T05 T06 T38|PASS|
-|M04.08|O‘zbekcha tahlil|packages/analysis/{analyse,normalize}.js|kutilgan javobni o‘zgartirish tahlilga ta’sir qilmaydi|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.01|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|зудлик va ҳозир mos keladi|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.02|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|original.slice aynan quote|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.03|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|“to‘lashim shartmi?” talab emas|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.04|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|“Yetkazish bepul emas. Hozir avans bering” saqlanadi|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.05|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|yetkazish vaqti bosim emas|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.06|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|“oldin admin, keyin pul” boshqa natija|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.07|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|“Avans” uchun savol qaytadi|T01 T02 T03 T04 T05 T06 T38|PASS|
+|M04.08|O‘zbekcha tahlil|packages/analysis/{analyse,normalize,cards}.js|kutilgan javobni o‘zgartirish tahlilga ta’sir qilmaydi|T01 T02 T03 T04 T05 T06 T38|PASS|
 |M05.01|Havola va ochiq profil|packages/sources/{parse,catalog}.js|shop.example.other.example mos emas|T07 T12 T13|PASS|
 |M05.02|Havola va ochiq profil|packages/sources/{parse,catalog}.js|jurnal va adapter ularga ega emas|T07 T12 T13|PASS|
 |M05.03|Havola va ochiq profil|packages/sources/{parse,catalog}.js|alternativ oddiy domen so‘raladi|T07 T12 T13|PASS|

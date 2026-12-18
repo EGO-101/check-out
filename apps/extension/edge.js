@@ -20,7 +20,7 @@
       backdrop-filter:blur(16px); box-shadow:inset 0 1px #ffffff26,0 12px 32px #02061599,0 0 18px #e3b06626; padding:8px 6px; }
     .head { display:flex; align-items:center; gap:4px; color:#f3f5fb; font:700 10px/1 system-ui; letter-spacing:.6px; padding:0 4px 2px; }
     .head .mark { width:12px; height:12px; }
-    .menu button { display:grid; place-items:center; border-radius:12px; background:#ffffff0f; border:1px solid #ffffff1a; }
+    .menu button { display:grid; place-items:center; border-radius:50%; background:#ffffff0f; border:1px solid #ffffff1a; }
     .menu button:hover { background:#e3b06626; border-color:#e3b06699; }
     .menu[hidden] { display:none; }
     svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -64,8 +64,8 @@
   }
 
   for (const [mode, label, path] of [
-    ['scan', 'Sahifani skanerlash', 'M3 7V3h4 M17 3h4v4 M21 17v4h-4 M7 21H3v-4 M7 12h10'],
-    ['input', 'Matn, rasm yoki havola kiritish', 'M11 5H5v14h14v-6 M14 4h6v6 M20 4l-9 9'],
+    ['scan', 'Tezkor tekshiruv (Quick Scan)', 'M3 7V3h4 M17 3h4v4 M21 17v4h-4 M7 21H3v-4 M7 12h10'],
+    ['input', 'CHECK-OUT’ni ochish', 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z M8.5 12l2.5 2.5L16 9.5'],
   ]) {
     const button = document.createElement('button');
     button.type = 'button';

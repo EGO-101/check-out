@@ -2,15 +2,16 @@
 /**
  * CHECK-OUT local analyser. Pure function, no I/O, no network.
  * analyse(text) -> { version, status, urgentAdvance, paymentBeforeControl,
- *                    evidence[], candidates[], missing[], nextAction, reply }
+ *                    evidence[], candidates[], cards[], missing[], nextAction, reply }
  * Evidence offsets are UTF-16 indices into the ORIGINAL string, end exclusive,
  * and original.slice(start, end) === quote always holds.
  * Rules are hand-written and explainable (not a trained AI model).
  */
 import { normalizeWithMap, toOriginal } from './normalize.js';
 import { findCandidates } from '../sources/parse.js';
+import { findCards } from './cards.js';
 
-export const ANALYSIS_VERSION = 'checkout-analysis 2.0.0';
+export const ANALYSIS_VERSION = 'checkout-analysis 2.1.0';
 export const MAX_LENGTH = 10000;
 
 const L = '\\p{L}\\p{N}_';
@@ -53,7 +54,7 @@ export const RULE_TEXT = Object.freeze({
 
 /**
  * @typedef {{ruleId:string,start:number,end:number,quote:string,reason:string}} Evidence
- * @typedef {{version:string,status:'risk'|'need_info'|'no_signals'|'error'|'invalid_input',urgentAdvance:boolean|null,paymentBeforeControl:boolean|null,evidence:Evidence[],candidates:import('../sources/parse.js').Candidate[],missing:string[],nextAction:string,reply:string,error?:{code:string,message:string},notes:string[]}} Analysis
+ * @typedef {{version:string,status:'risk'|'need_info'|'no_signals'|'error'|'invalid_input',urgentAdvance:boolean|null,paymentBeforeControl:boolean|null,evidence:Evidence[],candidates:import('../sources/parse.js').Candidate[],cards:import('./cards.js').CardMatch[],missing:string[],nextAction:string,reply:string,error?:{code:string,message:string},notes:string[]}} Analysis
  */
 
 /**
@@ -71,7 +72,7 @@ export function analyse(text, opt = {}) {
   } catch {
     return {
       version: ANALYSIS_VERSION, status: 'error', urgentAdvance: null, paymentBeforeControl: null,
-      evidence: [], candidates: [], missing: [], nextAction: 'retry',
+      evidence: [], candidates: [], cards: [], missing: [], nextAction: 'retry',
       reply: '', notes: [], error: { code: 'analysis_failed', message: 'Tekshiruv yakunlanmadi.' },
     };
   }
@@ -81,19 +82,21 @@ export function analyse(text, opt = {}) {
 function invalid(code, message) {
   return {
     version: ANALYSIS_VERSION, status: 'invalid_input', urgentAdvance: null, paymentBeforeControl: null,
-    evidence: [], candidates: [], missing: [], nextAction: 'fix_input', reply: '', notes: [], error: { code, message },
+    evidence: [], candidates: [], cards: [], missing: [], nextAction: 'fix_input', reply: '', notes: [], error: { code, message },
   };
 }
 
 /** @param {string} original */
 function run(original) {
   const candidates = findCandidates(original);
+  const cards = findCards(original);
   const map = normalizeWithMap(original);
   // Mask URLs/@handles: words inside them are never read as instructions.
+  // Card numbers are blanked too, so their digits are never read as an amount.
   const chars = map.text.split('');
   for (let i = 0; i < chars.length; i++) {
     const o = map.starts[i];
-    if (candidates.some((c) => o >= c.start && o < c.end)) chars[i] = ' ';
+    if (candidates.some((c) => o >= c.start && o < c.end) || cards.some((c) => o >= c.start && o < c.end)) chars[i] = ' ';
   }
   const norm = chars.join('');
 
@@ -268,6 +271,7 @@ function run(original) {
     paymentBeforeControl: pbc,
     evidence: merged,
     candidates,
+    cards,
     missing,
     nextAction,
     reply,

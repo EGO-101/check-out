@@ -51,9 +51,10 @@ function normName(v) {
 const hashPw = (pw, salt) => scrypt(pw.normalize('NFKC'), salt, 32, SCRYPT);
 
 export class Accounts {
-  /** @param {import('node:sqlite').DatabaseSync} db @param {{ now?: () => number }} [opt] */
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{ now?: () => number, secure?: boolean }} [opt] */
   constructor(db, opt = {}) {
     this.db = db;
+    this.secure = !!opt.secure;
     this.now = opt.now ?? Date.now;
     // A hash to compare against when the login does not exist, so timing does not reveal accounts.
     this.dummy = hashPw('dummy-password-0', Buffer.alloc(16));
@@ -63,7 +64,7 @@ export class Accounts {
 
   /** @param {any} row */
   publicUser(row) {
-    return { login: row.login, name: row.name || '', createdAt: new Date(Number(row.createdAt)).toISOString(), settings: JSON.parse(row.settings || '{}') };
+    return { login: row.login, name: row.name || '', role: row.role || 'user', createdAt: new Date(Number(row.createdAt)).toISOString(), settings: JSON.parse(row.settings || '{}') };
   }
 
   /** @param {any} body */
@@ -156,6 +157,10 @@ export class Accounts {
     if (['light', 'dark', 'auto'].includes(body?.theme)) out.theme = body.theme;
     if (['paradox', 'blue', 'red'].includes(body?.accent)) out.accent = body.accent;
     if (typeof body?.saveHistory === 'boolean') out.saveHistory = body.saveHistory;
+    if (['ruby', 'golden', 'cyber'].includes(body?.palette)) out.palette = body.palette;
+    if (['uz', 'ru', 'en'].includes(body?.lang)) out.lang = body.lang;
+    if (['left', 'right'].includes(body?.edgeSide)) out.edgeSide = body.edgeSide;
+    for (const k of ['privacyMode', 'notifications', 'perfMode', 'edgeAssist']) if (typeof body?.[k] === 'boolean') out[k] = body[k];
     const u = /** @type {any} */ (this.db.prepare('SELECT settings FROM users WHERE id = ?').get(userId));
     const merged = { ...JSON.parse(u?.settings || '{}'), ...out };
     const name = body?.name !== undefined ? normName(body.name) : null;
@@ -197,11 +202,11 @@ export function readUserCookie(req) {
   const m = String(req.headers.cookie || '').match(/(?:^|;\s*)co_uid=([A-Za-z0-9_-]{20,64})/);
   return m ? m[1] : '';
 }
-/** @param {import('node:http').ServerResponse} res @param {string} t */
-export function setUserCookie(res, t) {
-  res.setHeader('Set-Cookie', `${COOKIE}=${t}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${SESSION_TTL_MS / 1000}`);
+/** @param {import('node:http').ServerResponse} res @param {string} t @param {boolean} [secure] */
+export function setUserCookie(res, t, secure = false) {
+  res.setHeader('Set-Cookie', `${COOKIE}=${t}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${SESSION_TTL_MS / 1000}${secure ? '; Secure' : ''}`);
 }
-/** @param {import('node:http').ServerResponse} res */
-export function clearUserCookie(res) {
-  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0`);
+/** @param {import('node:http').ServerResponse} res @param {boolean} [secure] */
+export function clearUserCookie(res, secure = false) {
+  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0${secure ? '; Secure' : ''}`);
 }

@@ -1,32 +1,36 @@
 <!DOCTYPE html>
-<html lang="uz-Latn" data-theme="dark" data-accent="paradox">
+<html lang="uz-Latn" data-palette="cyber" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>CHECK-OUT · Pul yuborishdan oldin tekshiring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#050D19">
+  <meta name="description" content="CHECK-OUT — to‘lovdan oldin firibgarlik alomatlarini tekshiring. Think. Check. Pay.">
+  <title>CHECK-OUT · O‘yla. Tekshir. To‘la.</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/packages/ui/app.css">
-  <link rel="stylesheet" href="/web.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/192.png">
+  <link rel="preload" href="/assets/bg-b-sm.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="/app/platform.css">
   <script src="/vendor/tesseract/tesseract.min.js" defer></script>
-  <script type="module" src="/main.js"></script>
+  <script type="module" src="/app/app.js"></script>
 </head>
 <body>
-  <a class="skip sr-only-focusable" href="#main">Asosiy qismga o‘tish</a>
-  <header class="topbar">
-    <a class="top-brand" href="#/" aria-label="CHECK-OUT bosh sahifa">
-      <span class="logo" aria-hidden="true"></span>
-      <span><strong>CHECK-OUT</strong><span class="top-by">by PARADOX CORE</span></span>
-    </a>
-    <nav class="top-nav" aria-label="Bo‘limlar">
-      <a href="#/" data-route="home"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z M8.5 12l2.5 2.5L16 9.5"/></svg><span>Tekshiruv</span></a>
-      <a href="#/tarix" data-route="tarix"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 6v6l4 2"/></svg><span>Tarix</span></a>
-      <a href="#/profil" data-route="profil"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="nav-label">Profil</span></a>
-    </nav>
-  </header>
-  <p class="dev-banner" id="dev-banner" hidden>Demo · haqiqiy pul ishlatilmaydi. Bu bo‘lim hakaton namoyishi uchun.</p>
-  <main id="main" tabindex="-1">
-    <noscript><p class="msg">CHECK-OUT ishlashi uchun JavaScript yoqilishi kerak.</p></noscript>
-  </main>
+  <a class="skip" href="#main" id="skip">Asosiy qismga o‘tish</a>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-img"></div><div class="bg-mesh"></div><div class="bg-wave"></div><div class="bg-veil"></div><div class="bg-particles"></div><div class="bg-grain"></div>
+  </div>
+  <div class="boot" id="boot" role="status" aria-label="CHECK-OUT">
+    <svg class="boot-mark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8E6FF"/><stop offset="1" stop-color="#165596"/></linearGradient></defs><path d="M24 3l17 6v13c0 11-7.4 19.4-17 23C14.4 41.4 7 33 7 22V9z" fill="none" stroke="url(#bm)" stroke-width="2.4"/><path d="M16 24.5l6 6 11-12" fill="none" stroke="url(#bm)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="shell" id="shell">
+    <header class="topbar" id="topbar"></header>
+    <main id="main" tabindex="-1">
+      <noscript><p class="banner">CHECK-OUT ishlashi uchun JavaScript yoqilishi kerak.</p></noscript>
+    </main>
+    <nav class="nav" id="nav"></nav>
+  </div>
+  <div id="edge-root"></div>
+  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # M13 · O‘lchov va sifat — dalil
 
-Build: `83f2179cad8cd601` · yaratildi 2026-12-16T17:38:46.560Z
+Build: `b5dda8a484229da8` · yaratildi 2026-12-17T20:16:16.849Z
 
 Kod: tools/evaluate.mjs
 
@@ -12,7 +12,7 @@ Qo‘shimcha dalil fayllari: M13/freeze.json, M13/evaluation.json
 
 |T|Holat|Avtomatik|Sinovlar / izoh|
 |---|---|---|---|
-|T38|PASS|0/0|Muzlatilgan baholash bajarildi (nazorat mustaqil). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas.|
+|T38|PASS|0/0|Muzlatilgan baholash bajarildi (nazorat MUSTAQIL EMAS). Natija docs/evidence/M13/evaluation.json — bu o‘lchov bajarilganini bildiradi, sifat chegarasini emas.|
 |T39|NOT RUN|0/0|Rozilik bilan 10 kishilik pilot o‘tkazilmadi. Haqiqiy kuzatuv yo‘q.|
 
 ## Audit qatorlari (kutilgan → kuzatilgan)
