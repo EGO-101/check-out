@@ -1,0 +1,18 @@
+✔ [MVP-033][P01][P02][P03] two identities, one-time invite, same account cannot be both sides (454.9641ms)
+✔ [MVP-033][P04][P05] no payment before both consents; changed terms void old consent (275.5226ms)
+✔ [MVP-033] offer expiry: an expired offer cannot be accepted (271.7132ms)
+✔ [MVP-034][P06][P07][P08][P13] only the provider makes a deal HELD; client claims change nothing (426.7811ms)
+✔ [MVP-036][P09][P10][P11][P23] webhook: signature, dedup, amount/reference check, terminal never regresses (723.5578ms)
+✔ [MVP-035][P14][P15][P18][P31] release needs the buyer + password; dispute pauses release; final is final (1395.578ms)
+✔ [MVP-035][P16] seller cannot deliver → hold cancelled back to the buyer (533.1941ms)
+✔ [MVP-036][P19][P20][P22] one final money result; lost response and restart recovered with the same key (2204.2282ms)
+✔ [MVP-037][P32][P33] dispute operator queue: admin only, two different admins, version checked (1219.7025ms)
+✔ [MVP-034][P12][P35] hold shorter than the windows → review; production data mode closes Pay (853.0112ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8638.6103

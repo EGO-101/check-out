@@ -1,15 +1,15 @@
 # Qamrov auditi (avtomatik)
 
-Manba: `CHECK-OUT-Progress\TRACK.csv` · 2026-12-18T11:09:14.461Z
+Manba: `CHECK-OUT-Progress\TRACK.csv` · 2026-12-18T11:19:08.697Z
 
-Asosiy bandlar: 193 · TODO 175 · IN_PROGRESS 0 · PASS 14 · FAIL 0 · PARTIAL 4 · BLOCKED 0
+Asosiy bandlar: 193 · TODO 144 · IN_PROGRESS 0 · PASS 41 · FAIL 0 · PARTIAL 8 · BLOCKED 0
 
 | Guruh | TODO | IN_PROGRESS | PASS | FAIL | PARTIAL | BLOCKED |
 |---|---|---|---|---|---|---|
-| M | 15 | 0 | 0 | 0 | 1 | 0 |
-| MVP | 29 | 0 | 13 | 0 | 3 | 0 |
+| M | 14 | 0 | 0 | 0 | 2 | 0 |
+| MVP | 24 | 0 | 15 | 0 | 6 | 0 |
 | T | 55 | 0 | 1 | 0 | 0 | 0 |
-| P | 36 | 0 | 0 | 0 | 0 | 0 |
+| P | 11 | 0 | 25 | 0 | 0 | 0 |
 | A | 32 | 0 | 0 | 0 | 0 | 0 |
 | EXT | 8 | 0 | 0 | 0 | 0 | 0 |
 | SCR | 0 | 0 | 4 | 0 | 15 | 0 |

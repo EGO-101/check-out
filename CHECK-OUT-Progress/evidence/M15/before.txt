@@ -1,0 +1,172 @@
+✖ [MVP-033][P01][P02][P03] two identities, one-time invite, same account cannot be both sides (444.3132ms)
+✖ [MVP-033][P04][P05] no payment before both consents; changed terms void old consent (279.6636ms)
+✖ [MVP-033] offer expiry: an expired offer cannot be accepted (267.2522ms)
+✖ [MVP-034][P06][P07][P08][P13] only the provider makes a deal HELD; client claims change nothing (259.2833ms)
+✖ [MVP-036][P09][P10][P11][P23] webhook: signature, dedup, amount/reference check, terminal never regresses (253.487ms)
+✖ [MVP-035][P14][P15][P18][P31] release needs the buyer + password; dispute pauses release; final is final (274.8454ms)
+✖ [MVP-035][P16] seller cannot deliver → hold cancelled back to the buyer (255.22ms)
+✖ [MVP-036][P19][P20][P22] one final money result; lost response and restart recovered with the same key (248.7629ms)
+✖ [MVP-037][P32][P33] dispute operator queue: admin only, two different admins, version checked (254.3684ms)
+✖ [MVP-034][P12][P35] hold shorter than the windows → review; production data mode closes Pay (0.5591ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2797.3987
+
+✖ failing tests:
+
+test at tests\unit\pay.test.mjs:59:1
+✖ [MVP-033][P01][P02][P03] two identities, one-time invite, same account cannot be both sides (444.3132ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:62:27)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests\unit\pay.test.mjs:76:1
+✖ [MVP-033][P04][P05] no payment before both consents; changed terms void old consent (279.6636ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:79:27)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\unit\pay.test.mjs:95:1
+✖ [MVP-033] offer expiry: an expired offer cannot be accepted (267.2522ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'token')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:98:72)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests\unit\pay.test.mjs:105:1
+✖ [MVP-034][P06][P07][P08][P13] only the provider makes a deal HELD; client claims change nothing (259.2833ms)
+  AssertionError [ERR_ASSERTION]: {"code":"no_session","message":"Demo sessiyasi yo‘q yoki muddati tugagan. “Yangi demo” ni bosing.","correlationId":"09cdd6ef-b9e9-4e36-8918-862b0a172586","retryable":false}
+  
+  401 !== 201
+  
+      at agreed (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:106:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay.test.mjs:121:1
+✖ [MVP-036][P09][P10][P11][P23] webhook: signature, dedup, amount/reference check, terminal never regresses (253.487ms)
+  AssertionError [ERR_ASSERTION]: {"code":"no_session","message":"Demo sessiyasi yo‘q yoki muddati tugagan. “Yangi demo” ni bosing.","correlationId":"47a1e770-bb8a-4ef4-9838-5dde045b9391","retryable":false}
+  
+  401 !== 201
+  
+      at agreed (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async held (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:48:13)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:122:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay.test.mjs:145:1
+✖ [MVP-035][P14][P15][P18][P31] release needs the buyer + password; dispute pauses release; final is final (274.8454ms)
+  AssertionError [ERR_ASSERTION]: {"code":"no_session","message":"Demo sessiyasi yo‘q yoki muddati tugagan. “Yangi demo” ni bosing.","correlationId":"3e9e86e8-6015-4983-a03c-32177edca862","retryable":false}
+  
+  401 !== 201
+  
+      at agreed (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async held (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:48:13)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:146:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay.test.mjs:164:1
+✖ [MVP-035][P16] seller cannot deliver → hold cancelled back to the buyer (255.22ms)
+  AssertionError [ERR_ASSERTION]: {"code":"no_session","message":"Demo sessiyasi yo‘q yoki muddati tugagan. “Yangi demo” ni bosing.","correlationId":"02e1b379-723a-48cb-aea8-eee6f3e61b46","retryable":false}
+  
+  401 !== 201
+  
+      at agreed (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async held (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:48:13)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:165:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay.test.mjs:172:1
+✖ [MVP-036][P19][P20][P22] one final money result; lost response and restart recovered with the same key (248.7629ms)
+  AssertionError [ERR_ASSERTION]: {"code":"no_session","message":"Demo sessiyasi yo‘q yoki muddati tugagan. “Yangi demo” ni bosing.","correlationId":"a10c1174-34c6-4e5e-b115-940e3442a6ae","retryable":false}
+  
+  401 !== 201
+  
+      at agreed (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async held (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:48:13)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:174:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay.test.mjs:209:1
+✖ [MVP-037][P32][P33] dispute operator queue: admin only, two different admins, version checked (254.3684ms)
+  AssertionError [ERR_ASSERTION]: {"code":"no_session","message":"Demo sessiyasi yo‘q yoki muddati tugagan. “Yangi demo” ni bosing.","correlationId":"4512fda5-366c-4179-8a1f-4f0ce2000e60","retryable":false}
+  
+  401 !== 201
+  
+      at agreed (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:37:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async held (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:48:13)
+      at async TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:210:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\pay.test.mjs:231:1
+✖ [MVP-034][P12][P35] hold shorter than the windows → review; production data mode closes Pay (0.5591ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'holdDays')
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/pay.test.mjs:232:23)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

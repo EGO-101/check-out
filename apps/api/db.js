@@ -359,6 +359,115 @@ CREATE TABLE recovery_codes (
 CREATE INDEX recovery_codes_user ON recovery_codes(userId);
 `,
   },
+  {
+    // M15 CHECK-OUT Pay v1 (MVP-033…037): own pay_* namespace, never the Classic demo tables.
+    // Money invariants live in the schema too: integer minor units, UZS only, one operation per
+    // (deal, kind), at most ONE final money operation per deal (release | refund | cancel),
+    // provider events deduplicated by (provider, eventId).
+    id: '011_pay',
+    sql: `
+CREATE TABLE pay_deals (
+  id TEXT PRIMARY KEY,
+  sellerId TEXT NOT NULL REFERENCES users(id),
+  buyerId TEXT REFERENCES users(id),
+  status TEXT NOT NULL CHECK (status IN ('OFFERED','AGREED','HOLD_PENDING','HELD','DELIVERY_PENDING','INSPECTION','DISPUTED','REVIEW','RELEASE_PENDING','REFUND_PENDING','RECONCILING','RELEASED','REFUNDED','HOLD_CANCELLED','CANCELLED')),
+  version INTEGER NOT NULL DEFAULT 1,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  criteria TEXT NOT NULL DEFAULT '',
+  amountMinor INTEGER NOT NULL CHECK (amountMinor > 0),
+  currency TEXT NOT NULL DEFAULT 'UZS' CHECK (currency = 'UZS'),
+  feeMinor INTEGER NOT NULL DEFAULT 0 CHECK (feeMinor >= 0),
+  feePayer TEXT NOT NULL DEFAULT 'buyer' CHECK (feePayer IN ('buyer','seller')),
+  deliveryDays INTEGER NOT NULL,
+  inspectionDays INTEGER NOT NULL,
+  offerExpiresAt INTEGER NOT NULL,
+  termsVersion INTEGER NOT NULL DEFAULT 1,
+  termsHash TEXT NOT NULL,
+  sellerConsent TEXT NOT NULL DEFAULT '',
+  buyerConsent TEXT NOT NULL DEFAULT '',
+  providerRef TEXT UNIQUE,
+  holdUntil INTEGER,
+  deliveryDeadline INTEGER,
+  inspectionDeadline INTEGER,
+  deliveryNote TEXT NOT NULL DEFAULT '',
+  reviewReason TEXT NOT NULL DEFAULT '',
+  outcome TEXT NOT NULL DEFAULT '' CHECK (outcome IN ('','released','refunded','hold_cancelled','cancelled')),
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL
+);
+CREATE INDEX pay_deals_seller ON pay_deals(sellerId);
+CREATE INDEX pay_deals_buyer ON pay_deals(buyerId);
+CREATE TABLE pay_invites (
+  tokenHash TEXT PRIMARY KEY,
+  dealId TEXT NOT NULL REFERENCES pay_deals(id),
+  expiresAt INTEGER NOT NULL,
+  usedAt INTEGER,
+  usedBy TEXT
+);
+CREATE TABLE pay_ops (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dealId TEXT NOT NULL REFERENCES pay_deals(id),
+  kind TEXT NOT NULL CHECK (kind IN ('intent','release','refund','cancel')),
+  opKey TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','failed','unknown')),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  lastError TEXT NOT NULL DEFAULT '',
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  UNIQUE (dealId, kind)
+);
+CREATE UNIQUE INDEX pay_ops_one_final ON pay_ops(dealId) WHERE kind IN ('release','refund','cancel');
+CREATE TABLE pay_inbox (
+  provider TEXT NOT NULL,
+  eventId TEXT NOT NULL,
+  dealId TEXT,
+  type TEXT NOT NULL,
+  result TEXT NOT NULL,
+  receivedAt INTEGER NOT NULL,
+  PRIMARY KEY (provider, eventId)
+);
+CREATE TABLE pay_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dealId TEXT NOT NULL,
+  actorId TEXT,
+  action TEXT NOT NULL,
+  fromStatus TEXT NOT NULL,
+  toStatus TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  version INTEGER NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX pay_events_deal ON pay_events(dealId, id);
+CREATE TABLE pay_disputes (
+  id TEXT PRIMARY KEY,
+  dealId TEXT NOT NULL REFERENCES pay_deals(id),
+  openedBy TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  evidence TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','proposed','resolved')),
+  proposal TEXT NOT NULL DEFAULT '' CHECK (proposal IN ('','release','refund')),
+  proposedBy TEXT,
+  reasonCode TEXT NOT NULL DEFAULT '',
+  approvedBy TEXT,
+  version INTEGER NOT NULL DEFAULT 1,
+  createdAt INTEGER NOT NULL,
+  resolvedAt INTEGER
+);
+CREATE UNIQUE INDEX pay_disputes_open ON pay_disputes(dealId) WHERE status != 'resolved';
+CREATE TABLE paysim_payments (
+  ref TEXT PRIMARY KEY,
+  dealRef TEXT NOT NULL,
+  amountMinor INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending','held','released','refunded','cancelled','expired')),
+  holdUntil INTEGER NOT NULL,
+  intentKey TEXT NOT NULL UNIQUE,
+  finalKey TEXT,
+  updatedAt INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /**

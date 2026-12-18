@@ -21,6 +21,8 @@ import { AiAnalysis } from './services/ai-analysis.js';
 import { MockProvider } from './services/ai-providers/mock.js';
 import { providerFromEnv } from './services/ai-providers/hosted.js';
 import { resolveDataMode, sealDataMode } from './services/data-mode.js';
+import { PayService } from './services/pay/pay.js';
+import { SimPayProvider } from './services/pay/sim-provider.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,10 +76,14 @@ export async function startServer(opt = {}) {
   // AI provider: explicit option (tests) → env (real provider) → mock only when CHECKOUT_AI_PROVIDER=mock → none (LOCAL mode).
   const aiProvider = opt.aiProvider !== undefined ? opt.aiProvider : (providerFromEnv() ?? (process.env.CHECKOUT_AI_PROVIDER === 'mock' ? new MockProvider() : null));
   const ai = new AiAnalysis(db, { provider: aiProvider, log });
+  // M15 CHECK-OUT Pay v1: sandbox provider only; the service refuses to work outside the demo data mode.
+  const paySim = new SimPayProvider(db, { secret: process.env.CHECKOUT_PAYSIM_SECRET });
+  const pay = new PayService(db, { provider: paySim, mode: dataMode });
   const aiLimiter = createRateLimiter(opt.aiRateLimit ?? { limit: 20, windowMs: 60_000 });
   reputation.seed();
   community.seedAlerts();
   community.expire();
+  if (isDemo) pay.reconcile(); // operations left open by a crash or a lost response
   // MVP-004: the env bootstrap is a local convenience only. It never runs on a public deployment
   // (use the CLI: npm run make-admin) and never once an admin exists, so a restart cannot re-promote.
   const bootAdmin = process.env.CHECKOUT_ADMIN_LOGIN;
@@ -90,7 +96,7 @@ export async function startServer(opt = {}) {
   engine.cleanupExpired();
   accounts.cleanup();
   await engine.recover();
-  const cleanup = setInterval(() => { engine.cleanupExpired(); accounts.cleanup(); community.expire(); }, 10 * 60_000);
+  const cleanup = setInterval(() => { engine.cleanupExpired(); accounts.cleanup(); community.expire(); if (isDemo) { try { pay.reconcile(); } catch { /* next tick */ } } }, 10 * 60_000);
   cleanup.unref();
 
   let origin = '';
@@ -130,10 +136,18 @@ export async function startServer(opt = {}) {
     }
 
     const method = req.method || 'GET';
+    // Partner → server events: no cookie, no Origin; authenticity is the HMAC over the raw body.
+    if (p === '/api/pay/v1/providers/sim/webhook' && method === 'POST') {
+      const raw = await readRaw(req);
+      const r = pay.webhook(/** @type {any} */ (req.headers), raw);
+      if (r.status === 401) log({ level: 'warn', event: 'pay.webhook.bad_signature', correlationId: corr });
+      return sendJson(res, r.status, { result: r.result });
+    }
     const mutating = method !== 'GET' && method !== 'HEAD';
     if (mutating) checkOrigin(req, origin);
     const body = mutating ? await readJson(req) : null;
 
+    if (p.startsWith('/api/pay/v1/') || p === '/api/me/deals') return handlePay(req, res, p, method, body);
     if (p.startsWith('/api/auth/') || p.startsWith('/api/me')) return handleAccount(req, res, p, method, body, url);
     if (p.startsWith('/api/admin/')) return handleAdmin(req, res, p, method, body, url);
     if (PLATFORM_ROUTES.has(p)) return handlePlatform(req, res, p, method, body);
@@ -185,6 +199,44 @@ export async function startServer(opt = {}) {
     if ((m = p.match(/^\/api\/deals\/(D-[a-f0-9]{12})\/disputes$/)) && method === 'POST') return reply(201, engine.openDispute(session, m[1], body, corr));
     if ((m = p.match(/^\/api\/disputes\/(N-[a-f0-9]{10})\/resolve$/)) && method === 'POST') return reply(200, engine.resolve(session, m[1], body, corr));
     if ((m = p.match(/^\/api\/operator\/deals\/(D-[a-f0-9]{12})\/review$/)) && method === 'POST') return reply(200, engine.resolve(session, m[1], body, corr));
+    throw new AppError(404, 'not_found', 'Manzil topilmadi.');
+  }
+
+  /** CHECK-OUT Pay v1: signed-in participants only (cookie + CSRF); roles are checked per deal. */
+  async function handlePay(req, res, p, method, body) {
+    const s = accounts.session(readUserCookie(req));
+    if (!s) throw new AppError(401, 'signed_out', 'Hisobga kiring.');
+    if (method !== 'GET') checkCsrf(req, s.csrf);
+    const u = s.userId;
+    let m;
+    if (p === '/api/me/deals' && method === 'GET') return sendJson(res, 200, { deals: isDemo ? pay.list(u) : [] });
+    if (p === '/api/pay/v1/deals' && method === 'POST') return sendJson(res, 201, pay.create(u, body));
+    if (p === '/api/pay/v1/join' && method === 'POST') return sendJson(res, 200, { deal: pay.join(u, body) });
+    if ((m = p.match(/^\/api\/pay\/v1\/sim\/(SIM-[0-9a-f]{16})\/pay$/)) && method === 'POST') {
+      // The sandbox "bank app": the buyer approves inside the partner flow, the partner sends a signed event.
+      const d = db.prepare('SELECT id, buyerId FROM pay_deals WHERE providerRef = ?').get(m[1]);
+      if (!isDemo || !d || d.buyerId !== u) throw new AppError(404, 'not_found', 'Manzil topilmadi.');
+      const ev = paySim.payByBuyer(m[1]);
+      if (!ev) throw new AppError(409, 'payment_not_pending', 'payment');
+      const r = pay.webhook(ev.headers, ev.raw);
+      return sendJson(res, 200, { result: r.result, deal: pay.view(u, String(d.id)) });
+    }
+    if (!(m = p.match(/^\/api\/pay\/v1\/deals\/(P-[0-9a-f]{12})(\/[a-z-]+)?$/))) throw new AppError(404, 'not_found', 'Manzil topilmadi.');
+    const [, id, act = ''] = m;
+    if (method === 'GET' && (act === '' || act === '/status')) { if (isDemo) pay.reconcile(); return sendJson(res, 200, { deal: pay.view(u, id) }); }
+    if (method !== 'POST') throw new AppError(405, 'method_not_allowed', 'Bu amal qo‘llab-quvvatlanmaydi.');
+    if (act === '/invite') return sendJson(res, 200, { invite: pay.invite(u, id) });
+    if (act === '/accept') return sendJson(res, 200, { deal: pay.accept(u, id, body) });
+    if (act === '/revise') return sendJson(res, 200, { deal: pay.revise(u, id, body) });
+    if (act === '/payment-intent') return sendJson(res, 200, pay.paymentIntent(u, id));
+    if (act === '/delivery') return sendJson(res, 200, { deal: pay.delivery(u, id, body) });
+    if (act === '/confirm-receipt') {
+      // step-up: the buyer re-enters the password before money moves
+      await accounts.verify(s.user, body?.password);
+      return sendJson(res, 200, { deal: pay.confirmReceipt(u, id, body) });
+    }
+    if (act === '/disputes') return sendJson(res, 201, pay.dispute(u, id, body));
+    if (act === '/cancel') return sendJson(res, 200, { deal: pay.cancel(u, id) });
     throw new AppError(404, 'not_found', 'Manzil topilmadi.');
   }
 
@@ -257,6 +309,12 @@ export async function startServer(opt = {}) {
     if (p === '/api/admin/ai/config' && method === 'PUT') { const c = ai.saveConfig(s.userId, body); admin.audit(s.userId, 'ai.config', JSON.stringify(c).slice(0, 200)); return sendJson(res, 200, { config: c, status: ai.status() }); }
     if (p === '/api/admin/ai/config/rollback' && method === 'POST') { const c = ai.rollback(s.userId); admin.audit(s.userId, 'ai.rollback', ''); return sendJson(res, 200, { config: c, status: ai.status() }); }
     if (p === '/api/admin/ai/metrics' && method === 'GET') return sendJson(res, 200, { metrics: ai.metrics() });
+    if (p === '/api/admin/pay/v1/disputes' && method === 'GET') return sendJson(res, 200, { disputes: isDemo ? pay.disputes() : [] });
+    if ((m = p.match(/^\/api\/admin\/pay\/v1\/disputes\/(N-[0-9a-f]{12})\/(propose|approve)$/)) && method === 'POST') {
+      const r = m[2] === 'propose' ? pay.propose(s.userId, m[1], body) : pay.approve(s.userId, m[1], body);
+      admin.audit(s.userId, `pay.dispute.${m[2]}`, m[1], { decision: body?.decision ?? '' });
+      return sendJson(res, 200, r);
+    }
     if (p === '/api/admin/audit' && method === 'GET') return sendJson(res, 200, { audit: admin.auditList() });
     if (p === '/api/admin/errors' && method === 'GET') return sendJson(res, 200, { errors: admin.errors() });
     if (p === '/api/admin/users' && method === 'GET') return sendJson(res, 200, { users: admin.users() });
@@ -333,7 +391,7 @@ export async function startServer(opt = {}) {
   log({ level: 'info', event: 'listening', port, webRoot: path.basename(webRoot) });
   if (publicOrigin) origin = publicOrigin;
   return {
-    port, origin, engine, db, payment, accounts, admin, reputation, ai, dataMode, community,
+    port, origin, engine, db, payment, accounts, admin, reputation, ai, dataMode, community, pay, paySim,
     close: () => new Promise((r) => { clearInterval(cleanup); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
   };
 }
@@ -435,6 +493,16 @@ function checkCsrf(req, expected) {
   const a = Buffer.from(got); const b = Buffer.from(String(expected));
   if (a.length !== b.length || !timingSafeEqual(a, b)) throw new AppError(403, 'csrf_failed', 'Xavfsizlik tokeni mos emas. Sahifani yangilang.');
 }
+/** Raw body for signed partner events (16 KiB cap). @param {http.IncomingMessage} req @returns {Promise<Buffer>} */
+function readRaw(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', (c) => { size += c.length; if (size > 16 * 1024) { reject(new AppError(413, 'too_large', 'So‘rov juda katta.')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
 function readJson(req) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];

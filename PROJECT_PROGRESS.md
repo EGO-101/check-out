@@ -1,12 +1,31 @@
 # PROJECT_PROGRESS — CHECK-OUT MVP 2.0
 
-Yangilangan: 2026-12-18 (Sessiya 1 yakuni). Batafsil reyestr: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
+Yangilangan: 2026-12-18 (Sessiya 2 yakuni). Batafsil reyestr: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
 
 ## Umumiy holat
-Mavjud platforma (web/PWA, API, Risk Engine, OCR, Chrome/Edge MV3, Android overlay, Classic Pay simulyatori) ishlaydi. Sessiya 1 da Paket 1 poydevori va Paket 3 AI Gateway’ning asosiy qismi qurildi. MVP 2.0 talablarining katta qismi (Pay v1, Windows ilovasi, korpus, real qurilma sinovlari) hali bajarilmagan.
+Sessiya 2 da Paket 1 (MVP-003), Paket 4 (MVP-022, MVP-024, admin AI sahifasi) va Paket 5 CHECK-OUT Pay v1 backend yadrosi qurildi. Pay v1 UI, Windows ilovasi, korpus va real qurilma/hamkor sinovlari hali qolgan.
 
-**193 asosiy band:** PASS 10 · PARTIAL 4 · TODO 179 · FAIL 0 · BLOCKED 0. **19 ekran:** PASS 3 · PARTIAL 16.
-Taxminiy umumiy progress (bajarilgan bandlar bo‘yicha): ~6% (PARTIAL yarim hisoblanganda).
+**193 asosiy band:** PASS 41 · PARTIAL 8 · TODO 144 · FAIL 0 · BLOCKED 0 (sessiya 1 oxirida PASS 10 · PARTIAL 4). **19 ekran:** PASS 4 · PARTIAL 15.
+Taxminiy umumiy progress: ~23% (PARTIAL yarim hisoblanganda; (41 + 4) / 193).
+
+## Sessiya 2 tekshiruvlari (Windows 11, Node 26.14.0, Google Chrome)
+| Buyruq | Natija |
+|---|---|
+| npm ci / lint / typecheck / build | OK / 0 muammo / OK / OK |
+| npm test | **149/149** (sessiya boshida 119/119) |
+| npm run test:e2e | 42/42 + yangi spec’lar alohida o‘tdi (yakuniy to‘liq natija NEXT.md da) |
+| npm run audit:coverage | 0 muammo |
+
+## Sessiya 2 da tugallangan (PASS)
+- MVP-003 demo/production ma’lumot chegarasi (+ T38) · MVP-022 shikoyat moderatsiyasi va anti-abuse · MVP-024 hisobni tiklash va maxfiylik markazi
+- MVP-033 bitim shartlari va ikki tomon roziligi · MVP-036 webhook, outbox/inbox, reconciliation · P01–P16, P18–P20, P22, P23, P31–P33, P35
+- Ekranlar: SCR-13 maxfiylik markazi PASS; SCR-09, SCR-14 yaxshilandi (PARTIAL)
+
+## Qisman (PARTIAL)
+- MVP-006 CI (GitHub’da yurish tekshirilmagan) · MVP-010 real AI provider (kalit yo‘q) · MVP-020 adversarial to‘plam · M04
+- M15 / MVP-034 (faqat simulyator), MVP-035 (UI yo‘q), MVP-037 (API bor, UI va apellyatsiya yo‘q)
+
+## Sessiya 1 ma’lumotlari (tarix)
 
 ## Tekshiruvlar (2026-12-18, Linux, Node 22.23.5, Google Chrome)
 | Buyruq | Natija |

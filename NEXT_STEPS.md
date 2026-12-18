@@ -3,26 +3,27 @@
 Asosiy ishchi holat: `CHECK-OUT-Progress/NEXT.md`. Reyestr: `CHECK-OUT-Progress/TRACK.csv`. Audit: `npm run audit:coverage`.
 
 ## Qayerda to‘xtaldi
-Sessiya 1 yakunlandi: Paket 1 (MVP-001/004/005, MVP-006 qisman) va Paket 3 AI Gateway (MVP-007…014, 023) bajarildi. Hammasi GitHub’ga yuklangan.
+Sessiya 2: MVP-003, MVP-022, MVP-024, admin AI sahifasi va Pay v1 backend yadrosi (MVP-033/036 PASS, 034/035/037 PARTIAL) tayyor va lokal commit qilingan. **GitHub’ga push qilinmagan** — joriy `gh` hisobi `EGO-101/check-out` ga yozish huquqiga ega emas (403).
 
 ## Keyingi vazifa (ustuvorlik tartibida)
-1. **MVP-003** demo/production ma’lumot chegarasi testi (`apps/api/services/reputation.js`, `scan.js`).
-2. **MVP-022** shikoyat: dublikat, apellyatsiya, parallel moderatsiya (`apps/api/services/community.js`).
-3. **MVP-024** hisobni tiklash + maxfiylik markazi (AI roziligi sozlamasi, provider ma’lumoti) — `apps/web/app/views/profile.js`.
-4. **Paket 5 / M15 CHECK-OUT Pay v1**: `/api/pay/v1/deals`, ikki alohida hisob, QR taklif, termsHash, webhook imzosi, inbox/outbox, reconciliation (MVP-033…038). Classic `/api/deals` mos qolsin.
-5. **MVP-040** umumiy QuickScan kontrakti (web/extension bir fixture natijasi).
-6. Admin UI: AI metrikasi va konfiguratsiyasi sahifasi (API tayyor).
-7. MVP-028 observability, MVP-029 backup/restore/rollback.
+0. Push: yozish huquqi bor hisob bilan `git push origin main` (lokal commitlar NEXT.md da).
+1. **MVP-038 Pay v1 PWA ekranlari**: taklif yaratish, QR/havola taklif (`#/pay/join/<token>`), rozilik, sandbox “bank ilovasi” handoff, holat/deadline, topshirish, qabul (parol), nizo — `apps/web/app/views/` da yangi `pay.js`; API: `/api/pay/v1/*`.
+2. **MVP-037** operator paneli UI (`apps/web/app/admin.js` → “Bitim nizolari”), nizo apellyatsiyasi, P17/P24/P34 testlari.
+3. **MVP-035** hold expiry ssenariysi testi (P30), P21 (refund javobi yo‘qolishi) alohida testi.
+4. **MVP-040** umumiy QuickScan kontrakti (web/extension bir fixture natijasi).
+5. MVP-028 observability, MVP-029 backup/restore/rollback, MVP-027 accessibility.
+6. MVP-002 karta identifikatori privacy design hujjati.
 
 ## Qaysi fayldan davom etish
-`apps/api/services/community.js` (MVP-022) yoki yangi `apps/api/services/pay/` (M15).
+`apps/api/services/pay/pay.js` (API tayyor) → yangi `apps/web/app/views/pay.js`.
 
 ## Tashqi resurs talab qiladigan ishlar (BLOCKED bo‘lishi mumkin)
-- MVP-010: real AI kaliti (`CHECKOUT_AI_API_KEY`) — jonli kontrakt testi.
-- MVP-015: Google Web Risk yoki boshqa ruxsatli manba kaliti.
-- MVP-025/026: real Android/iPhone va toza Chrome/Edge profilida qo‘lda sinov.
-- MVP-041…045 (M16): Windows 10/11 qurilma, WGC native build, imzolangan installer.
-- MVP-018/019: 1 200 namunali korpus, 2 annotator, mustaqil holdout.
-- MVP-030: 10 kishilik UX sinovi; MVP-031: mustaqil xavfsizlik auditi.
-- MVP-039: hamkor, huquqiy ruxsat va to‘lov kanali (real pul rejimi shu tufayli yopiq).
-- MVP-006: GitHub Actions natijasini ko‘rish (Actions sahifasida), staging + HTTPS.
+- GitHub yozish huquqi (push).
+- MVP-010: real AI kaliti (`CHECKOUT_AI_API_KEY`).
+- MVP-015: Google Web Risk kaliti.
+- MVP-025/026: real Android/iPhone, toza Chrome/Edge profili.
+- MVP-041…045 (M16): Windows 10/11 native build, imzolangan installer.
+- MVP-018/019: 1 200 namunali korpus, 2 annotator.
+- MVP-030 pilot, MVP-031 mustaqil audit.
+- MVP-034/039: ruxsatli to‘lov hamkori sandbox, yozma shartlar — busiz real pul rejimi yopiq.
+- MVP-006: GitHub Actions natijasi, staging + HTTPS.

@@ -28,6 +28,14 @@
   - UI: “Parolni unutdingizmi?” → `#/auth/recover`, hisob sahifasida “Tiklash kodlari” kartasi (uz/ru/en); “Nima yig‘ilmaydi” matni AI roziligini to‘g‘ri aks ettiradi.
   - Testlar: `tests/unit/recovery.test.mjs` (6, tuzatishsiz 6/6 yiqiladi), `tests/e2e/recovery.spec.mjs` (1).
 - **Admin panel → AI** (SCR-14): holat, provider/model/prompt, kill switch, limitlar, oldingi versiyaga qaytarish va 7 kunlik metrika (`/api/admin/ai/*`). E2E: `tests/e2e/admin-ai.spec.mjs`; `tools/e2e.mjs` endi tasodifiy parolli `e2e_moderator` va `e2e_admin` hisoblarini yaratadi.
+- **M15 CHECK-OUT Pay v1 — backend yadrosi (sandbox)** (`apps/api/services/pay/`, `011_pay`):
+  - alohida `pay_*` jadvallar (Classic demo jadvallariga tegilmaydi); summa `amountMinor` butun son, faqat UZS;
+  - MVP-033: sotuvchi taklifi, bir martalik va muddatli taklif havolasi, ikki alohida hisob (bir hisob ikki tomon bo‘lolmaydi), `termsHash` + versiyaga rozilik, shart o‘zgarsa ikkala rozilik bekor, taklif muddati;
+  - MVP-034: `SimPayProvider` — konseptual PaymentProvider porti (intent/getStatus/release/refund/cancelHold/verifyEvent), idempotent kalitlar, HMAC-imzolangan eventlar, `down`/`lost` nosozlik simulyatsiyasi;
+  - MVP-035/036: pul holati faqat provider’dan (imzolangan, dedup qilingan webhook yoki status so‘rovi); outbox yozuvi va holat bitta tranzaksiyada; bitimda bitta yakuniy pul amali (DB partial unique index); javob yo‘qolsa `RECONCILING` va shu kalit bilan tiklash, restartda ham; terminal holat orqaga qaytmaydi; hold oynalarni qoplamasa `REVIEW`; xaridor qabulida parol qayta so‘raladi; nizo chiqimni to‘xtatadi; sotuvchi topshira olmasa band bekor;
+  - MVP-037 (API): `/api/admin/pay/v1/disputes` — taklif va ikkinchi, boshqa admin tasdig‘i, versiya, audit;
+  - production ma’lumot rejimida Pay yopiq (403 `pay_sandbox_only`), real pul rejimi yopiq;
+  - Testlar: `tests/unit/pay.test.mjs` — 10 test, P01–P16, P18–P20, P22, P23, P31–P33, P35.
 
 ## 2026-12-18 — Sessiya 1
 
