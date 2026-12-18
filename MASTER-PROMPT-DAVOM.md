@@ -42,7 +42,9 @@ npm run audit:coverage # kutilgan: 0 muammo
 2. SESSIYA 1 DA BAJARILGAN ISHLAR (2026-12-18)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Oxirgi commit: `f86dcb6`. Hammasi GitHub’ga push qilingan va `C:\Users\User\Desktop\chec-out new` papkasiga saqlangan.
+> Eslatma: bu Sessiya 1 holati. Joriy holat — `PROJECT_PROGRESS.md` va `CHECK-OUT-Progress/NEXT.md` (Sessiya 2 yakuni: `main` = `77ee89a`, hammasi push qilingan, Render demo ishlaydi).
+
+Sessiya 1 oxirgi commiti: `f86dcb6`. Hammasi GitHub’ga push qilingan va `C:\Users\User\Desktop\chec-out new` papkasiga saqlangan.
 
 **PASS (10 ta):**
 

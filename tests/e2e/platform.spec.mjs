@@ -205,17 +205,29 @@ test('[PLAT-E09] demo mode: high-risk scenario runs the real engine and opens th
 
 test('[PLAT-E10] privacy center: privacy mode blurs, history off stops saving, delete clears device', async ({ page, external }) => {
   await open(page, '#/profile/privacy');
-  await page.getByRole('switch', { name: /Tekshiruv tarixini saqlash/ }).uncheck();
-  await page.getByRole('switch', { name: /Privacy Mode/ }).check();
+  // Stabilised: the shell re-renders once api.init() settles; interact only after the network is idle,
+  // and assert outcomes (switch state, stored prefs) rather than transient UI such as the 3.3 s toast.
+  await page.waitForLoadState('networkidle');
+  const history = page.getByRole('switch', { name: /Tekshiruv tarixini saqlash/ });
+  const privacy = page.getByRole('switch', { name: /Privacy Mode/ });
+  await history.uncheck();
+  await expect(history).not.toBeChecked();
+  await privacy.check();
+  await expect(privacy).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-privacy', 'on');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('checkout.prefs.v2') || '{}').saveHistory)).toBe(false);
   await page.goto('/#/scan/phone');
   await page.getByLabel('Telefon raqami').fill('+998 90 123 45 67');
   await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
   await expect(page.getByText('Tarix o‘chirilgan — natija saqlanmadi')).toBeVisible();
   await page.goto('/#/profile/privacy');
   await page.getByRole('button', { name: 'Barcha ma’lumotlarni o‘chirish' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Barcha ma’lumotlarni o‘chirish' }).click();
-  await expect(page.getByText('Ma’lumotlar o‘chirildi')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('checkout.history.v2'))).toBeNull();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Barcha ma’lumotlarni o‘chirish' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('checkout.history.v2'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('checkout.prefs.v2') || '{}').privacyMode ?? false)).toBe(false);
+  await expect(page.locator('html')).toHaveAttribute('data-privacy', 'off');
   expect(external.errors).toEqual([]);
 });

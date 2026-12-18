@@ -1,5 +1,13 @@
 # CHANGELOG — CHECK-OUT MVP 2.0
 
+## 2026-12-18 — Sessiya 3
+
+### 0-bosqich
+- `PLAT-E10` barqarorlashtirildi: interaktivlik `networkidle` dan keyin, natija o‘tkinchi 3,3 s toast o‘rniga switch holati va `localStorage` orqali tekshiriladi (20× parallel yugurishda 20/20).
+- TRACK: `T12–T14`, `T16–T19`, `T21–T23`, `T25`, `T28–T31`, `T44` aniq test ID va dalil bilan PASS (`CHECK-OUT-Progress/evidence/SESSION3/unit-T-items.txt`); `T20` (OCR ichidagi injection) va `T41` (prompt versiyasi rollback) qamrovi yo‘qligi uchun TODO qoldi. `P13` PARTIAL ga tushirildi (UI MVP-038 bilan).
+- Testlar: `T18` (observationdagi uydirma manba rad etiladi) va `T25` (umumiy kunlik limit, egress 0) tekshiruvlari qo‘shildi.
+- Hujjatlar `77ee89a` holatiga moslandi (eski push 403 eslatmasi olib tashlandi).
+
 ## 2026-12-18 — Sessiya 2
 
 ### Qo‘shildi

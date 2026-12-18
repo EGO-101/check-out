@@ -53,6 +53,10 @@ test('[MVP-011] response: extra fields, bad enums and invented evidence are reje
   assert.equal(validateResponse({ ...base, riskLevel: 'low' }, req).ok, false, 'model may not set a level');
   assert.equal(validateResponse({ ...base, observations: [{ type: 'urgency', strength: 'extreme', evidenceIds: ['s1'], explanation: '' }] }, req).ok, false);
   assert.equal(validateResponse({ ...base, suggestedActionIds: ['send_money_now'] }, req).ok, false, 'action outside catalogue');
+  // T18: an invented source (or any field outside the schema) on an observation is refused.
+  const withSource = validateResponse({ ...base, observations: [{ type: 'urgency', strength: 'strong', evidenceIds: ['s1'], explanation: 'ok', source: 'https://bank.example/official-blacklist' }] }, req);
+  assert.ok(!withSource.ok || withSource.value.observations.length === 0, 'observation with an invented source is not accepted');
+  assert.equal(validateResponse({ ...base, sources: ['police_database'] }, req).ok, false, 'top-level invented sources refused');
   const v = validateResponse({ ...base, observations: [{ type: 'urgency', strength: 'strong', evidenceIds: ['s1'], explanation: 'ok' }, { type: 'contradiction', strength: 'strong', evidenceIds: ['s9'], explanation: 'x' }] }, req);
   assert.equal(v.ok, true);
   assert.equal(v.value.observations.length, 1);
@@ -171,7 +175,16 @@ test('[MVP-023] admin kill switch, roles, rollback, metrics; quota → 429 with 
   const q = await u.call('POST', '/api/ai/analyse', { consent: true, request: reqFor('Hozir avans tashlang') });
   assert.equal(q.status, 429); assert.equal(q.body.code, 'ai_quota'); assert.ok(Number(q.headers.get('retry-after')) > 0);
   assert.equal((await adm.call('PUT', '/api/admin/ai/config', { timeoutMs: 5 })).status, 422, 'limits validated');
-  await adm.call('PUT', '/api/admin/ai/config', { userDailyLimit: 30 });
+  // T25: the global cap stops everyone (a fresh user with quota left) and spends nothing more.
+  const fresh = client();
+  await fresh.call('POST', '/api/auth/register', { login: 'ai_fresh', password: 'parol12345' });
+  const used = srv.db.prepare("SELECT COUNT(*) AS n FROM ai_runs WHERE status <> 'blocked'").get().n;
+  await adm.call('PUT', '/api/admin/ai/config', { userDailyLimit: 30, globalDailyLimit: Number(used) });
+  const before = provider.calls;
+  const g = await fresh.call('POST', '/api/ai/analyse', { consent: true, request: reqFor('Hozir avans tashlang') });
+  assert.equal(g.status, 429); assert.equal(g.body.code, 'ai_quota');
+  assert.equal(provider.calls, before, 'global cap → egress 0');
+  await adm.call('PUT', '/api/admin/ai/config', { userDailyLimit: 30, globalDailyLimit: 2000 });
 });
 
 test('[MVP-020] prompt injection inside chat is data: model output still validated, cannot add level or links', async () => {
