@@ -19,6 +19,7 @@ export const state = {
   serverUp: true,
   /** @type {Record<string, any>} */ rules: {},
   sources: { demo: true, community: true },
+  /** MVP-003: 'production' hides every demo entry point. @type {'demo'|'production'} */ dataMode: 'demo',
   unread: 0,
 };
 const listeners = new Set();
@@ -49,11 +50,12 @@ export async function call(method, path, body) {
 export async function init() {
   const [me, cfg] = await Promise.allSettled([call('GET', '/api/auth/me'), call('GET', '/api/config')]);
   if (me.status === 'fulfilled') state.user = me.value.user;
-  if (cfg.status === 'fulfilled') { state.rules = cfg.value.rules || {}; state.sources = cfg.value.sources || state.sources; }
+  if (cfg.status === 'fulfilled') { state.rules = cfg.value.rules || {}; state.sources = cfg.value.sources || state.sources; state.dataMode = cfg.value.dataMode === 'production' ? 'production' : 'demo'; }
   if (state.user) refreshUnread();
   emit();
 }
 export const signedIn = () => !!state.user;
+export const demoMode = () => state.dataMode === 'demo';
 export const isStaff = () => ['moderator', 'admin'].includes(state.user?.role || '');
 
 // ---- auth

@@ -44,6 +44,11 @@ async function syntheticShot(text) {
 }
 
 export async function renderDemo() {
+  if (!api.demoMode()) {
+    return h('section', { class: 'view', 'aria-labelledby': 'demo-h' },
+      h('div', { class: 'view-head' }, h('h1', { id: 'demo-h' }, t('demo.title'))),
+      h('p', { class: 'banner' }, ico('info'), t('demo.disabled')));
+  }
   const stage = h('div', { class: 'stack' });
   const cards = h('section', { class: 'glass card stack' }, h('h2', null, t('demo.cards')), h('p', { class: 'small muted' }, t('demo.cards.d')),
     h('ul', { class: 'list' }, ...DEMO_CARDS.map((c) => h('li', { class: 'item' }, h('div', { class: 'item-main' }, h('strong', { class: 'num' }, c.number), h('span', null, t(c.label))), h('span', { class: 'demo-tag' }, 'DEMO')))));

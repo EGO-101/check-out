@@ -20,6 +20,7 @@ import { ScanService } from './services/scan.js';
 import { AiAnalysis } from './services/ai-analysis.js';
 import { MockProvider } from './services/ai-providers/mock.js';
 import { providerFromEnv } from './services/ai-providers/hosted.js';
+import { resolveDataMode, sealDataMode } from './services/data-mode.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -38,7 +39,7 @@ MIME['.mp4'] = 'video/mp4';
 MIME['.woff2'] = 'font/woff2';
 
 /**
- * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, requireStaffMfa?:boolean, allowPublic?:boolean, publicOrigin?:string}} [opt]
+ * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, requireStaffMfa?:boolean, allowPublic?:boolean, publicOrigin?:string, dataMode?:'demo'|'production'}} [opt]
  */
 export async function startServer(opt = {}) {
   const host = opt.host ?? process.env.CHECKOUT_HOST ?? '127.0.0.1';
@@ -50,21 +51,25 @@ export async function startServer(opt = {}) {
   if (process.env.CHECKOUT_PAYMENT_PROVIDER && process.env.CHECKOUT_PAYMENT_PROVIDER !== 'simulator') {
     throw new Error('Real to‘lov provayderi yopiq (NO-GO). Faqat simulator ishlaydi.');
   }
+  // MVP-003: demo and production data never share a file (see services/data-mode.js).
+  const dataMode = resolveDataMode(opt.dataMode);
+  const isDemo = dataMode === 'demo';
   const dataDir = opt.dataDir ?? path.join(here, '..', '..', '.data');
   fs.mkdirSync(dataDir, { recursive: true });
   const webRoot = opt.webRoot ?? resolveWebRoot();
   const log = opt.log ?? ((e) => { if (!opt.quiet) safeLog(e); });
   const db = openDb(path.join(dataDir, 'checkout.db'));
+  try { sealDataMode(db, dataMode); } catch (e) { db.close(); throw e; }
   const telegram = new TelegramAdapter(db);
   const payment = new PaymentAdapter(path.join(dataDir, 'sim-partner.db'));
   const engine = new Engine({ db, telegram, payment, log, realNow: opt.realNow });
   const accounts = new Accounts(db, { secure: publicOrigin.startsWith('https://'), dataDir });
   // MVP-004: staff need an MFA-verified session. On by default for public deployments; opt-in locally.
   const requireStaffMfa = opt.requireStaffMfa ?? (allowPublic || process.env.CHECKOUT_REQUIRE_STAFF_MFA === '1');
-  const reputation = new Reputation(db);
-  const history = new History(db);
+  const reputation = new Reputation(db, { mode: dataMode });
+  const history = new History(db, { mode: dataMode });
   const community = new Community(db);
-  const admin = new Admin(db);
+  const admin = new Admin(db, { mode: dataMode });
   const scans = new ScanService({ reputation, admin });
   // AI provider: explicit option (tests) → env (real provider) → mock only when CHECKOUT_AI_PROVIDER=mock → none (LOCAL mode).
   const aiProvider = opt.aiProvider !== undefined ? opt.aiProvider : (providerFromEnv() ?? (process.env.CHECKOUT_AI_PROVIDER === 'mock' ? new MockProvider() : null));
@@ -116,7 +121,7 @@ export async function startServer(opt = {}) {
     const url = new URL(req.url || '/', 'http://local');
     const p = url.pathname;
     if (!p.startsWith('/api/')) return serveStatic(res, webRoot, p);
-    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: true, version: '1.0.0', uptimeS: Math.round(process.uptime()) });
+    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: isDemo, dataMode, version: '1.0.0', uptimeS: Math.round(process.uptime()) });
     const wait = limiter.take(req.socket.remoteAddress || 'local');
     if (wait > 0) {
       res.setHeader('Retry-After', String(wait));
@@ -131,6 +136,8 @@ export async function startServer(opt = {}) {
     if (p.startsWith('/api/auth/') || p.startsWith('/api/me')) return handleAccount(req, res, p, method, body, url);
     if (p.startsWith('/api/admin/')) return handleAdmin(req, res, p, method, body, url);
     if (PLATFORM_ROUTES.has(p)) return handlePlatform(req, res, p, method, body);
+    // MVP-003: the Classic simulator (demo sessions, sample deals) is a demo-only namespace.
+    if (!isDemo) throw new AppError(403, 'demo_disabled', 'Bu muhitda demo va Classic simulyator o‘chirilgan.');
 
     if (p === '/api/demo/session' && method === 'POST') {
       const s = engine.createSession();
@@ -183,7 +190,7 @@ export async function startServer(opt = {}) {
   /** Public platform routes: work without an account. Mutations are guarded by the Origin check. */
   async function handlePlatform(req, res, p, method, body) {
     if (p === '/api/config' && method === 'GET') {
-      return sendJson(res, 200, { rules: admin.ruleConfig(), sources: { demo: admin.integrationEnabled('demo_fixtures'), community: admin.integrationEnabled('community_reports') }, version: '1.0.0', demo: true });
+      return sendJson(res, 200, { rules: admin.ruleConfig(), sources: { demo: admin.integrationEnabled('demo_fixtures'), community: admin.integrationEnabled('community_reports') }, version: '1.0.0', demo: isDemo, dataMode });
     }
     if (p === '/api/scan' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { result: await scans.run(body) }); }
     if (p === '/api/reputation' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { results: await scans.lookup(body?.items) }); }
@@ -312,7 +319,7 @@ export async function startServer(opt = {}) {
   log({ level: 'info', event: 'listening', port, webRoot: path.basename(webRoot) });
   if (publicOrigin) origin = publicOrigin;
   return {
-    port, origin, engine, db, payment, accounts, admin, reputation, ai,
+    port, origin, engine, db, payment, accounts, admin, reputation, ai, dataMode,
     close: () => new Promise((r) => { clearInterval(cleanup); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
   };
 }

@@ -5,6 +5,7 @@ export default {
   'brand.team': 'PARADOX CORE · Three Minds. One Core.',
   'demo.badge': 'Demo data',
   'demo.notice': 'Demo mode: every record is synthetic. No connection to real cards, banks or government databases.',
+  'demo.disabled': 'Demo mode is off in this environment: synthetic records never mix with real checks.',
 
   'nav.home': 'Home', 'nav.scan': 'Scan', 'nav.history': 'History', 'nav.alerts': 'Alerts', 'nav.profile': 'Profile',
   'nav.main': 'Main sections',

@@ -52,7 +52,7 @@ export async function renderHome() {
           recent),
         h('div', { class: 'grid-2' },
           h('a', { class: 'glass promo', href: '#/sessions' }, h('span', { class: 'q-ico' }, ico('folder')), h('div', null, h('strong', null, t('home.session')), h('p', { class: 'small muted' }, t('home.session.hint')))),
-          h('a', { class: 'glass promo', href: '#/demo' }, h('span', { class: 'q-ico' }, ico('play')), h('div', null, h('strong', null, t('home.demo')), h('p', { class: 'small muted' }, t('home.demo.hint')))))),
+          !api.demoMode() ? null : h('a', { class: 'glass promo', href: '#/demo' }, h('span', { class: 'q-ico' }, ico('play')), h('div', null, h('strong', null, t('home.demo')), h('p', { class: 'small muted' }, t('home.demo.hint')))))),
       h('div', { class: 'stack' },
         h('section', { class: 'section', 'aria-labelledby': 'al-h' },
           h('div', { class: 'section-head' }, h('h2', { id: 'al-h' }, t('home.alerts')), h('a', { href: '#/alerts' }, t('home.all'))),

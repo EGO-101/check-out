@@ -285,6 +285,17 @@ ALTER TABLE users ADD COLUMN mfaLastStep INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE user_sessions ADD COLUMN mfa INTEGER NOT NULL DEFAULT 0;
 `,
   },
+  {
+    // MVP-003: the data mode (demo | production) is sealed here on first start.
+    id: '008_app_meta',
+    sql: `
+CREATE TABLE app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /**

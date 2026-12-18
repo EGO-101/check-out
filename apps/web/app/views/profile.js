@@ -25,10 +25,10 @@ export async function renderProfile() {
     link('#/profile/privacy', 'lock', t('profile.privacy')),
     u ? link('#/profile/account', 'settings', t('profile.account')) : null,
     link('#/report', 'flag', t('report.title')),
-    link('#/demo', 'play', t('profile.demo')),
+    api.demoMode() ? link('#/demo', 'play', t('profile.demo')) : null,
     link('#/about', 'info', t('profile.about')),
     api.isStaff() ? h('a', { class: 'item', href: '/admin.html' }, ico('shield'), h('div', { class: 'item-main' }, h('strong', null, t('profile.admin'))), ico('chevron')) : null,
-    h('a', { class: 'item', href: '/classic.html' }, ico('scan'), h('div', { class: 'item-main' }, h('strong', null, t('profile.classic'))), ico('chevron')),
+    api.demoMode() ? h('a', { class: 'item', href: '/classic.html' }, ico('scan'), h('div', { class: 'item-main' }, h('strong', null, t('profile.classic'))), ico('chevron')) : null,
   ].filter(Boolean);
   const langs = h('div', { class: 'seg', role: 'group', 'aria-label': t('top.lang') }, ...LANGS.map((l) => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { applyPrefs({ lang: l }, true); rerender(); } }, t(`lang.${l}`))));
   return h('section', { class: 'view', 'aria-labelledby': 'p-h' },

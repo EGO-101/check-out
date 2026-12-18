@@ -1,5 +1,16 @@
 # CHANGELOG — CHECK-OUT MVP 2.0
 
+## 2026-12-18 — Sessiya 2
+
+### Qo‘shildi
+- **MVP-003 demo/production ma’lumot chegarasi** (`apps/api/services/data-mode.js`): `CHECKOUT_DATA_MODE=demo|production` (standart `demo`, noto‘g‘ri qiymatda server to‘xtaydi).
+  - Rejim `008_app_meta` migratsiyasidagi `app_meta.data_mode` ga muhrlanadi: demo bazasi production’da ochilmaydi va aksincha; muhrsiz eski baza production’da faqat demo ma’lumotsiz bo‘lsa qabul qilinadi.
+  - Production’da DemoFixtures yuklanmaydi, o‘qilmaydi (qo‘lda qo‘yilgan qator ham), qo‘shib/yoqib bo‘lmaydi (409 `demo_disabled`); `demo` belgili tarix yozuvi 422 `demo_in_production`; `/api/demo/*` va Classic bitimlar 403.
+  - `/api/health` va `/api/config` `dataMode` qaytaradi; web ilova production’da demo kirishlarini yashiradi, `#/demo` yopiqligini aytadi (uz/ru/en).
+  - Testlar: `tests/unit/data-mode.test.mjs` (6), `tests/e2e/data-mode.spec.mjs` (2). Tuzatishsiz 2 test yiqiladi (`CHECK-OUT-Progress/evidence/MVP-003/before-fix.txt`).
+- `tools/e2e.mjs` endi production rejimidagi ikkinchi serverni ham ko‘taradi (`PROD_BASE_URL`).
+- Dockerfile va `.env.example`: `CHECKOUT_DATA_MODE`; `docs/DEPLOY.md` — rejimlar jadvali.
+
 ## 2026-12-18 — Sessiya 1
 
 ### Tuzatildi

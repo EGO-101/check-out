@@ -1,0 +1,52 @@
+✔ [MVP-003][T38] demo mode labels fixture hits as DEMO (control) (256.6139ms)
+✖ [MVP-003][T38] production: no demo source in scan, card, username or reputation results (128.3252ms)
+✖ [MVP-003] production: admin cannot enable or add demo data; demo history and Classic demo routes refused (396.8485ms)
+✔ [MVP-003] the data file is sealed: a demo DB never opens in production and vice versa (218.2183ms)
+✔ [MVP-003] legacy DB without a seal: production refuses it when it holds demo data, accepts it when empty (109.015ms)
+✔ [MVP-003] data mode must be explicit and valid; default is demo (2.9855ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1583.9639
+
+✖ failing tests:
+
+test at tests\unit\data-mode.test.mjs:51:1
+✖ [MVP-003][T38] production: no demo source in scan, card, username or reputation results (128.3252ms)
+  AssertionError [ERR_ASSERTION]: nothing seeded
+  
+  9 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/data-mode.test.mjs:60:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\data-mode.test.mjs:72:1
+✖ [MVP-003] production: admin cannot enable or add demo data; demo history and Classic demo routes refused (396.8485ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/User/Desktop/chec-out%20new/tests/unit/data-mode.test.mjs:84:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

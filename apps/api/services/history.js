@@ -22,11 +22,13 @@ export function safeSummary(s) {
 }
 
 export class History {
-  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number}} [opt] */
-  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; }
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number, mode?:'demo'|'production'}} [opt] */
+  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.mode = opt.mode ?? 'demo'; }
 
   /** @param {string} userId @param {any} b */
   add(userId, b) {
+    // MVP-003: a demo-flagged result never lands in a production account history.
+    if (b?.demo && this.mode !== 'demo') throw new AppError(422, 'demo_in_production', 'demo');
     const kind = String(b?.kind ?? '');
     const level = String(b?.level ?? '');
     if (!SCAN_KINDS.includes(kind)) throw new AppError(422, 'kind_invalid', 'kind');

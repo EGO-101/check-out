@@ -1,0 +1,14 @@
+✔ [MVP-003][T38] demo mode labels fixture hits as DEMO (control) (160.5086ms)
+✔ [MVP-003][T38] production: no demo source in scan, card, username or reputation results (87.0816ms)
+✔ [MVP-003] production: admin cannot enable or add demo data; demo history and Classic demo routes refused (242.9227ms)
+✔ [MVP-003] the data file is sealed: a demo DB never opens in production and vice versa (147.0458ms)
+✔ [MVP-003] legacy DB without a seal: production refuses it when it holds demo data, accepts it when empty (87.6028ms)
+✔ [MVP-003] data mode must be explicit and valid; default is demo (0.8846ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 953.13

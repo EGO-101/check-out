@@ -38,6 +38,15 @@ docker run -d -p 5178:5178 -v checkout-data:/app/.data -e CHECKOUT_PUBLIC_ORIGIN
 
 Konteyner `0.0.0.0` da tinglaydi (`CHECKOUT_ALLOW_PUBLIC=1` image ichida). `CHECKOUT_PUBLIC_ORIGIN` — brauzer ko‘radigan aniq manzil: Origin tekshiruvi undan olinadi, `https://` bo‘lsa cookie `Secure` bo‘ladi.
 
+## Demo va production ma’lumot rejimi (MVP-003)
+
+| `CHECKOUT_DATA_MODE` | Nima bo‘ladi |
+|---|---|
+| `demo` (standart) | Sun’iy DemoFixtures, `/api/demo/*` va Classic simulyator ishlaydi; demo natijalar doim `DEMO` belgisi bilan. |
+| `production` | Demo fixture yuklanmaydi, o‘qilmaydi va qo‘shib bo‘lmaydi; `demo` belgili tarix yozuvi rad etiladi (422); `/api/demo/*` va Classic bitimlar 403 `demo_disabled`; web ilovada demo kirishlari yashiriladi. |
+
+Rejim birinchi ishga tushishda bazaga (`app_meta.data_mode`) muhrlanadi. Demo bazasi production’da ochilmaydi va aksincha — server xato bilan to‘xtaydi. Muhrsiz eski baza production’da faqat unda demo ma’lumot bo‘lmasa qabul qilinadi. Shuning uchun har rejim uchun alohida `.data` papkasi (Docker’da alohida volume) ishlating. Noto‘g‘ri qiymat (masalan `prod`) bilan server ishga tushmaydi.
+
 ## Production tavsiyalari
 
 - Oldiga HTTPS reverse proxy qo‘ying (Caddy/Nginx). Proksi `X-Forwarded-*` ni o‘zgartirmasa ham bo‘ladi: server Origin’ni `CHECKOUT_PUBLIC_ORIGIN` bilan solishtiradi.

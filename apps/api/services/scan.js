@@ -16,7 +16,8 @@ export class ScanService {
 
   /** Reputation filtered by which sources the admin has enabled. */
   repFn() {
-    const demoOn = this.admin.integrationEnabled('demo_fixtures');
+    // MVP-003: the admin toggle can only narrow sources; production has no demo source at all.
+    const demoOn = this.reputation.demoAllowed && this.admin.integrationEnabled('demo_fixtures');
     const commOn = this.admin.integrationEnabled('community_reports');
     return async (/** @type {any[]} */ items) => this.reputation.lookup(items).map((r) => ({
       ...r, matches: r.matches.filter((m) => (m.source === 'demo' ? demoOn : commOn)),

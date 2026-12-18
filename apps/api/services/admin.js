@@ -21,8 +21,8 @@ export const ADAPTERS = Object.freeze([
 ]);
 
 export class Admin {
-  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number, env?:Record<string,string|undefined>}} [opt] */
-  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.env = opt.env ?? process.env; }
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number, env?:Record<string,string|undefined>, mode?:'demo'|'production'}} [opt] */
+  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.env = opt.env ?? process.env; this.mode = opt.mode ?? 'demo'; }
 
   /** @param {string|null} actorId @param {string} action @param {string} [target] @param {any} [detail] */
   audit(actorId, action, target = '', detail = '') {
@@ -57,7 +57,8 @@ export class Admin {
       reports: Object.fromEntries(['pending', 'approved', 'rejected'].map((s) => [s, one('SELECT COUNT(*) AS n FROM reports WHERE status = ?', s)])),
       sessions: one('SELECT COUNT(*) AS n FROM purchase_sessions'),
       errors24h: one('SELECT COUNT(*) AS n FROM error_logs WHERE at >= ?', this.now() - 86400_000),
-      fixtures: one('SELECT COUNT(*) AS n FROM demo_fixtures'),
+      fixtures: this.mode === 'demo' ? one('SELECT COUNT(*) AS n FROM demo_fixtures') : 0,
+      dataMode: this.mode,
     };
   }
 
@@ -87,8 +88,9 @@ export class Admin {
   integrations() {
     const rows = Object.fromEntries(this.db.prepare('SELECT * FROM integrations').all().map((r) => [String(r.id), r]));
     return ADAPTERS.map((a) => {
-      const configured = a.env === null ? true : !!this.env[a.env];
-      const enabled = a.kind === 'local' ? (rows[a.id] ? !!rows[a.id].enabled : true) : !!rows[a.id]?.enabled && configured;
+      // MVP-003: the demo source does not exist in production, whatever the stored toggle says.
+      const configured = a.id === 'demo_fixtures' && this.mode !== 'demo' ? false : a.env === null ? true : !!this.env[a.env];
+      const enabled = !configured ? false : a.kind === 'local' ? (rows[a.id] ? !!rows[a.id].enabled : true) : !!rows[a.id]?.enabled;
       return { id: a.id, kind: a.kind, env: a.env, configured, enabled, note: a.note };
     });
   }
@@ -97,6 +99,7 @@ export class Admin {
     const a = ADAPTERS.find((x) => x.id === id);
     if (!a) throw new AppError(404, 'integration_not_found', 'integration');
     const want = b?.enabled === true;
+    if (want && a.id === 'demo_fixtures' && this.mode !== 'demo') throw new AppError(409, 'demo_disabled', 'demo');
     if (want && a.env && !this.env[a.env]) throw new AppError(409, 'integration_not_configured', a.env);
     if (want && a.kind === 'official') throw new AppError(409, 'integration_requires_agreement', 'official');
     this.db.prepare('INSERT INTO integrations (id, enabled, updatedAt, updatedBy) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled, updatedAt=excluded.updatedAt, updatedBy=excluded.updatedBy').run(id, want ? 1 : 0, this.now(), actorId);

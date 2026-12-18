@@ -12,7 +12,9 @@ ENV NODE_ENV=production \
     PORT=5178 \
     CHECKOUT_HOST=0.0.0.0 \
     CHECKOUT_ALLOW_PUBLIC=1 \
-    CHECKOUT_PAYMENT_PROVIDER=simulator
+    CHECKOUT_PAYMENT_PROVIDER=simulator     CHECKOUT_DATA_MODE=demo
+# MVP-003: demo (synthetic fixtures + Classic simulator) or production (no demo data at all).
+# The mode is sealed into /app/.data on first start; use a separate volume per mode.
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules/tldts ./node_modules/tldts
 COPY --from=build /app/apps ./apps

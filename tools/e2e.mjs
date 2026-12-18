@@ -21,6 +21,10 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e '));
 // AI DEMO mode with the deterministic mock provider: no external network in E2E.
 const srv = await startServer({ port: 0, dataDir, quiet: true, aiProvider: new MockProvider() });
 process.env.BASE_URL = srv.origin;
+// MVP-003: a second server in production data mode, on its own data directory.
+const prodDir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout e2e prod '));
+const prod = await startServer({ port: 0, dataDir: prodDir, quiet: true, dataMode: 'production' });
+process.env.PROD_BASE_URL = prod.origin;
 // async spawn: the in-process server must keep serving while Playwright runs
 const cli = path.join(root, 'node_modules', '@playwright', 'test', 'cli.js');
 const code = await new Promise((resolve) => {
@@ -28,5 +32,7 @@ const code = await new Promise((resolve) => {
   child.on('exit', (c) => resolve(c ?? 1));
 });
 await srv.close();
+await prod.close();
 fs.rmSync(dataDir, { recursive: true, force: true });
+fs.rmSync(prodDir, { recursive: true, force: true });
 process.exit(code);
