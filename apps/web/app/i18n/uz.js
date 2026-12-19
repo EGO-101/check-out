@@ -327,6 +327,7 @@ export default {
   'scan.message.note': 'Xabar shu qurilmada tahlil qilinadi va serverga yuborilmaydi. Matndagi buyruqlar bajarilmaydi.',
   'scan.seller.name': 'Sotuvchi ismi yoki do‘kon nomi', 'scan.seller.username': 'Telegram nomi', 'scan.seller.phone': 'Telefon', 'scan.seller.link': 'Sayt yoki e’lon havolasi', 'scan.seller.card': 'Karta raqami', 'scan.seller.note': 'Sotuvchi yozgan gaplar (ixtiyoriy)',
   'scan.seller.hint': 'Bilganingizni kiriting. Kamida bitta maydon kerak.',
+  'scan.shot.read': "Matnni o‘qish", 'scan.shot.preview': "Tanlangan rasm", 'scan.shot.rotl': "Chapga burish", 'scan.shot.rotr': "O‘ngga burish", 'scan.shot.enhance': "Sifatni yaxshilash (kontrast, tungi mavzu, kattalashtirish)", 'scan.shot.flags': "Muhim qiymatlarni rasm bilan solishtirib tasdiqlang", 'scan.shot.q.dark': "Rasm juda qorong‘i — yorug‘roq skrinshot natijani yaxshilaydi.", 'scan.shot.q.bright': "Rasm juda och (yaltirash) — matn o‘chib ketgan bo‘lishi mumkin.", 'scan.shot.q.low_contrast': "Kontrast past — harflar fondan zo‘rg‘a ajraladi.", 'scan.shot.q.blurry': "Rasm xira — raqamlar noto‘g‘ri o‘qilishi mumkin.", 'scan.shot.q.small': "Rasm kichik — kattalashtirib o‘qiladi, lekin xato ehtimoli yuqori.", 'scan.shot.why.son': "raqam", 'scan.shot.why.foiz': "foiz", 'scan.shot.why.nom': "@nom", 'scan.shot.why.havola': "havola", 'scan.shot.why.noaniq': "OCR ishonchsiz",
   'scan.shot.pick': 'Skrinshot tanlash',
   'scan.shot.hint': 'PNG, JPEG yoki WebP, 8 MB gacha. Rasm shu qurilmada o‘qiladi.',
   'scan.shot.reading': 'Rasmdagi matn o‘qilmoqda… {p}%',

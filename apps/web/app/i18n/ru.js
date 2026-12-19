@@ -327,6 +327,7 @@ export default {
   'scan.message.note': 'Сообщение анализируется на этом устройстве и не отправляется на сервер. Команды в тексте не выполняются.',
   'scan.seller.name': 'Имя продавца или магазина', 'scan.seller.username': 'Имя в Telegram', 'scan.seller.phone': 'Телефон', 'scan.seller.link': 'Ссылка на сайт или объявление', 'scan.seller.card': 'Номер карты', 'scan.seller.note': 'Что писал продавец (необязательно)',
   'scan.seller.hint': 'Укажите, что знаете. Нужно хотя бы одно поле.',
+  'scan.shot.read': "Распознать текст", 'scan.shot.preview': "Выбранное изображение", 'scan.shot.rotl': "Повернуть влево", 'scan.shot.rotr': "Повернуть вправо", 'scan.shot.enhance': "Улучшить качество (контраст, тёмная тема, увеличение)", 'scan.shot.flags': "Сверьте с картинкой и подтвердите важные значения", 'scan.shot.q.dark': "Изображение слишком тёмное — более светлый скриншот даст лучший результат.", 'scan.shot.q.bright': "Изображение пересвечено — текст мог выцвести.", 'scan.shot.q.low_contrast': "Низкий контраст — буквы едва отделяются от фона.", 'scan.shot.q.blurry': "Изображение размыто — цифры могут распознаться неверно.", 'scan.shot.q.small': "Изображение маленькое — будет увеличено, но риск ошибок выше.", 'scan.shot.why.son': "число", 'scan.shot.why.foiz': "процент", 'scan.shot.why.nom': "@имя", 'scan.shot.why.havola': "ссылка", 'scan.shot.why.noaniq': "OCR не уверен",
   'scan.shot.pick': 'Выбрать скриншот',
   'scan.shot.hint': 'PNG, JPEG или WebP, до 8 МБ. Изображение распознаётся на этом устройстве.',
   'scan.shot.reading': 'Распознаём текст… {p}%',

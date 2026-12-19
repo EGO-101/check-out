@@ -327,6 +327,7 @@ export default {
   'scan.message.note': 'The message is analysed on this device and never sent to the server. Instructions inside the text are not followed.',
   'scan.seller.name': 'Seller or shop name', 'scan.seller.username': 'Telegram name', 'scan.seller.phone': 'Phone', 'scan.seller.link': 'Website or listing link', 'scan.seller.card': 'Card number', 'scan.seller.note': 'What the seller wrote (optional)',
   'scan.seller.hint': 'Enter what you know. At least one field is needed.',
+  'scan.shot.read': "Read text", 'scan.shot.preview': "Selected image", 'scan.shot.rotl': "Rotate left", 'scan.shot.rotr': "Rotate right", 'scan.shot.enhance': "Improve quality (contrast, dark theme, upscale)", 'scan.shot.flags': "Compare with the image and confirm the important values", 'scan.shot.q.dark': "The image is very dark — a brighter screenshot gives better results.", 'scan.shot.q.bright': "The image is washed out — text may have faded.", 'scan.shot.q.low_contrast': "Low contrast — letters barely stand out from the background.", 'scan.shot.q.blurry': "The image is blurry — digits may be misread.", 'scan.shot.q.small': "The image is small — it will be enlarged, but errors are more likely.", 'scan.shot.why.son': "number", 'scan.shot.why.foiz': "percent", 'scan.shot.why.nom': "@name", 'scan.shot.why.havola': "link", 'scan.shot.why.noaniq': "OCR unsure",
   'scan.shot.pick': 'Choose a screenshot',
   'scan.shot.hint': 'PNG, JPEG or WebP, up to 8 MB. The image is read on this device.',
   'scan.shot.reading': 'Reading text from the image… {p}%',

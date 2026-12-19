@@ -2,6 +2,12 @@
 
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
+### MVP-017 — OCR tasdiqlash va preprocess (PASS), M03 (PARTIAL)
+- `packages/ocr/preprocess.js`: sifat bahosi (qorong‘i/yaltirash/past kontrast/xira/kichik), kulrang + kontrast, tungi mavzu invert, chorak burilish, kattalashtirish.
+- Skrinshot oqimi: oldindan ko‘rish, sifat ogohlantirishlari, burish, «Sifatni yaxshilash», keyin OCR; har bir raqam/foiz/@nom/havola/ishonchsiz so‘z tasdiqlanmaguncha tahlil yopiq.
+- Sintetik to‘plam (7 variant, real lokal dvigatel): aylangan rasm 0 → 0.92, tungi mavzu 0.83 → 0.90, past kontrast va kichik rasm 0.83 → 0.92; buzilgan PNG rad etiladi.
+- Topilma: lokal model `%` va `@` ni noto‘g‘ri o‘qiydi — tasdiqlash bosqichi himoya qiladi; M03 da ochiq.
+
 ### MVP-021 — Sessiya Intelligence (PASS), T27 (PASS), M08 (PARTIAL)
 - Shaxs nomuvofiqligi: bir xarid sessiyasida turli telefon (`intel_phone_mismatch`) yoki Telegram akkaunt (`intel_user_mismatch`) — medium signal, niqoblangan dalil bilan; xabar ichidagi kontaktlar ham solishtiriladi; tarix qatori endi niqoblangan telefon va @nomni ham saqlaydi.
 - Sessiya o‘chirilganda undagi tekshiruvlar ham o‘chadi (server va qurilma); tasdiqlash oynasida soni ko‘rsatiladi. Avval ular bazada osilib qolardi.

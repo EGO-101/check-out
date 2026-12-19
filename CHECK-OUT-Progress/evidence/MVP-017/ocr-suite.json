@@ -1,0 +1,137 @@
+{
+  "engine": "tesseract.js 7 (lokal, uzb+uzb_cyrl)",
+  "reference": "Kanal narxi 450 000 som / Oldindan 50% tolang @shop_uz",
+  "keys": [
+    "450",
+    "50%",
+    "@shop_uz"
+  ],
+  "at": "2026-12-19T14:53:23.766Z",
+  "rows": [
+    {
+      "id": "clear",
+      "size": "748x150",
+      "hints": [],
+      "lightText": false,
+      "raw": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5096 tolang shop uz\n"
+      },
+      "pre": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5090 tolang shop uz\n"
+      }
+    },
+    {
+      "id": "blurred",
+      "size": "748x150",
+      "hints": [
+        "blurry"
+      ],
+      "lightText": false,
+      "raw": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5096 tolang (shop uz\n"
+      },
+      "pre": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5096 tolang (shop uz\n"
+      }
+    },
+    {
+      "id": "dark_theme",
+      "size": "748x150",
+      "hints": [],
+      "lightText": true,
+      "raw": {
+        "acc": 0.827,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5096 tolang (Ф5Пор uz\n"
+      },
+      "pre": {
+        "acc": 0.904,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5090 tolang QQshop uz\n"
+      }
+    },
+    {
+      "id": "low_contrast",
+      "size": "748x150",
+      "hints": [
+        "low_contrast",
+        "blurry"
+      ],
+      "lightText": false,
+      "raw": {
+        "acc": 0.827,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5096 tolang (Ф5Пор uz\n"
+      },
+      "pre": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5090 tolang shop uz\n"
+      }
+    },
+    {
+      "id": "small",
+      "size": "255x51",
+      "hints": [
+        "small"
+      ],
+      "lightText": false,
+      "raw": {
+        "acc": 0.827,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5096 tolang (Фепор uz\n"
+      },
+      "pre": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5090 tolang shop uz\n"
+      }
+    },
+    {
+      "id": "rotated_90",
+      "size": "150x748",
+      "hints": [],
+      "lightText": false,
+      "raw": {
+        "acc": 0,
+        "keys": [],
+        "text": "A\nog\n= 2\n5 D\n2 9\nою 23\nБ\n2 .\n4\nаз\n= o\nD со\nA\n\nФ\nA8\nn 3\n–\n(=)\n9\n=\nМ\n"
+      },
+      "pre": {
+        "acc": 0.923,
+        "keys": [
+          "450"
+        ],
+        "text": "Kanal narxi 450 000 som\nOldindan 5090 tolang Qshop uz\n"
+      }
+    }
+  ]
+}

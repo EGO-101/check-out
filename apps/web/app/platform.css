@@ -304,6 +304,9 @@ textarea.input { min-height: 130px; resize: vertical; line-height: 1.5; }
 .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
 .dropzone svg { width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .shot-preview { max-width: 100%; max-height: 220px; border-radius: var(--r-md); border: 1px solid var(--edge); object-fit: contain; }
+.shot-frame { display: grid; place-items: center; min-height: 120px; overflow: hidden; }
+.shot-frame .shot-preview { transition: transform .2s ease; }
+@media (prefers-reduced-motion: reduce) { .shot-frame .shot-preview { transition: none; } }
 .progress { height: 6px; border-radius: 3px; background: var(--edge); overflow: hidden; }
 .progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--c2), var(--c3), var(--c4)); transition: width .3s var(--ease); }
 

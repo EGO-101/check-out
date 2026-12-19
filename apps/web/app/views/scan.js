@@ -6,7 +6,8 @@ import { detect } from '../runner.js';
 import { t } from '../i18n/index.js';
 import { h, ico, sheet, KIND_ICON } from '../ui.js';
 import { renderReveal } from './result.js';
-import { validateFile, decodeImage, OcrRunner } from '../../../../packages/ocr/ocr.js';
+import { validateFile, decodeImage, OcrRunner, flagTokens } from '../../../../packages/ocr/ocr.js';
+import { assess, prepareCanvas } from '../../../../packages/ocr/preprocess.js';
 import { findCandidates } from '../../../../packages/sources/parse.js';
 import { findCards } from '../../../../packages/analysis/cards.js';
 
@@ -143,27 +144,59 @@ function screenshotForm(onConfirm) {
     const bmp = /** @type {ImageBitmap} */ (d.bitmap);
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
     /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).drawImage(bmp, 0, 0); bmp.close();
-    const preview = h('img', { class: 'shot-preview pii', alt: '', src: c.toDataURL('image/jpeg', .7) });
-    const bar = h('i'); const label = h('p', { class: 'small muted' }, t('scan.shot.reading', { p: 0 }));
-    status.replaceChildren(preview, h('div', { class: 'progress', role: 'progressbar', 'aria-label': t('stage.ocr') }, bar), label);
-    ocr = ocr || new OcrRunner({ assetBase: '/vendor' });
-    if (!ocr.available) { status.append(h('p', { class: 'banner warn' }, ico('alert'), t('scan.shot.noocr'))); showEditor(''); return; }
-    const out = await ocr.recognize(c, { onProgress: (p) => { bar.style.width = `${Math.round(p * 100)}%`; label.textContent = t('scan.shot.reading', { p: Math.round(p * 100) }); } });
-    if (out.stale) return;
-    if (out.error || !out.text?.trim()) { status.append(h('p', { class: 'banner warn' }, ico('alert'), t('scan.shot.failed'))); showEditor(''); return; }
-    showEditor(out.text);
+    // MVP-017: preview → quality hints → optional quarter turns → enhance (grayscale, contrast, dark-theme inversion, upscale) → OCR
+    /** @type {0|90|180|270} */ let rotation = 0;
+    const q = assess(/** @type {CanvasRenderingContext2D} */ (c.getContext('2d', { willReadFrequently: true })).getImageData(0, 0, c.width, c.height));
+    const preview = /** @type {HTMLImageElement} */ (h('img', { class: 'shot-preview pii', alt: t('scan.shot.preview'), src: c.toDataURL('image/jpeg', .7) }));
+    const turn = (/** @type {number} */ d) => { rotation = /** @type {0|90|180|270} */ ((rotation + d + 360) % 360); preview.style.transform = `rotate(${rotation}deg)`; };
+    const enh = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox', id: 'shot-enhance', checked: true }));
+    const read = h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => run() }, ico('scan'), t('scan.shot.read'));
+    status.replaceChildren(h('div', { class: 'shot-frame' }, preview),
+      q.hints.length ? h('ul', { class: 'banner warn stack', role: 'status', id: 'shot-quality' }, ...q.hints.map((x) => h('li', null, t(`scan.shot.q.${x}`)))) : '',
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', 'aria-label': t('scan.shot.rotl'), onclick: () => turn(-90) }, '⟲ ', t('scan.shot.rotl')),
+        h('button', { class: 'btn', type: 'button', 'aria-label': t('scan.shot.rotr'), onclick: () => turn(90) }, '⟳ ', t('scan.shot.rotr'))),
+      h('label', { class: 'check', for: 'shot-enhance' }, enh, ' ', t('scan.shot.enhance')), read);
+    const run = async () => {
+      read.setAttribute('disabled', '');
+      const bar = h('i'); const label = h('p', { class: 'small muted' }, t('scan.shot.reading', { p: 0 }));
+      status.append(h('div', { class: 'progress', role: 'progressbar', 'aria-label': t('stage.ocr') }, bar), label);
+      ocr = ocr || new OcrRunner({ assetBase: '/vendor' });
+      if (!ocr.available) { status.append(h('p', { class: 'banner warn' }, ico('alert'), t('scan.shot.noocr'))); showEditor('', []); return; }
+      const src = prepareCanvas(c, { rotation, enhance: enh.checked });
+      const out = await ocr.recognize(src, { onProgress: (p) => { bar.style.width = `${Math.round(p * 100)}%`; label.textContent = t('scan.shot.reading', { p: Math.round(p * 100) }); } });
+      if (out.stale) return;
+      if (out.error || !out.text?.trim()) { status.append(h('p', { class: 'banner warn' }, ico('alert'), t('scan.shot.failed'))); showEditor('', []); return; }
+      showEditor(out.text, out.words || []);
+    };
   };
-  /** @param {string} text */
-  function showEditor(text) {
+  /**
+   * Editable OCR text; numbers, %, @names, links and low-confidence words must be confirmed one by one (M03.05)
+   * before anything is analysed or sent to reputation sources.
+   * @param {string} text @param {{text:string, confidence:number}[]} words
+   */
+  function showEditor(text, words) {
     const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', rows: '7', id: 'shot-text' }, text));
     const count = h('p', { class: 'small muted pii' });
     const upd = () => {
       const c = findCandidates(ta.value);
       count.textContent = t('scan.shot.elements', { links: c.filter((x) => x.kind === 'web' || x.kind.startsWith('telegram')).length, phones: (ta.value.match(/\+\d[\d\s()-]{8,17}\d/g) || []).length, cards: findCards(ta.value).length, names: c.filter((x) => x.kind === 'handle').length });
     };
+    const flagsBox = h('fieldset', { class: 'stack', id: 'shot-flags' });
+    const use = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => { if (ta.value.trim().length >= 3) onConfirm(ta.value); else ta.setAttribute('aria-invalid', 'true'); } }, ico('check'), t('scan.shot.use')));
+    const drawFlags = () => {
+      const flags = flagTokens(ta.value, words.filter((w) => ta.value.includes(w.text)));
+      const boxes = flags.map((f) => /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox' })));
+      const sync = () => { use.disabled = boxes.some((b) => !b.checked); };
+      boxes.forEach((b) => b.addEventListener('change', sync));
+      flagsBox.replaceChildren(...(flags.length ? [h('legend', null, t('scan.shot.flags')),
+        ...flags.map((f, i) => h('label', { class: 'check pii' }, boxes[i], ' ', h('code', null, f.token), h('span', { class: 'small muted' }, ` · ${t(`scan.shot.why.${f.why}`)}`)))] : []));
+      sync();
+    };
+    let tm = 0;
     ta.addEventListener('input', upd); upd();
-    status.append(h('div', { class: 'field' }, h('label', { for: 'shot-text' }, t('scan.shot.found')), h('p', { class: 'hint' }, t('scan.shot.confirm')), ta, count),
-      h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => { if (ta.value.trim().length >= 3) onConfirm(ta.value); else ta.setAttribute('aria-invalid', 'true'); } }, ico('check'), t('scan.shot.use')));
+    ta.addEventListener('input', () => { clearTimeout(tm); tm = /** @type {any} */ (setTimeout(drawFlags, 300)); }); drawFlags();
+    status.append(h('div', { class: 'field' }, h('label', { for: 'shot-text' }, t('scan.shot.found')), h('p', { class: 'hint' }, t('scan.shot.confirm')), ta, count), flagsBox, use);
   }
   file.addEventListener('change', () => { if (file.files?.[0]) handle(file.files[0]); });
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
