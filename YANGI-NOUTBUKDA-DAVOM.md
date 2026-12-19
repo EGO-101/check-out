@@ -6,8 +6,8 @@ Bu fayl ishni boshqa kompyuterda aynan shu joydan davom ettirish uchun. Holat: *
 
 - GitHub: https://github.com/EGO-101/check-out, `main` tarmog‘i. Barcha kod, test va dalillar shu yerda.
 - Ommaviy demo: https://check-out-jbv6.onrender.com (Render, bepul reja).
-- Tekshiruvlar (Windows 11, Node 26.14.0): lint 0 · typecheck OK · unit 195/195 · e2e 56+ · SINOV-60 FP 0 · audit 0 muammo.
-- Reyestr (193 asosiy band): **PASS 80 · PARTIAL 9 · BLOCKED 10 · TODO 94 · FAIL 0**. To‘liq ro‘yxat: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
+- Tekshiruvlar (Windows 11, Node 26.14.0): lint 0 · typecheck OK · unit 201/201 · e2e 56+ · SINOV-60 FP 0 · audit 0 muammo.
+- Reyestr (193 asosiy band): **PASS 81 · PARTIAL 9 · BLOCKED 10 · TODO 93 · FAIL 0**. To‘liq ro‘yxat: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
 - Sessiya 3 da bajarilgan bosqichlar: 0, 1A (Risk Engine v1.1), 1B (on-premise AI), 2 (Pay v1 UI + operator), 3 (soxta chek, APK/QR, SOS, e’tiroz, hamkorlar, sodda rejim), 4 ning bir qismi (MVP-040 QuickScan kontrakti, MVP-026 kengaytma e2e, MVP-016 QR fallback).
 
 ## 2. Yangi noutbukni tayyorlash
@@ -36,7 +36,7 @@ Bu fayl ishni boshqa kompyuterda aynan shu joydan davom ettirish uchun. Holat: *
    npm run evaluate
    npm run audit:coverage
    ```
-   Hammasi yashil bo‘lishi kerak (unit 195, e2e 63, `npm run ai:adversarial` 43/43). Kengaytma testi (`tests/e2e/extension.spec.mjs`) Edge yoki Playwright Chromium’ni talab qiladi; ular bo‘lmasa sababi yozilgan holda **skip** bo‘ladi.
+   Hammasi yashil bo‘lishi kerak (unit 201, e2e 64, `npm run ai:adversarial` 43/43). Kengaytma testi (`tests/e2e/extension.spec.mjs`) Edge yoki Playwright Chromium’ni talab qiladi; ular bo‘lmasa sababi yozilgan holda **skip** bo‘ladi.
 5. Lokal ishga tushirish: `npm run dev` → http://127.0.0.1:5178
 
 ## 3. GitHub’da YO‘Q narsalar (qo‘lda ko‘chiring)

@@ -18,6 +18,7 @@ import { Community } from './services/community.js';
 import { Admin } from './services/admin.js';
 import { ScanService } from './services/scan.js';
 import { AiAnalysis } from './services/ai-analysis.js';
+import { Observability } from './services/observability.js';
 import { MockProvider } from './services/ai-providers/mock.js';
 import { providerFromEnv } from './services/ai-providers/hosted.js';
 import { resolveDataMode, sealDataMode } from './services/data-mode.js';
@@ -42,7 +43,7 @@ MIME['.mp4'] = 'video/mp4';
 MIME['.woff2'] = 'font/woff2';
 
 /**
- * @param {{port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, requireStaffMfa?:boolean, allowPublic?:boolean, publicOrigin?:string, dataMode?:'demo'|'production'}} [opt]
+ * @param {{observability?:any, port?:number, host?:string, dataDir?:string, webRoot?:string, log?:(e:object)=>void, realNow?:()=>number, quiet?:boolean, rateLimit?:{limit:number, windowMs:number}, authRateLimit?:{limit:number, windowMs:number}, scanRateLimit?:{limit:number, windowMs:number}, reportRateLimit?:{limit:number, windowMs:number}, aiRateLimit?:{limit:number, windowMs:number}, aiProvider?:any, requireStaffMfa?:boolean, allowPublic?:boolean, publicOrigin?:string, dataMode?:'demo'|'production'}} [opt]
  */
 export async function startServer(opt = {}) {
   const host = opt.host ?? process.env.CHECKOUT_HOST ?? '127.0.0.1';
@@ -78,6 +79,9 @@ export async function startServer(opt = {}) {
   // AI provider: explicit option (tests) → env (real provider) → mock only when CHECKOUT_AI_PROVIDER=mock → none (LOCAL mode).
   const aiProvider = opt.aiProvider !== undefined ? opt.aiProvider : (providerFromEnv() ?? (process.env.CHECKOUT_AI_PROVIDER === 'mock' ? new MockProvider() : null));
   const ai = new AiAnalysis(db, { provider: aiProvider, log });
+  // MVP-028: metrics + alerts; optional HTTPS webhook and daily token budget come only from the environment.
+  const obs = new Observability(db, { log, ai, webhook: process.env.CHECKOUT_ALERT_WEBHOOK, tokenBudget: Number(process.env.CHECKOUT_AI_DAILY_TOKENS) || 0, ...(opt.observability || {}) });
+  if (!opt.observability?.manual) obs.start();
   // M15 CHECK-OUT Pay v1: sandbox provider only; the service refuses to work outside the demo data mode.
   const paySim = new SimPayProvider(db, { secret: process.env.CHECKOUT_PAYSIM_SECRET });
   const pay = new PayService(db, { provider: paySim, mode: dataMode });
@@ -122,7 +126,9 @@ export async function startServer(opt = {}) {
       if (/** @type {any} */ (err).retryAfter && !res.headersSent) res.setHeader('Retry-After', String(/** @type {any} */ (err).retryAfter));
       sendJson(res, err.status, { code: err.code, message: err.message, correlationId: corr, retryable: err.retryable });
     }).finally(() => {
-      log({ level: 'info', event: 'http', method: req.method, route: routeTemplate(req.url || ''), status: res.statusCode, ms: Date.now() - t0, correlationId: corr });
+      const route = routeTemplate(req.url || ''); const ms = Date.now() - t0;
+      log({ level: 'info', event: 'http', method: req.method, route, status: res.statusCode, ms, correlationId: corr });
+      try { obs.record({ route, method: String(req.method), status: res.statusCode, ms }); } catch { /* metrics never break a request */ }
     });
   });
 
@@ -327,6 +333,7 @@ export async function startServer(opt = {}) {
     if ((m = p.match(/^\/api\/admin\/ai\/prompts\/(\d+\.\d+\.\d+)\/(approve|revoke)$/)) && method === 'POST') { const r = ai.review(s.userId, m[1], m[2] === 'approve' ? 'approved' : 'revoked', String(body?.note ?? '')); admin.audit(s.userId, `ai.prompt.${m[2]}`, m[1], { note: String(body?.note ?? '').slice(0, 200) }); return sendJson(res, 200, { prompts: r }); }
     if (p === '/api/admin/ai/config/rollback' && method === 'POST') { const from = ai.activePrompt(); const c = ai.rollback(s.userId); admin.audit(s.userId, 'ai.rollback', '', { promptFrom: from, promptTo: ai.activePrompt() }); return sendJson(res, 200, { config: c, status: ai.status() }); }
     if (p === '/api/admin/ai/metrics' && method === 'GET') return sendJson(res, 200, { metrics: ai.metrics() });
+    if (p === '/api/admin/observability' && method === 'GET') return sendJson(res, 200, { observability: obs.snapshot() });
     if (p === '/api/admin/pay/v1/disputes' && method === 'GET') return sendJson(res, 200, { disputes: isDemo ? pay.disputes() : [] });
     if ((m = p.match(/^\/api\/admin\/pay\/v1\/disputes\/(N-[0-9a-f]{12})\/(propose|approve|reject)$/)) && method === 'POST') {
       const r = m[2] === 'propose' ? pay.propose(s.userId, m[1], body) : m[2] === 'approve' ? pay.approve(s.userId, m[1], body) : pay.reject(s.userId, m[1], body);
@@ -412,7 +419,7 @@ export async function startServer(opt = {}) {
   if (publicOrigin) origin = publicOrigin;
   return {
     port, origin, engine, db, payment, accounts, admin, reputation, ai, dataMode, community, pay, paySim,
-    close: () => new Promise((r) => { clearInterval(cleanup); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
+    close: () => new Promise((r) => { clearInterval(cleanup); obs.stop(); server.closeAllConnections?.(); server.close(() => { db.close(); payment.close(); r(undefined); }); }),
   };
 }
 

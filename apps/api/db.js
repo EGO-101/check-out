@@ -511,6 +511,18 @@ CREATE TABLE prompt_reviews (
 CREATE INDEX prompt_reviews_version ON prompt_reviews(version, id);
 `,
   },
+  {
+    // MVP-028: alert history (rule name and numbers only — no request data, no user ids).
+    id: '014_alert_events',
+    sql: `
+CREATE TABLE alert_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rule TEXT NOT NULL, level TEXT NOT NULL CHECK (level IN ('warn','critical')),
+  value REAL NOT NULL, threshold REAL NOT NULL, openedAt INTEGER NOT NULL, resolvedAt INTEGER
+);
+CREATE INDEX alert_events_open ON alert_events(resolvedAt, rule);
+`,
+  },
 ];
 
 /**

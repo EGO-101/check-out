@@ -1,0 +1,137 @@
+{
+  "windowMin": 5,
+  "http": {
+    "requests": 147,
+    "perMinute": 29.4,
+    "status": {
+      "2xx": 143,
+      "4xx": 4,
+      "5xx": 0
+    },
+    "p50": 1,
+    "p95": 126,
+    "p99": 162,
+    "routes": [
+      {
+        "route": "GET /api/auth/me",
+        "n": 20,
+        "s5": 0,
+        "p95": 2
+      },
+      {
+        "route": "GET /api/config",
+        "n": 20,
+        "s5": 0,
+        "p95": 1
+      },
+      {
+        "route": "GET /api/alerts",
+        "n": 19,
+        "s5": 0,
+        "p95": 2
+      },
+      {
+        "route": "GET /api/ai/status",
+        "n": 15,
+        "s5": 0,
+        "p95": 3
+      },
+      {
+        "route": "GET /api/admin/ai/config",
+        "n": 8,
+        "s5": 0,
+        "p95": 2
+      },
+      {
+        "route": "GET /api/admin/ai/metrics",
+        "n": 8,
+        "s5": 0,
+        "p95": 2
+      },
+      {
+        "route": "GET /api/admin/ai/prompts",
+        "n": 8,
+        "s5": 0,
+        "p95": 3
+      },
+      {
+        "route": "POST /api/auth/login",
+        "n": 5,
+        "s5": 0,
+        "p95": 147
+      },
+      {
+        "route": "GET /api/me/notifications",
+        "n": 5,
+        "s5": 0,
+        "p95": 1
+      },
+      {
+        "route": "PUT /api/admin/ai/config",
+        "n": 5,
+        "s5": 0,
+        "p95": 8
+      },
+      {
+        "route": "GET /api/health",
+        "n": 5,
+        "s5": 0,
+        "p95": 1
+      },
+      {
+        "route": "POST /api/admin/ai/config/rollback",
+        "n": 2,
+        "s5": 0,
+        "p95": 6
+      }
+    ],
+    "perMinuteSeries": [
+      {
+        "minute": "2026-12-19T15:16:00.000Z",
+        "n": 105,
+        "s5": 0
+      },
+      {
+        "minute": "2026-12-19T15:17:00.000Z",
+        "n": 42,
+        "s5": 0
+      }
+    ]
+  },
+  "ai": {
+    "window": {
+      "ok": 1
+    },
+    "requests": 1,
+    "globalDailyLimit": 2000,
+    "tokens": 0,
+    "dailyTokenBudget": 0
+  },
+  "alerts": {
+    "active": [],
+    "recent": [
+      {
+        "rule": "traffic_spike",
+        "level": "warn",
+        "value": 91,
+        "threshold": 60,
+        "openedAt": "2026-12-19T15:16:43.679Z",
+        "resolvedAt": "2026-12-19T15:17:13.708Z"
+      }
+    ]
+  },
+  "thresholds": {
+    "windowMin": 5,
+    "minRequests": 20,
+    "errorRate": 0.05,
+    "p95Ms": 2000,
+    "spikeFactor": 5,
+    "spikeMin": 60,
+    "aiFailures": 5,
+    "authFailures": 20,
+    "rateLimited": 50,
+    "budgetWarn": 0.8
+  },
+  "webhook": false,
+  "uptimeS": 71
+}

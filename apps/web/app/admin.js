@@ -18,7 +18,7 @@ setLang('uz');
 
 const TABS = [
   ['stats', 'Statistika', 'admin'], ['reports', 'Shikoyatlar', 'moderator'], ['rules', 'Risk qoidalari', 'admin'], ['fixtures', 'Demo ma’lumotlar', 'admin'],
-  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['paydisputes', 'Bitim nizolari', 'admin'], ['objections', 'E’tirozlar', 'moderator'], ['partners', 'Hamkorlar', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
+  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['paydisputes', 'Bitim nizolari', 'admin'], ['objections', 'E’tirozlar', 'moderator'], ['partners', 'Hamkorlar', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'], ['monitoring', 'Monitoring', 'admin'],
 ];
 let tab = location.hash.replace('#', '') || '';
 
@@ -251,6 +251,31 @@ const VIEWS = {
   async audit() {
     const list = (await api.call('GET', '/api/admin/audit')).audit;
     return list.length ? table(['Vaqt', 'Kim', 'Amal', 'Obyekt', 'Tafsilot'], list.map((/** @type {any} */ a) => h('tr', null, h('td', null, when(a.at)), h('td', null, a.actor), h('td', null, a.action), h('td', null, a.target), h('td', { class: 'small' }, a.detail)))) : h('p', { class: 'muted' }, 'Audit log bo‘sh.');
+  },
+  async monitoring() {
+    const o = (await api.call('GET', '/api/admin/observability')).observability;
+    const lvOf = (/** @type {string} */ l) => (l === 'critical' ? 'high' : 'caution');
+    const tile = (/** @type {string} */ l, /** @type {string|number} */ v, lv = 'unknown') => h('div', { class: `glass tile lv lv-${lv}` }, h('span', { class: 'num' }, String(v)), h('span', null, l));
+    const pct = (/** @type {number} */ a, /** @type {number} */ b) => (b ? `${a} / ${b} (${Math.round((a / b) * 100)}%)` : `${a} / —`);
+    return h('div', { class: 'stack', id: 'monitoring' },
+      h('section', { class: 'glass card stack', 'aria-live': 'polite' }, h('h2', null, 'Faol ogohlantirishlar'),
+        o.alerts.active.length
+          ? h('ul', { class: 'stack', id: 'alerts-active' }, ...o.alerts.active.map((/** @type {any} */ a) => h('li', { class: `chip lv lv-${lvOf(a.level)}` }, `${a.level === 'critical' ? 'Kritik' : 'Ogohlantirish'}: ${a.id} — ${a.value} (chegara ${a.threshold})`)))
+          : h('p', { class: 'muted', id: 'alerts-active' }, 'Faol ogohlantirish yo‘q.')),
+      h('div', { class: 'stat-grid' },
+        tile(`So‘rovlar (${o.windowMin} daq.)`, o.http.requests), tile('Daqiqasiga', o.http.perMinute),
+        tile('5xx', o.http.status['5xx'], o.http.status['5xx'] ? 'high' : 'low'), tile('4xx', o.http.status['4xx']),
+        tile('p95, ms', o.http.p95, o.http.p95 > o.thresholds.p95Ms ? 'caution' : 'unknown'), tile('p99, ms', o.http.p99)),
+      h('div', { class: 'grid-2' },
+        h('section', { class: 'glass card stack' }, h('h2', null, 'AI byudjeti (24 soat)'),
+          h('p', null, `So‘rovlar: ${pct(o.ai.requests, o.ai.globalDailyLimit)}`),
+          h('p', null, `Tokenlar: ${pct(o.ai.tokens, o.ai.dailyTokenBudget)}`),
+          h('p', { class: 'small muted' }, `So‘nggi ${o.windowMin} daq.: ${Object.entries(o.ai.window).map(([k, v]) => `${k} ${v}`).join(', ') || 'AI chaqiruvi yo‘q'}`)),
+        h('section', { class: 'glass card stack' }, h('h2', null, 'Marshrutlar'),
+          o.http.routes.length ? table(['Marshrut', 'So‘rov', '5xx', 'p95'], o.http.routes.map((/** @type {any} */ r) => h('tr', null, h('td', null, r.route), h('td', null, String(r.n)), h('td', null, String(r.s5)), h('td', null, String(r.p95))))) : h('p', { class: 'muted' }, 'Hali trafik yo‘q.'))),
+      h('section', { class: 'glass card stack' }, h('h2', null, 'Ogohlantirishlar tarixi'),
+        o.alerts.recent.length ? table(['Qoida', 'Daraja', 'Qiymat', 'Chegara', 'Ochildi', 'Yopildi'], o.alerts.recent.map((/** @type {any} */ a) => h('tr', null, h('td', null, a.rule), h('td', null, a.level), h('td', null, String(a.value)), h('td', null, String(a.threshold)), h('td', null, when(a.openedAt)), h('td', null, a.resolvedAt ? when(a.resolvedAt) : 'faol')))) : h('p', { class: 'muted' }, 'Hali ogohlantirish bo‘lmagan.')),
+      h('p', { class: 'small muted' }, `Metrikalar xotirada (60 daq.), faqat marshrut shabloni va raqamlar: IP, foydalanuvchi va so‘rov tanasi yozilmaydi. Tashqi webhook: ${o.webhook ? 'ulangan' : 'yo‘q'}. Ishlash vaqti: ${Math.round(o.uptimeS / 60)} daq.`));
   },
   async errors() {
     const list = (await api.call('GET', '/api/admin/errors')).errors;

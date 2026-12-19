@@ -2,6 +2,11 @@
 
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
+### MVP-028 — Observability va budjet limit (PASS)
+- `apps/api/services/observability.js`: daqiqalik HTTP metrikalari xotirada saqlanadi (faqat marshrut shabloni va raqamlar; 4xx status bo‘yicha guruhlanadi).
+- Ogohlantirishlar: 5xx ulushi, p95, trafik spike, auth abuse, 429 oqimi, AI nosozliklari, AI global cap va token budjeti (80% / 100%); ochilish, eskalatsiya va yopilish `alert_events` jadvaliga yoziladi (migratsiya 014).
+- Admin «Monitoring» bo‘limi va `GET /api/admin/observability` (faqat admin); ixtiyoriy `CHECKOUT_ALERT_WEBHOOK` (https) va `CHECKOUT_AI_DAILY_TOKENS`.
+
 ### MVP-027 — Accessibility va lokalizatsiya (PARTIAL), T37 (PARTIAL)
 - `tests/e2e/a11y.spec.mjs`: WCAG AA kontrast (3 palitra × kun/tun), 15 ekran × uz/ru/en tuzilma auditi (nom, alt, h1, main, takroriy id, html[lang]), faqat klaviatura bilan tekshiruv va 200% zoom.
 - Tuzatish: ruby/tun mavzusida tugma matni 4.42:1 edi — aksent `#E0425B` (4.83:1).
