@@ -13,6 +13,7 @@ import { setReportPrefill } from './report.js';
 import { simpleCard } from './extra.js';
 import { buildSegments, residualSecrets } from '../../../../packages/ai-contract/contract.js';
 import { fuse } from '../../../../packages/risk/fusion.js';
+import { contractView } from '../../../../packages/risk/quickscan.js';
 import { getLang } from '../i18n/index.js';
 
 const STAGES = { id: ['parse', 'rules', 'reputation', 'done'], local: ['parse', 'local', 'reputation', 'done'] };
@@ -52,6 +53,8 @@ export function renderReveal(o) {
       h('p', null, t(`level.${result.level}.d`)),
       h('p', { class: 'small muted' }, t('score.note')));
     verdict.classList.add('lv', `lv-${result.level}`);
+    // MVP-040: surface-independent level (without reputation) for cross-surface checks
+    if (result.quickscan) { const q = contractView(result); verdict.dataset.quickLevel = q.level; verdict.dataset.quickContract = q.contract; }
     announce(`${t(`level.${result.level}`)}. ${t(`level.${result.level}.d`)}`);
     // A30 Simple mode: one plain card first; the full details stay one tap away
     if (store.prefs().simpleMode) body.replaceChildren(simpleCard(result.level), h('details', { class: 'glass card' }, h('summary', null, t('simple.more')), ...details(result, o, offline, saved)));

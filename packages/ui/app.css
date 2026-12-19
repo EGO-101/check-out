@@ -78,6 +78,11 @@ fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px
 .msg { padding: 8px 12px; border-left: 4px solid var(--warning); background: var(--caution); border-radius: 8px; }
 
 .verdict { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--radius); border-left: 6px solid var(--line); background: var(--evidence); }
+.quick-level { margin-top: 8px; padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--evidence); }
+.quick-level.lv-high { border-color: var(--stop); background: var(--stop-bg); }
+.quick-level.lv-caution { border-color: var(--warning); background: var(--caution); }
+.quick-level.lv-low { border-color: var(--done); background: var(--done-bg); }
+.quick-signals { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
 .verdict .icon { width: 28px; height: 28px; margin-top: 2px; }
 .verdict-label { font-size: 13px; line-height: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
 .verdict h2 { margin: 4px 0; }

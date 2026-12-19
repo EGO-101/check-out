@@ -5,9 +5,10 @@
  * seller notes are analysed only on this device; just minimised keys are sent for reputation.
  */
 import * as api from './api.js';
-import { checkLink, checkCard, checkPhone, checkUsername, checkMessage, checkSeller } from '../../../packages/risk/checks.js';
+import { checkLink, checkCard, checkPhone, checkUsername, checkSeller } from '../../../packages/risk/checks.js';
 import { prepareCard } from '../../../packages/risk/identifiers.js';
 import { maskCards } from '../../../packages/analysis/cards.js';
+import { quickScan } from '../../../packages/risk/quickscan.js';
 
 /** @typedef {'parse'|'rules'|'reputation'|'local'|'done'|'offline'} Stage */
 
@@ -69,8 +70,8 @@ export async function run(kind, input, opt = {}) {
     else result = await remote('card', p.card, () => checkCard(p.card, { config: ctx.config }));
   } else if (kind === 'message' || kind === 'screenshot') {
     stage('local');
-    result = await checkMessage(String(input ?? ''), { ...ctx, reputation: async (items) => { stage('reputation'); try { return await rep(items); } catch (e) { offline = true; stage('offline'); throw e; } } });
-    if (kind === 'screenshot') result = { ...result, kind: 'screenshot' };
+    // MVP-040: the same QuickScan contract as the extension; the web app adds the reputation lookup.
+    result = await quickScan({ text: String(input ?? ''), source: kind === 'screenshot' ? 'ocr' : 'paste' }, { surface: 'web', config: ctx.config, reputation: async (items) => { stage('reputation'); try { return await rep(items); } catch (e) { offline = true; stage('offline'); throw e; } } });
   } else if (kind === 'seller') {
     stage('local');
     const i = input || {};

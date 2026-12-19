@@ -29,6 +29,12 @@
 - Tuzatildi (P24): provayder boshqa pul natijasini qaytarsa (refund so‘ralgan, “released” keldi) endi `REVIEW reconcile_mismatch`, avval yakun sifatida yozilardi. Tuzatildi (P30): faol bitimda hamkor bandining muddati tugashi reconciliation’da tekshiriladi → `REVIEW hold_expired`.
 - Testlar: `tests/e2e/pay.spec.mjs` (2, ikki alohida hisob), `tests/e2e/pay-operator.spec.mjs` (1, ikki administrator), `tests/unit/pay-more.test.mjs` (8: P17, P21, P24, P25, P29, P30, P34, P36; P24/P30 eski kodda yiqiladi). P26–P28 Classic Telegram siyosati testlariga bog‘landi.
 
+### 4 — QuickScan kontrakti va kengaytma (1-qism)
+- **MVP-040 umumiy QuickScan kontrakti** (`packages/risk/quickscan.js`, `quickscan/1`): veb ilova, kengaytma va checker bitta funksiyadan foydalanadi. Bir xil matn → bir xil daraja, ball va signallar; sirtlar faqat reputatsiya so‘rovi bilan farqlanadi (`reputation: on/off/unavailable`). Matn va skrinshot saqlanmaydi (`stored: {image:false, text:false}`), tashqariga faqat minimallashtirilgan kalitlar chiqadi.
+- Tuzatildi: kengaytma paneli faqat xabar tahlilini ko‘rsatardi, shuning uchun `paymee.uz` fishing havolasi bor xabarga “Belgi topilmadi” derdi, veb esa “Yuqori xavf”. Endi panelda umumiy daraja va topilgan belgilar ro‘yxati bor; daraja yuqori bo‘lsa “Belgi topilmadi” ko‘rsatilmaydi.
+- **MVP-026** kengaytma e2e: haqiqiy MV3 build toza Microsoft Edge profilida — popup, panel natijasi, skrinshot OCR, OCR’ni bekor qilish, ikonka ruxsatisiz skan rad etilishi. Ruxsatlar: faqat `activeTab`, `scripting`, `sidePanel`, host ruxsati yo‘q.
+- Testlar: `tests/unit/quickscan.test.mjs` (4; 88 fixture × 4 sirt), `tests/e2e/extension.spec.mjs` (4). To‘liq: unit 182/182, e2e 56/56, checker OK.
+
 ### 3 — Lokal va ijtimoiy himoya (2-qism)
 - **Obyekt egasi e’tirozi** (`report_objections`, migratsiya `012_objections_partners`): “Mening do‘konim/kartam/raqamim xato shikoyatga tushgan” formasi (`#/report`), bitta obyekt uchun bitta ochiq e’tiroz (409), moderator navbati (`/api/admin/objections`). Qabul qilinsa tasdiqlangan shikoyatlar MVP-022 dagi `reopen` orqali qayta ochiladi — signal darhol hisobdan chiqadi, audit izi bir xil.
 - **Hamkorlar sahifasi** (`#/partners`, Checkout Shield): jonli vidjet (shu saytning `/api/scan`), REST API namunasi, hamkorlik arizasi (rozilik majburiy, karta raqami matnda maskalanadi, ro‘yxat faqat admin uchun).

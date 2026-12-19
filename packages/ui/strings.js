@@ -9,6 +9,32 @@ export const STATUS = Object.freeze({
   invalid_input: { icon: 'warn', tone: 'caution', label: 'Matnni tekshirib bo‘lmadi' },
 });
 
+/** Umumiy QuickScan darajasi (veb ilova bilan bir xil nomlar, MVP-040). */
+export const LEVEL = Object.freeze({
+  high: 'Yuqori xavf',
+  caution: 'Ehtiyot bo‘ling',
+  low: 'Past xavf',
+  unknown: 'Ma’lumot yetarli emas',
+});
+
+/** QuickScan signal nomlari (veb ilovadagi `sig.*.t` bilan bir xil). */
+export const SIGNAL = Object.freeze({
+  msg_urgent_advance: "Shoshiltirib oldindan to‘lov so‘ralmoqda",
+  msg_pay_before_control: "Pul egalikdan oldin so‘ralmoqda",
+  msg_needs_clarity: "Shartlar to‘liq emas",
+  msg_secret_code: "Maxfiy kod so‘ralmoqda",
+  msg_too_cheap: "Haddan tashqari arzon taklif",
+  msg_card_in_text: "Xabarda karta raqami bor",
+  msg_many_cards: "Bir nechta turli karta",
+  msg_brand_mismatch: "Brend va havola mos emas",
+  msg_bad_link: "Xabardagi havola shubhali",
+  msg_foreign_phone: "Xabarda chet el raqami",
+  msg_prepay_card: "Kartaga pul o‘tkazish so‘ralmoqda",
+  msg_fake_delivery: "Soxta yetkazib berish sxemasi",
+  msg_tg_premium: "Tekin Telegram Premium va’dasi",
+  msg_vote_scam: "Ovoz yig‘ish bahonasi",
+});
+
 export const WHY = Object.freeze({
   PAY_BEFORE_CONTROL: 'Administrator kanal egasi bo‘lmasligi mumkin. Kelishuvda pul birinchi so‘ralgan.',
   URGENCY: 'Vaqt bilan shoshirish qaror qilishga vaqt qoldirmaydi.',

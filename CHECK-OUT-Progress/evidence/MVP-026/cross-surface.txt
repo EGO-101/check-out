@@ -1,0 +1,7 @@
+extension = web (QuickScan quickscan/1)
+high	АВАНСНИ ҲОЗИР ТАШЛАНГ!
+high	Kanal narxi 450 000 so‘m. Oldin pul, keyin admin.
+high	Payme bonus: http://paymee.uz/login kartangizni kiriting, kod keladi, kodni ayting
+high	Срочно переведите предоплату, иначе отдам другому
+low	Avans haqida keyin gaplashamiz, avval tovarni ko‘rsating
+low	Salom, ertaga uchrashamiz, tovarni ko‘rib keyin to‘layman.

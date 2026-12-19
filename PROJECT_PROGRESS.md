@@ -1,19 +1,19 @@
 # PROJECT_PROGRESS — CHECK-OUT MVP 2.0
 
-Yangilangan: 2026-12-19 (Sessiya 3, 3-bosqich yakuni). Batafsil reyestr: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
+Yangilangan: 2026-12-19 (Sessiya 3, 4-bosqich 1-qismi). Batafsil reyestr: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
 
 ## Umumiy holat
 Sessiya 3 da Risk Engine v1.1, on-premise AI qatlami, CHECK-OUT Pay v1 UI va operator paneli, lokal himoya modullari (soxta chek, APK/QR, SOS, e’tiroz, hamkorlar, sodda rejim) qurildi. Windows ilovasi, QuickScan kontrakti, korpus va real qurilma/hamkor sinovlari qolgan.
 
-**193 asosiy band:** PASS 72 · PARTIAL 5 · BLOCKED 10 · TODO 106 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
-Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (72 + 2,5) / 193).
+**193 asosiy band:** PASS 72 · PARTIAL 7 · BLOCKED 10 · TODO 104 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
+Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (72 + 3,5) / 193).
 
 ## Sessiya 3 tekshiruvlari (Windows 11, Node 26.14.0, Google Chrome)
 | Buyruq | Natija |
 |---|---|
 | npm run lint / typecheck | 0 muammo (138 fayl) / OK |
-| npm test | **178/178** (sessiya boshida 149/149) |
-| npm run test:e2e | **52/52** (sessiya boshida 43/43) |
+| npm test | **182/182** (sessiya boshida 149/149) |
+| npm run test:e2e | **56/56** (sessiya boshida 43/43; kengaytma toza Edge profilida) |
 | npm run evaluate | SINOV-60 ishchi 36/36, nazorat 24/24, FP 0; kanal 24/24 |
 | npm run audit:coverage | 0 muammo |
 
@@ -23,7 +23,7 @@ Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (72 + 2,5) / 193).
 - Lokal modullar: soxta chek, APK/QR, SOS, obyekt egasi e’tirozi, hamkorlar sahifasi; A30 sodda rejim PARTIAL
 
 ## Qisman (PARTIAL) va BLOCKED
-- PARTIAL: M04, M15, MVP-016 (QR JS fallback yo‘q), MVP-020 (T19/T20), A30
+- PARTIAL: M04, M15, MVP-016 (QR JS fallback yo‘q), MVP-020 (T19/T20), MVP-026 (ikonka orqali real skan qo‘lda), MVP-040 (Windows sirti yo‘q), A30
 - BLOCKED: MVP-010, MVP-015, MVP-018/019, MVP-025, MVP-030/031, MVP-032, MVP-034, MVP-039 — NEXT_STEPS.md → “Tashqi resurs”
 
 ## Sessiya 2 ma’lumotlari (tarix)

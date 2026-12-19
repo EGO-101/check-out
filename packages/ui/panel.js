@@ -10,8 +10,9 @@ import { validateFile, decodeImage, flagTokens, OcrRunner } from '../ocr/ocr.js'
 import { readHistory, setHistoryEnabled, addHistory, clearHistory } from './history.js';
 import { h, icon, tashkent, openDialog } from './dom.js';
 import { osintView } from './osint.js';
-import { STATUS, WHY, NEED, NEXT, SOURCE, EXAMPLES, CARD } from './strings.js';
+import { STATUS, WHY, NEED, NEXT, SOURCE, EXAMPLES, CARD, LEVEL, SIGNAL } from './strings.js';
 import { maskCards, NETWORK_LABEL } from '../analysis/cards.js';
+import { quickScan, contractView } from '../risk/quickscan.js';
 
 /**
  * @typedef {{ok:boolean, domain?:string, reason?:string}} ScanPrep
@@ -53,6 +54,7 @@ export function createPanel(root, opt) {
     scanDomain: '',
     message: '',
     copyState: '',
+    /** @type {any} */ quick: null,
   };
 
   const live = h('div', { class: 'sr-only', 'aria-live': 'polite', role: 'status' });
@@ -112,6 +114,14 @@ export function createPanel(root, opt) {
     const r = analyse(text);
     st.result = r;
     st.resultVersion = st.inputVersion;
+    st.quick = null;
+    // MVP-040: the same QuickScan contract as the web app (local only here: no reputation lookup).
+    const ver = st.inputVersion;
+    void quickScan({ text, source: st.image ? 'ocr' : 'paste' }, { surface: checker ? 'checker' : opt.env === 'extension' ? 'extension' : 'web' }).then((q) => {
+      if (ver !== st.inputVersion) return;
+      st.quick = { ...contractView(q), meta: q.quickscan };
+      if (st.view === 'result') render();
+    }).catch(() => { /* the status verdict above still stands */ });
     st.source = null;
     st.copyState = '';
     if (store) addHistory(store, r.status);
@@ -276,7 +286,17 @@ export function createPanel(root, opt) {
     if (!r || st.resultVersion !== st.inputVersion) return viewEntry();
     const s = STATUS[r.status];
     const parts = [];
-    parts.push(h('div', { class: `verdict tone-${s.tone}`, role: 'group', 'aria-labelledby': 'res-h' },
+    // MVP-040: the message analyser alone saw nothing, but the shared QuickScan (links, cards,
+    // codes, brands) found risk. Never show "nothing found" next to a HIGH/CAUTION level.
+    const ql = st.quick?.level;
+    if (r.status === 'no_signals' && (ql === 'high' || ql === 'caution')) {
+      parts.push(h('div', { class: `verdict tone-${ql === 'high' ? 'stop' : 'caution'}`, role: 'group', 'aria-labelledby': 'res-h', 'data-verdict': 'quickscan' },
+        icon(ql === 'high' ? 'stop' : 'ask'),
+        h('div', null,
+          h('p', { class: 'verdict-label' }, ql === 'high' ? STATUS.risk.label : STATUS.need_info.label),
+          h('h2', { id: 'res-h' }, ql === 'high' ? 'Pulni hozircha yubormang' : 'Avval aniqlik kiriting'),
+          h('p', null, 'Xabardagi havola, karta, kod yoki so‘rovda xavf belgilari bor — ular pastda sanalgan.'))));
+    } else parts.push(h('div', { class: `verdict tone-${s.tone}`, role: 'group', 'aria-labelledby': 'res-h' },
       icon(s.icon),
       h('div', null,
         h('p', { class: 'verdict-label' }, s.label),
@@ -290,6 +310,14 @@ export function createPanel(root, opt) {
       parts.push(h('p', { class: 'msg' }, r.error?.message || ''));
       parts.push(h('button', { class: 'btn btn-primary', type: 'button', onclick: goEntry }, 'Matnni tuzatish'));
       return h('section', { class: 'view' }, ...parts);
+    }
+    if (st.quick) {
+      const q = st.quick;
+      parts.push(h('div', { class: `quick-level lv-${q.level}`, 'data-quick-level': q.level, 'data-quick-contract': q.contract },
+        h('strong', null, LEVEL[/** @type {keyof typeof LEVEL} */ (q.level)] || q.level),
+        h('span', null, ` · ${q.signals.length} ta belgi · qurilmada tekshirildi`),
+        q.signals.length ? h('ul', { class: 'quick-signals' }, ...q.signals.map((/** @type {string} */ x) => x.split(':')[0])
+          .filter((/** @type {string} */ id) => id in SIGNAL).map((/** @type {string} */ id) => h('li', { 'data-signal': id }, SIGNAL[/** @type {keyof typeof SIGNAL} */ (id)]))) : null));
     }
     // Order: verdict → one next step → evidence → details (independent review, P1).
     parts.push(h('div', { class: 'next-step' }, h('h3', null, 'Endi nima qilaman?'), primaryAction(r)));

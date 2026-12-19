@@ -1,0 +1,12 @@
+✔ [QS-1] same contract result on every surface for all fixtures (web with reputation = extension/checker/windows offline) (69.6875ms)
+✔ [QS-2] contract metadata: version, source → kind, nothing stored (0.486ms)
+✔ [QS-3] local-first: reputation gets only minimised keys, never the text or full card digits (1.5112ms)
+✔ [QS-4] reputation outage does not change the contract result (1.1249ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.8251
