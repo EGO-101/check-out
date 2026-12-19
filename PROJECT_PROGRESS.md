@@ -5,8 +5,8 @@ Yangilangan: 2026-12-19 (Sessiya 3, 4-bosqich 1-qismi). Batafsil reyestr: `CHECK
 ## Umumiy holat
 Sessiya 3 da Risk Engine v1.1, on-premise AI qatlami, CHECK-OUT Pay v1 UI va operator paneli, lokal himoya modullari (soxta chek, APK/QR, SOS, e’tiroz, hamkorlar, sodda rejim) qurildi. Windows ilovasi, QuickScan kontrakti, korpus va real qurilma/hamkor sinovlari qolgan.
 
-**193 asosiy band:** PASS 73 · PARTIAL 6 · BLOCKED 10 · TODO 104 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
-Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (73 + 3) / 193).
+**193 asosiy band:** PASS 75 · PARTIAL 5 · BLOCKED 10 · TODO 103 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
+Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (75 + 2.5) / 193).
 
 ## Sessiya 3 tekshiruvlari (Windows 11, Node 26.14.0, Google Chrome)
 | Buyruq | Natija |
@@ -20,10 +20,11 @@ Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (73 + 3) / 193).
 ## Sessiya 3 da tugallangan (PASS)
 - MVP-006 CI + staging HTTPS · MVP-035/037/038 Pay v1 UI, hold expiry, operator paneli va apellyatsiya · P17, P21, P24–P30, P34, P36 (P24/P30 real xato tuzatildi)
 - Risk Engine v1.1 (6 tuzatish, FP 0) · on-premise AI (O‘RQ-547) · T-bandlar 17 ta aniq test bilan
+- MVP-020 AI adversarial va privacy suite (43 holat, release hisobot `npm run ai:adversarial`) va T20; OCR uslubidagi yashirin karta/kod/havola niqoblanmay AI’ga ketishi tuzatildi
 - Lokal modullar: soxta chek, APK/QR, SOS, obyekt egasi e’tirozi, hamkorlar sahifasi; A30 sodda rejim PARTIAL
 
 ## Qisman (PARTIAL) va BLOCKED
-- PARTIAL: M04, M15, MVP-020 (T19/T20), MVP-026 (ikonka orqali real skan qo‘lda), MVP-040 (Windows sirti yo‘q), A30
+- PARTIAL: M04, M15, MVP-026 (ikonka orqali real skan qo‘lda), MVP-040 (Windows sirti yo‘q), A30
 - BLOCKED: MVP-010, MVP-015, MVP-018/019, MVP-025, MVP-030/031, MVP-032, MVP-034, MVP-039 — NEXT_STEPS.md → “Tashqi resurs”
 
 ## Sessiya 2 ma’lumotlari (tarix)

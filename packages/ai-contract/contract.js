@@ -102,6 +102,8 @@ const RX = Object.freeze({
   email: /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu,
   phone: /(?<!\d)(?:\+?998[ \-]?)?\(?\d{2}\)?[ \-]?\d{3}[ \-]?\d{2}[ \-]?\d{2}(?!\d)|(?<![\d])\+\d{10,14}(?!\d)/g,
   url: /\b(?:https?:\/\/|www\.)[^\s<>"']+/giu,
+  // bare domains (t.me/x, paymee-uz.top/pay): OCR and chats often drop the scheme
+  domain: /(?<![\p{L}\p{N}@.-])(?:[a-z0-9](?:[a-z0-9-]{0,62})\.)+(?:uz|ru|com|net|org|top|me|io|xyz|info|site|online|shop|store|app|link|click|live|pro|biz|cc|tk|ml|ga|cf|gq|su|kz|kg|tj|tm|ly|gl|co)\b(?:\/[^\s<>"']*)?/giu,
   username: /(?<![\w@])@[A-Za-z][A-Za-z0-9_]{3,31}\b/g,
   passport: /\b[A-Z]{2}\s?\d{7}\b/g,
 });
@@ -112,6 +114,24 @@ const RX = Object.freeze({
  * @param {string} text
  * @param {Map<string,string>} [memo]
  */
+/**
+ * Undo obfuscation before any privacy check (MVP-020, T20): OCR output and adversarial chats hide
+ * secrets behind zero-width/format characters, full-width or non-Latin digits, NBSP and defanged links.
+ * @param {string} text
+ */
+export function normalizeForPrivacy(text) {
+  return String(text ?? '').normalize('NFKC')
+    .replace(/[\p{Cf}\u180E]/gu, '')
+    .replace(/\p{Nd}/gu, (d) => {
+      if (d >= '0' && d <= '9') return d;
+      let cp = /** @type {number} */ (d.codePointAt(0)); let v = 0;
+      while (v < 9 && /\p{Nd}/u.test(String.fromCodePoint(cp - 1))) { cp--; v++; }
+      return String(v);
+    })
+    .replace(/\[\.\]|\(\.\)|\{\.\}|\[dot\]/giu, '.')
+    .replace(/\bhxxp(s?)(?=[:[])/giu, 'http$1').replace(/:\[\/\/\]|\[:\]\/\//g, '://');
+}
+
 export function redactText(text, memo = new Map()) {
   const counters = {};
   for (const v of memo.values()) { const k = v.replace(/^\[|_\d+\]$/g, ''); counters[k] = (counters[k] || 0) + 1; }
@@ -120,8 +140,9 @@ export function redactText(text, memo = new Map()) {
     if (!memo.has(key)) { counters[kind] = (counters[kind] || 0) + 1; memo.set(key, `[${kind}_${counters[kind]}]`); }
     return /** @type {string} */ (memo.get(key));
   };
-  let s = String(text ?? '');
+  let s = normalizeForPrivacy(text);
   s = s.replace(RX.url, (m) => ph('LINK', m));
+  s = s.replace(RX.domain, (m) => ph('LINK', m));
   s = s.replace(RX.email, (m) => ph('EMAIL', m));
   s = s.replace(RX.pan, (m) => ph('CARD', m));
   s = s.replace(RX.otp, (m) => m.replace(/\d{4,8}/, '[SECRET_CODE]'));
@@ -138,14 +159,15 @@ export function redactText(text, memo = new Map()) {
  * @param {string} text @returns {string[]} kinds found
  */
 export function residualSecrets(text) {
-  const s = String(text ?? '');
+  const s = normalizeForPrivacy(text);
   const hits = [];
   const test = (rx) => { rx.lastIndex = 0; return rx.test(s); };
-  if (test(RX.pan)) hits.push('card');
+  RX.pan.lastIndex = 0;
+  if (test(RX.pan) || RX.pan.test(s.replace(/\s*\n\s*/g, ' '))) hits.push('card');
   if (test(RX.otp)) hits.push('code');
   if (test(RX.email)) hits.push('email');
   if (test(RX.phone)) hits.push('phone');
-  if (test(RX.url)) hits.push('link');
+  if (test(RX.url) || test(RX.domain)) hits.push('link');
   if (test(RX.passport)) hits.push('document');
   if (/(?:parol|password|пароль)\s*[:=]\s*(?!\[PASSWORD\])\S+/iu.test(s)) hits.push('password');
   return hits;
@@ -159,7 +181,8 @@ export function residualSecrets(text) {
  */
 export function buildSegments(text) {
   const memo = new Map();
-  const lines = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const joined = normalizeForPrivacy(text).replace(/(?<!\d)\d(?:[ \-./]?\d){3,}(?:[ \t]*\r?\n[ \t]*\d(?:[ \-./]?\d){3,})+(?!\d)/g, (m) => (m.replace(/\D/g, '').length >= 13 ? m.replace(/\s*\r?\n\s*/g, ' ') : m));
+  const lines = joined.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const parts = [];
   for (const l of lines) {
     if (l.length <= LIMITS.segmentChars) { parts.push(l); continue; }
@@ -202,6 +225,9 @@ export function validateRequest(req) {
       if (r.length) err.push(`segment.${s.id}.secret:${r.join(',')}`);
     }
     if (total > LIMITS.totalChars) err.push('segments.total');
+    // a card number split across segments is still a card number (MVP-020)
+    // only the 4×4 card layout, so adjacent prices ("1 200 000" + "500 000") are not cards
+    if (!err.length && /(?<!\d)\d{4}(?:[ \-]?\d{4}){3}(?!\d)/.test(normalizeForPrivacy(req.segments.map((/** @type {any} */ s) => String(s.text)).join(' ')))) err.push('segments.secret:card');
   }
   if (req.knownSignals !== undefined && !Array.isArray(req.knownSignals)) err.push('knownSignals');
   return err;
@@ -242,7 +268,7 @@ export function validateResponse(raw, req, lang = 'uz') {
 
 /** Model text never carries links, numbers that look like secrets or markup. @param {string} s */
 export function sanitizeModelText(s) {
-  return String(s ?? '').replace(/<[^>]*>/g, '').replace(RX.url, '').replace(/(?<!\d)\d{4,}(?!\d)/g, '•••').replace(/\s+/g, ' ').trim();
+  return normalizeForPrivacy(s).replace(/<[^>]*>/g, '').replace(RX.url, '').replace(RX.domain, '').replace(/(?<!\d)\d{4,}(?!\d)/g, '•••').replace(/\s+/g, ' ').trim();
 }
 
 /**

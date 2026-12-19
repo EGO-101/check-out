@@ -1,5 +1,13 @@
 # CHANGELOG — CHECK-OUT MVP 2.0
 
+## 2026-12-19 — Sessiya 3 (yangi noutbuk)
+
+### MVP-020 — AI adversarial va privacy suite (PASS), T20 (PASS)
+- **Maxfiylik tuzatishi:** OCR/chatdagi yashirin qiymatlar AI’ga niqoblanmasdan ketardi: zero-width/soft-hyphen, to‘liq kenglikdagi va arabcha raqamlar, NBSP, ikki qatorga bo‘lingan karta, `hxxps://…[.]…` va sxemasiz domenlar (`t.me/…`, `paymee-uz.top/pay`). `normalizeForPrivacy` endi redaksiya, server residual tekshiruvi va model matni tozalashdan oldin ishlaydi; segmentlarga bo‘lingan 4×4 karta server’da rad etiladi (narxlar karta deb olinmaydi).
+- `tests/adversarial/suite.mjs`: 43 holat — A maxfiylik (12), B injection ma’lumot sifatida (9), C dushman model javobi (18), D fusion vakolati (4). CI darvozasi: `tests/unit/ai-adversarial.test.mjs`.
+- Release generatsiya: `npm run ai:adversarial` → `CHECK-OUT-Progress/evidence/MVP-020/adversarial-report.{md,json}` (xato bo‘lsa exit 1).
+- Tekshiruvlar: lint 0 · typecheck OK · unit 185/185 · e2e 56 · SINOV-60 FP 0 · audit 0.
+
 ## 2026-12-18 — Sessiya 3
 
 ### 0-bosqich

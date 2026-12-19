@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-19T12:32:59.984Z",
+  "generatedAt": "2026-12-19T14:05:46.309Z",
   "analysisVersion": "checkout-analysis 2.2.0",
-  "fixtureSha256": "4ff722f251c43f8bba127bcdc05f8a3d504135dee2a1b148bec3dd7a2509ba6f",
+  "fixtureSha256": "080a9506fba922cd7957157c5e7df71752a92ef90611427ff956e3f2b221bbda",
   "total": 24,
   "passed": 24,
   "rows": [
