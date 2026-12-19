@@ -1,32 +1,32 @@
 {
   "windowMin": 5,
   "http": {
-    "requests": 147,
-    "perMinute": 29.4,
+    "requests": 150,
+    "perMinute": 30,
     "status": {
-      "2xx": 143,
+      "2xx": 146,
       "4xx": 4,
       "5xx": 0
     },
-    "p50": 1,
-    "p95": 126,
-    "p99": 162,
+    "p50": 2,
+    "p95": 205,
+    "p99": 276,
     "routes": [
       {
         "route": "GET /api/auth/me",
-        "n": 20,
+        "n": 21,
+        "s5": 0,
+        "p95": 3
+      },
+      {
+        "route": "GET /api/config",
+        "n": 21,
         "s5": 0,
         "p95": 2
       },
       {
-        "route": "GET /api/config",
-        "n": 20,
-        "s5": 0,
-        "p95": 1
-      },
-      {
         "route": "GET /api/alerts",
-        "n": 19,
+        "n": 20,
         "s5": 0,
         "p95": 2
       },
@@ -40,13 +40,13 @@
         "route": "GET /api/admin/ai/config",
         "n": 8,
         "s5": 0,
-        "p95": 2
+        "p95": 11
       },
       {
         "route": "GET /api/admin/ai/metrics",
         "n": 8,
         "s5": 0,
-        "p95": 2
+        "p95": 3
       },
       {
         "route": "GET /api/admin/ai/prompts",
@@ -58,13 +58,13 @@
         "route": "POST /api/auth/login",
         "n": 5,
         "s5": 0,
-        "p95": 147
+        "p95": 276
       },
       {
         "route": "GET /api/me/notifications",
         "n": 5,
         "s5": 0,
-        "p95": 1
+        "p95": 5
       },
       {
         "route": "PUT /api/admin/ai/config",
@@ -82,18 +82,18 @@
         "route": "POST /api/admin/ai/config/rollback",
         "n": 2,
         "s5": 0,
-        "p95": 6
+        "p95": 48
       }
     ],
     "perMinuteSeries": [
       {
-        "minute": "2026-12-19T15:16:00.000Z",
-        "n": 105,
+        "minute": "2026-12-19T15:29:00.000Z",
+        "n": 103,
         "s5": 0
       },
       {
-        "minute": "2026-12-19T15:17:00.000Z",
-        "n": 42,
+        "minute": "2026-12-19T15:30:00.000Z",
+        "n": 47,
         "s5": 0
       }
     ]
@@ -113,10 +113,10 @@
       {
         "rule": "traffic_spike",
         "level": "warn",
-        "value": 91,
+        "value": 75,
         "threshold": 60,
-        "openedAt": "2026-12-19T15:16:43.679Z",
-        "resolvedAt": "2026-12-19T15:17:13.708Z"
+        "openedAt": "2026-12-19T15:29:41.213Z",
+        "resolvedAt": "2026-12-19T15:30:11.221Z"
       }
     ]
   },
@@ -133,5 +133,5 @@
     "budgetWarn": 0.8
   },
   "webhook": false,
-  "uptimeS": 71
+  "uptimeS": 92
 }

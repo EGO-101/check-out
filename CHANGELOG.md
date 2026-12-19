@@ -2,6 +2,11 @@
 
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
+### Yangi logotip (foydalanuvchi bergan)
+- Ko‘k «C» va belgi: `packages/ui/brand-mark.svg` vektor nusxasi (asl rasm ustiga qo‘yib tekshirildi; ranglar #0033DC va #0A99FF), oq yumaloq fonda, shuning uchun 3 mavzu × kun/tunda ko‘rinadi.
+- Favicon, ilova sarlavhasi, yuklanish ekrani, PWA 192/512 + alohida maskable 512, kengaytma 16/32/48/128 va Android APK ikonkasi (128) shu belgidan.
+- `tools/brand-icons.mjs` SVG’ni Chrome orqali PNG’ga aylantiradi; build eski protsedural ikonka o‘rniga shu fayllarni oladi. E2E `[BRAND]`.
+
 ### MVP-028 — Observability va budjet limit (PASS)
 - `apps/api/services/observability.js`: daqiqalik HTTP metrikalari xotirada saqlanadi (faqat marshrut shabloni va raqamlar; 4xx status bo‘yicha guruhlanadi).
 - Ogohlantirishlar: 5xx ulushi, p95, trafik spike, auth abuse, 429 oqimi, AI nosozliklari, AI global cap va token budjeti (80% / 100%); ochilish, eskalatsiya va yopilish `alert_events` jadvaliga yoziladi (migratsiya 014).

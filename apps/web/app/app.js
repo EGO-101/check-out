@@ -88,17 +88,7 @@ function renderChrome() {
   markNav();
 }
 function logo() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 48 48'); svg.setAttribute('class', 'brand-mark'); svg.setAttribute('aria-hidden', 'true');
-  const shield = document.createElementNS(ns, 'path');
-  shield.setAttribute('d', 'M24 3l17 6v13c0 11-7.4 19.4-17 23C14.4 41.4 7 33 7 22V9z');
-  shield.setAttribute('fill', 'color-mix(in oklab, var(--c3) 18%, transparent)');
-  shield.setAttribute('stroke', 'var(--accent)'); shield.setAttribute('stroke-width', '2.4');
-  const tick = document.createElementNS(ns, 'path');
-  tick.setAttribute('d', 'M16 24.5l6 6 11-12'); tick.setAttribute('fill', 'none'); tick.setAttribute('stroke', 'var(--c4)'); tick.setAttribute('stroke-width', '3.2'); tick.setAttribute('stroke-linecap', 'round'); tick.setAttribute('stroke-linejoin', 'round');
-  svg.append(shield, tick);
-  return svg;
+  return h('img', { class: 'brand-mark', src: '/favicon.svg', alt: '', width: '34', height: '34', decoding: 'async' });
 }
 function markNav() {
   const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';

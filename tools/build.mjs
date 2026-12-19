@@ -1,7 +1,6 @@
 // Build the demo or standalone checker from local assets.
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -46,47 +45,12 @@ function walk(dir, out = []) {
   return out;
 }
 
-// --- PNG icon (shield-green square with a check) without dependencies
-function crc32(buf) {
-  let c, crc = 0xffffffff;
-  for (let n = 0; n < buf.length; n++) {
-    c = (crc ^ buf[n]) & 0xff;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    crc = (crc >>> 8) ^ c;
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-function chunk(type, data) {
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type), data]);
-  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-}
-function iconPng(size) {
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  const r = size * 0.22;
-  const onCheck = (x, y) => {
-    const u = x / size, v = y / size;
-    const d1 = Math.abs((v - 0.55) - (u - 0.28) * 1.0) < 0.07 && u > 0.24 && u < 0.45;
-    const d2 = Math.abs((v - 0.71) + (u - 0.43) * 1.25) < 0.075 && u > 0.40 && u < 0.78;
-    return d1 || d2;
-  };
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0;
-    for (let x = 0; x < size; x++) {
-      const i = y * (size * 4 + 1) + 1 + x * 4;
-      const cx = Math.min(x, size - 1 - x), cy = Math.min(y, size - 1 - y);
-      const inside = !(cx < r && cy < r && Math.hypot(r - cx, r - cy) > r);
-      if (!inside) { raw[i + 3] = 0; continue; }
-      const check = onCheck(x + 0.5, y + 0.5);
-      // Paradox Core brand tile: red vertical gradient, white check.
-      const v = y / size;
-      raw[i] = check ? 255 : Math.round(0xff - 0x73 * v); raw[i + 1] = check ? 255 : Math.round(0x5a - 0x50 * v); raw[i + 2] = check ? 255 : Math.round(0x68 - 0x49 * v); raw[i + 3] = 255;
-    }
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+// --- brand icons
+/** Brand icon PNG rendered from packages/ui/brand-mark.svg by tools/brand-icons.mjs. @param {number|string} name */
+function iconPng(name) {
+  const f = path.join(root, 'packages', 'ui', 'icons', `${name}.png`);
+  if (!fs.existsSync(f)) throw new Error(`Yetishmayotgan ikonka: packages/ui/icons/${name}.png. "node tools/brand-icons.mjs" bajaring.`);
+  return fs.readFileSync(f);
 }
 const FAVICON = fs.readFileSync(path.join(root, 'packages', 'ui', 'brand-mark.svg'), 'utf8');
 
@@ -136,9 +100,9 @@ export function build({ quiet = false } = {}) {
   for (const target of [web, ext]) copySharedAssets(target);
   fs.writeFileSync(path.join(web, 'favicon.svg'), FAVICON);
   fs.mkdirSync(path.join(web, 'icons'), { recursive: true });
-  for (const s of [192, 512]) fs.writeFileSync(path.join(web, 'icons', `${s}.png`), iconPng(s));
+  for (const s of [192, 512, 'maskable-512']) fs.writeFileSync(path.join(web, 'icons', `${s}.png`), iconPng(s));
   // PWA: precache the app shell (not the large OCR data — that is cached on first use).
-  const shell = ['/', '/index.html', '/admin.html', '/favicon.svg', '/manifest.webmanifest', '/icons/192.png', '/icons/512.png', '/vendor/tesseract/tesseract.min.js',
+  const shell = ['/', '/index.html', '/admin.html', '/favicon.svg', '/manifest.webmanifest', '/icons/192.png', '/icons/512.png', '/icons/maskable-512.png', '/vendor/tesseract/tesseract.min.js',
     ...walk(web).map((f) => '/' + path.relative(web, f).split(path.sep).join('/')).filter((u) => /^\/(app|assets)\//.test(u) || /^\/packages\/(risk|analysis|sources|ocr|ui|ai-contract)\/[^/]+\.(js|css|svg)$/.test(u))].sort();
   const swHash = createHash('sha256').update(shell.map((u) => u === '/' ? '' : sha(path.join(web, u))).join('|')).digest('hex').slice(0, 12);
   const swFile = path.join(web, 'sw.js');
