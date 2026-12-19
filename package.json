@@ -35,6 +35,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "tldts": "^7.6.9"
   }
 }

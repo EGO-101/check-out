@@ -2,7 +2,7 @@
 /**
  * Local protection tools (stage 3). Everything runs in this browser; files are never uploaded.
  *  #/receipt — fake receipt checker (OCR + comparison; never says "genuine", P06)
- *  #/apk     — APK permission inspector (ZIP + Android Binary XML) and QR decoder (BarcodeDetector)
+ *  #/apk     — APK permission inspector (ZIP + Android Binary XML) and QR decoder (BarcodeDetector, jsQR fallback)
  *  #/sos     — "I was scammed" offline wizard with a printable evidence report
  */
 import { t, getLang } from '../i18n/index.js';
@@ -12,6 +12,7 @@ import { parseReceipt, compareReceipt } from '../../../../packages/receipt/recei
 import { analyseApk } from '../../../../packages/apk/apk.js';
 import { analyseLink, OFFICIAL } from '../../../../packages/risk/link.js';
 import { maskCards } from '../../../../packages/analysis/cards.js';
+import { decodeQr } from '../qr.js';
 
 /** @type {OcrRunner|null} */ let ocr = null;
 const view = (/** @type {string} */ id, /** @type {string} */ title, /** @type {Node[]} */ ...body) =>
@@ -96,13 +97,16 @@ export async function renderApk() {
   });
   qr.addEventListener('change', async () => {
     const f = qr.files?.[0]; if (!f) return;
-    const BD = /** @type {any} */ (globalThis).BarcodeDetector;
-    if (!BD) { qrOut.replaceChildren(h('p', { class: 'banner warn', 'data-qr': 'unsupported' }, ico('alert'), t('qr.unsupported'))); return; }
+    qr.value = '';
     try {
-      const bmp = await createImageBitmap(f);
-      const codes = await new BD({ formats: ['qr_code'] }).detect(bmp); bmp.close();
-      if (!codes.length) { qrOut.replaceChildren(h('p', { class: 'banner warn' }, ico('alert'), t('qr.none'))); return; }
-      const raw = String(codes[0].rawValue || '');
+      let found;
+      try { found = await decodeQr(f); } catch (e) {
+        if (/jsqr_/.test(String(/** @type {any} */ (e)?.message))) { qrOut.replaceChildren(h('p', { class: 'banner warn', 'data-qr': 'unsupported' }, ico('alert'), t('qr.unsupported'))); return; }
+        throw e;
+      }
+      if (!found) { qrOut.replaceChildren(h('p', { class: 'banner warn', 'data-qr': 'none' }, ico('alert'), t('qr.none'))); return; }
+      const raw = found.value;
+      qrOut.dataset.qrEngine = found.engine;
       const link = /^(?:https?:\/\/|www\.)|^[a-z0-9.-]+\.[a-z]{2,}(?:\/|$)/i.test(raw) ? analyseLink(raw) : null;
       // never opened: the decoded address is only analysed and offered to the full link check
       qrOut.replaceChildren(h('p', { class: 'small' }, t('qr.decoded')), h('p', { class: 'original pii', 'data-qr': 'value' }, raw.slice(0, 300)),

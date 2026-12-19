@@ -108,3 +108,18 @@ test('[APK-3] broken inputs fail closed with a code, never crash', async () => {
   assert.deepEqual(await analyseApk(zip([['readme.txt', Buffer.from('hi'), 0]])), { ok: false, code: 'no_manifest' });
   assert.deepEqual(await analyseApk(zip([['AndroidManifest.xml', Buffer.from('<manifest package="x"/>'), 0]])), { ok: false, code: 'not_axml' });
 });
+
+test('[QR-1][MVP-016] vendored jsQR fallback decodes QR codes (synthetic fixtures, no network)', async () => {
+  const { default: jsQR } = await import('jsqr');
+  const { encodeQr } = await import('../fixtures/make-qr.mjs');
+  for (const text of ['http://paymee.uz/login', 'https://t.me/joinchat/AAAAAE', 'tel:+998901234567']) {
+    const m = encodeQr(text); const s = 5, q = 4, n = (m.length + 2 * q) * s;
+    const d = new Uint8ClampedArray(n * n * 4).fill(255);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const my = Math.floor(y / s) - q, mx = Math.floor(x / s) - q;
+      if (my >= 0 && mx >= 0 && my < m.length && mx < m.length && m[my][mx]) { const o = (y * n + x) * 4; d[o] = d[o + 1] = d[o + 2] = 0; }
+    }
+    assert.equal(jsQR(d, n, n)?.data, text);
+  }
+  assert.equal(jsQR(new Uint8ClampedArray(40 * 40 * 4).fill(255), 40, 40), null, 'blank image → no code');
+});

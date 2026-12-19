@@ -34,6 +34,8 @@
 - Tuzatildi: kengaytma paneli faqat xabar tahlilini ko‘rsatardi, shuning uchun `paymee.uz` fishing havolasi bor xabarga “Belgi topilmadi” derdi, veb esa “Yuqori xavf”. Endi panelda umumiy daraja va topilgan belgilar ro‘yxati bor; daraja yuqori bo‘lsa “Belgi topilmadi” ko‘rsatilmaydi.
 - **MVP-026** kengaytma e2e: haqiqiy MV3 build toza Microsoft Edge profilida — popup, panel natijasi, skrinshot OCR, OCR’ni bekor qilish, ikonka ruxsatisiz skan rad etilishi. Ruxsatlar: faqat `activeTab`, `scripting`, `sidePanel`, host ruxsati yo‘q.
 - Testlar: `tests/unit/quickscan.test.mjs` (4; 88 fixture × 4 sirt), `tests/e2e/extension.spec.mjs` (4). To‘liq: unit 182/182, e2e 56/56, checker OK.
+- **MVP-016** PASS: QR kod brauzerda `BarcodeDetector` bo‘lmasa (Windows Chrome) vendored **jsQR** (Apache-2.0, `vendor/jsqr/`) bilan qurilmada o‘qiladi; havola ochilmaydi, faqat tekshiriladi. Sintetik QR fixture generatori: `tests/fixtures/make-qr.mjs`. Testlar: `[QR-1]` unit, `[APK][MVP-016]` e2e (fishing QR → Yuqori xavf, sahifa o‘zgarmaydi).
+- Ko‘chish: `YANGI-NOUTBUKDA-DAVOM.md` (boshqa kompyuterda davom ettirish yo‘riqnomasi), `MASTER-PROMPT-SESSIYA-3.md` (Sessiya 3+ master prompt).
 
 ### 3 — Lokal va ijtimoiy himoya (2-qism)
 - **Obyekt egasi e’tirozi** (`report_objections`, migratsiya `012_objections_partners`): “Mening do‘konim/kartam/raqamim xato shikoyatga tushgan” formasi (`#/report`), bitta obyekt uchun bitta ochiq e’tiroz (409), moderator navbati (`/api/admin/objections`). Qabul qilinsa tasdiqlangan shikoyatlar MVP-022 dagi `reopen` orqali qayta ochiladi — signal darhol hisobdan chiqadi, audit izi bir xil.

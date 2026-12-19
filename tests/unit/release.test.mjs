@@ -17,7 +17,7 @@ test('[M02.07][T37] manifest: only sidePanel + activeTab + scripting, no host pe
 
 test('[M14.02][T37] third-party notices list every vendored component with licence', () => {
   const n = fs.readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8');
-  for (const s of ['tesseract.js', 'tesseract.js-core', 'uzb', 'uzb_cyrl', 'Apache-2.0']) assert.ok(n.includes(s), s);
+  for (const s of ['tesseract.js', 'tesseract.js-core', 'uzb', 'uzb_cyrl', 'jsQR', 'Apache-2.0']) assert.ok(n.includes(s), s);
 });
 
 test('[M14.03][T37] built vendor files match their recorded SHA-256 and source', { skip: !fs.existsSync(path.join(root, 'dist', 'web', 'vendor', 'MANIFEST.json')) && 'dist yo‘q (npm run build)' }, () => {

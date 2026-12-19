@@ -13,6 +13,8 @@ const VENDOR = [
   ['osint/index.esm.min.js', 'tldts/dist/index.esm.min.js'],
   ['osint/index.esm.min.js.map', 'tldts/dist/index.esm.min.js.map'],
   ['osint/LICENSE', 'tldts/LICENSE'],
+  ['jsqr/jsQR.js', 'jsqr/dist/jsQR.js'],
+  ['jsqr/LICENSE', 'jsqr/LICENSE'],
   ['tesseract/tesseract.min.js', 'tesseract.js/dist/tesseract.min.js'],
   ['tesseract/worker.min.js', 'tesseract.js/dist/worker.min.js'],
   ['tesseract/LICENSE.md', 'tesseract.js/LICENSE.md'],

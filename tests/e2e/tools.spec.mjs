@@ -78,6 +78,15 @@ test('[APK][MVP-016][T10] APK inspector flags an SMS/accessibility trojan locall
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==', 'base64');
   await page.locator('#qr-file').setInputFiles({ name: 'q.png', mimeType: 'image/png', buffer: png });
   await expect(page.getByText(/QR kod topilmadi|QR o‘qishni qo‘llamaydi/)).toBeVisible();
+  // a real QR with a phishing link: decoded on the device (BarcodeDetector or the jsQR fallback),
+  // only analysed — never opened, no page navigation, no external request
+  const pages = page.context().pages().length;
+  await page.locator('#qr-file').setInputFiles('tests/fixtures/qr-paymee.png');
+  await expect(page.locator('[data-qr="value"]')).toHaveText('http://paymee.uz/login');
+  await expect(page.locator('#apk-h ~ * .banner.lv-high, .banner.lv.lv-high').first()).toContainText('paymee.uz');
+  expect(['native', 'jsqr']).toContain(await page.locator('[data-qr="value"]').evaluate((el) => /** @type {HTMLElement} */ (el.parentElement).dataset.qrEngine));
+  expect(page.context().pages().length).toBe(pages);
+  expect(page.url()).toContain('#/apk');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(shots, 'apk.png'), fullPage: true });
   expect(ext).toEqual([]);
