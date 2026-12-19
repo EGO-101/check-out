@@ -2,6 +2,12 @@
 
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
+### MVP-012 — Prompt va guidance katalogi (PASS), T41 (PASS)
+- `prompts/catalog.js`: o‘zgarmas versiyalar (1.0.0 asosiy, 1.1.0 — niqoblangan belgilar va «AI tasdiqladi» da’volari bo‘yicha ko‘rsatma), har biri sha256 xesh bilan; tasdiqlangan guidance (javob shablonlari, xavfsiz amallar).
+- Reviewer tasdig‘i aynan matn xeshiga bog‘lanadi (`prompt_reviews`, migratsiya 013); matn o‘zgarsa tasdiq o‘z-o‘zidan yaroqsiz. Tasdiqsiz versiyani faollashtirib bo‘lmaydi (409), faol versiya tasdig‘ini bekor qilib bo‘lmaydi.
+- Faol versiya `model_config_versions` da: mavjud rollback oldingi promptni qaytaradi; audit `ai.prompt.approve/revoke`, `ai.config`, `ai.rollback` (from→to). Provider faol prompt matnini oladi; `ai_runs` va javobda faol versiya yoziladi.
+- Admin panel: «Prompt versiyalari» (xesh, holat, tasdiqlash, faollashtirish). API prompt matnini bermaydi.
+
 ### MVP-020 — AI adversarial va privacy suite (PASS), T20 (PASS)
 - **Maxfiylik tuzatishi:** OCR/chatdagi yashirin qiymatlar AI’ga niqoblanmasdan ketardi: zero-width/soft-hyphen, to‘liq kenglikdagi va arabcha raqamlar, NBSP, ikki qatorga bo‘lingan karta, `hxxps://…[.]…` va sxemasiz domenlar (`t.me/…`, `paymee-uz.top/pay`). `normalizeForPrivacy` endi redaksiya, server residual tekshiruvi va model matni tozalashdan oldin ishlaydi; segmentlarga bo‘lingan 4×4 karta server’da rad etiladi (narxlar karta deb olinmaydi).
 - `tests/adversarial/suite.mjs`: 43 holat — A maxfiylik (12), B injection ma’lumot sifatida (9), C dushman model javobi (18), D fusion vakolati (4). CI darvozasi: `tests/unit/ai-adversarial.test.mjs`.

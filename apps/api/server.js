@@ -323,7 +323,9 @@ export async function startServer(opt = {}) {
     if ((m = p.match(/^\/api\/admin\/alerts\/(A-[0-9a-z-]+)$/)) && method === 'DELETE') { community.archiveAlert(m[1]); admin.audit(s.userId, 'alert.archive', m[1]); return sendJson(res, 200, { alerts: community.alerts() }); }
     if (p === '/api/admin/ai/config' && method === 'GET') return sendJson(res, 200, { config: ai.config(), status: ai.status() });
     if (p === '/api/admin/ai/config' && method === 'PUT') { const c = ai.saveConfig(s.userId, body); admin.audit(s.userId, 'ai.config', JSON.stringify(c).slice(0, 200)); return sendJson(res, 200, { config: c, status: ai.status() }); }
-    if (p === '/api/admin/ai/config/rollback' && method === 'POST') { const c = ai.rollback(s.userId); admin.audit(s.userId, 'ai.rollback', ''); return sendJson(res, 200, { config: c, status: ai.status() }); }
+    if (p === '/api/admin/ai/prompts' && method === 'GET') return sendJson(res, 200, { prompts: ai.prompts() });
+    if ((m = p.match(/^\/api\/admin\/ai\/prompts\/(\d+\.\d+\.\d+)\/(approve|revoke)$/)) && method === 'POST') { const r = ai.review(s.userId, m[1], m[2] === 'approve' ? 'approved' : 'revoked', String(body?.note ?? '')); admin.audit(s.userId, `ai.prompt.${m[2]}`, m[1], { note: String(body?.note ?? '').slice(0, 200) }); return sendJson(res, 200, { prompts: r }); }
+    if (p === '/api/admin/ai/config/rollback' && method === 'POST') { const from = ai.activePrompt(); const c = ai.rollback(s.userId); admin.audit(s.userId, 'ai.rollback', '', { promptFrom: from, promptTo: ai.activePrompt() }); return sendJson(res, 200, { config: c, status: ai.status() }); }
     if (p === '/api/admin/ai/metrics' && method === 'GET') return sendJson(res, 200, { metrics: ai.metrics() });
     if (p === '/api/admin/pay/v1/disputes' && method === 'GET') return sendJson(res, 200, { disputes: isDemo ? pay.disputes() : [] });
     if ((m = p.match(/^\/api\/admin\/pay\/v1\/disputes\/(N-[0-9a-f]{12})\/(propose|approve|reject)$/)) && method === 'POST') {

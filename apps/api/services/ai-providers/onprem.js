@@ -75,7 +75,7 @@ export class OnPremProvider {
     this.promptVersion = PROMPT_VERSION;
   }
 
-  /** @param {any} req @param {{signal?:AbortSignal}} [o] */
+  /** @param {any} req @param {{signal?:AbortSignal, systemPrompt?:string, promptVersion?:string}} [o] */
   async analyse(req, o = {}) {
     /** @type {Record<string, any>} */
     const body = {
@@ -83,7 +83,7 @@ export class OnPremProvider {
       temperature: 0,
       max_tokens: 900,
       messages: [
-        { role: 'system', content: `${SYSTEM_PROMPT}\nReply with ONE JSON object only, matching the schema. No prose, no code fences.` },
+        { role: 'system', content: `${o.systemPrompt ?? SYSTEM_PROMPT}\nReply with ONE JSON object only, matching the schema. No prose, no code fences.` },
         { role: 'user', content: JSON.stringify({ schemaVersion: req.schemaVersion, language: req.language, analysisKind: req.analysisKind, segments: req.segments, knownSignals: req.knownSignals ?? [] }) },
       ],
     };

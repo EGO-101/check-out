@@ -9,3 +9,4 @@ release/
 *.db-shm
 .env
 mfa.key
+test-results/

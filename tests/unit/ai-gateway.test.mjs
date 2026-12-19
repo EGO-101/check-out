@@ -210,3 +210,37 @@ test('[MVP-010] hosted provider: env-only key, host allowlist, store:false and s
   assert.equal(out.__usage.input, 120);
   assert.ok(!sent.init.body.includes('sk-test'), 'key only in header');
 });
+
+test('[MVP-012][T41] prompt catalog: reviewer approval bound to hash, activation, rollback restores previous version, audit kept', async () => {
+  const adm = client(); const u = client();
+  await adm.call('POST', '/api/auth/register', { login: 'prompt_admin', password: 'parol12345' });
+  srv.db.prepare("UPDATE users SET role = 'admin' WHERE login = 'prompt_admin'").run();
+  await u.call('POST', '/api/auth/register', { login: 'prompt_user', password: 'parol12345' });
+  assert.equal((await u.call('GET', '/api/admin/ai/prompts')).status, 403, 'users cannot see the catalog');
+  assert.equal((await u.call('POST', '/api/admin/ai/prompts/1.1.0/approve', {})).status, 403, 'users cannot approve');
+  const list = (await adm.call('GET', '/api/admin/ai/prompts')).body.prompts;
+  assert.deepEqual(list.map((p) => [p.version, p.active, p.approved]), [['1.0.0', true, true], ['1.1.0', false, false]]);
+  assert.ok(!JSON.stringify(list).includes('Vazifa:'), 'no prompt text in the API');
+  assert.equal((await adm.call('PUT', '/api/admin/ai/config', { promptVersion: '1.1.0' })).body.code, 'ai_prompt_not_approved', 'activation needs approval');
+  assert.equal((await adm.call('PUT', '/api/admin/ai/config', { promptVersion: '9.9.9' })).status, 422, 'unknown version');
+  assert.equal((await adm.call('POST', '/api/admin/ai/prompts/1.1.0/approve', { note: 'adversarial 43/43' })).status, 200);
+  const on = await adm.call('PUT', '/api/admin/ai/config', { promptVersion: '1.1.0' });
+  assert.equal(on.status, 200); assert.equal(on.body.status.promptVersion, 'checkout-ai-prompt 1.1.0');
+  assert.equal((await adm.call('POST', '/api/admin/ai/prompts/1.1.0/revoke', {})).body.code, 'ai_prompt_active', 'active version cannot be revoked');
+  provider.behavior = 'ok';
+  const r = await adm.call('POST', '/api/ai/analyse', { consent: true, request: reqFor('Hozir avans tashlang') });
+  assert.equal(r.body.ai.promptVersion, 'checkout-ai-prompt 1.1.0');
+  assert.equal(provider.lastPrompt, 'checkout-ai-prompt 1.1.0', 'provider received the active prompt');
+  assert.equal(srv.db.prepare('SELECT promptVersion FROM ai_runs ORDER BY id DESC LIMIT 1').get().promptVersion, 'checkout-ai-prompt 1.1.0');
+  // T41: rollback → previous version returns, audit keeps both steps
+  const rb = await adm.call('POST', '/api/admin/ai/config/rollback');
+  assert.equal(rb.body.status.promptVersion, 'checkout-ai-prompt 1.0.0');
+  await adm.call('POST', '/api/ai/analyse', { consent: true, request: reqFor('Hozir avans tashlang') });
+  assert.equal(provider.lastPrompt, 'checkout-ai-prompt 1.0.0');
+  const audit = srv.db.prepare("SELECT action, target, detail FROM audit_logs WHERE action LIKE 'ai.%' ORDER BY id").all().map((a) => a.action);
+  for (const a of ['ai.prompt.approve', 'ai.config', 'ai.rollback']) assert.ok(audit.includes(a), `audit ${a}`);
+  assert.match(srv.db.prepare("SELECT detail FROM audit_logs WHERE action = 'ai.rollback' ORDER BY id DESC LIMIT 1").get().detail, /1\.1\.0.*1\.0\.0/);
+  // a revoked approval cannot be re-activated
+  await adm.call('POST', '/api/admin/ai/prompts/1.1.0/revoke', {});
+  assert.equal((await adm.call('PUT', '/api/admin/ai/config', { promptVersion: '1.1.0' })).body.code, 'ai_prompt_not_approved');
+});

@@ -498,6 +498,19 @@ CREATE TABLE partner_requests (
 );
 `,
   },
+  {
+    // MVP-012: reviewer decisions on prompt versions, bound to the exact text hash (no prompt text stored).
+    id: '013_prompt_reviews',
+    sql: `
+CREATE TABLE prompt_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  version TEXT NOT NULL, hash TEXT NOT NULL,
+  reviewerId TEXT, decision TEXT NOT NULL CHECK (decision IN ('approved','revoked')),
+  note TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL
+);
+CREATE INDEX prompt_reviews_version ON prompt_reviews(version, id);
+`,
+  },
 ];
 
 /**

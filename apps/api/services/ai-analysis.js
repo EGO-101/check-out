@@ -9,9 +9,10 @@
  */
 import { createHash } from 'node:crypto';
 import { AppError } from '../engine.js';
-import { validateRequest, validateResponse, SCHEMA_VERSION, PROMPT_VERSION, LOCAL_REPLY } from '../../../packages/ai-contract/contract.js';
+import { validateRequest, validateResponse, SCHEMA_VERSION, LOCAL_REPLY } from '../../../packages/ai-contract/contract.js';
+import { PROMPTS, DEFAULT_PROMPT, promptHash, promptLabel } from '../../../prompts/catalog.js';
 
-export const AI_DEFAULTS = Object.freeze({ enabled: true, timeoutMs: 10_000, userDailyLimit: 30, anonDailyLimit: 5, globalDailyLimit: 2000, breakerFailures: 5, breakerCooldownMs: 60_000 });
+export const AI_DEFAULTS = Object.freeze({ enabled: true, timeoutMs: 10_000, userDailyLimit: 30, anonDailyLimit: 5, globalDailyLimit: 2000, breakerFailures: 5, breakerCooldownMs: 60_000, promptVersion: DEFAULT_PROMPT });
 const DAY = 24 * 3600_000;
 
 export class AiAnalysis {
@@ -47,9 +48,46 @@ export class AiAnalysis {
       if (!Number.isInteger(n) || n < min || n > max) throw new AppError(422, 'ai_config_invalid', k);
       next[k] = n;
     }
+    if (b?.promptVersion !== undefined && b.promptVersion !== cur.promptVersion) {
+      const v = String(b.promptVersion);
+      if (!PROMPTS[v]) throw new AppError(422, 'ai_prompt_unknown', 'promptVersion');
+      if (!this.isApproved(v)) throw new AppError(409, 'ai_prompt_not_approved', 'Bu prompt versiyasi reviewer tomonidan tasdiqlanmagan.');
+      next.promptVersion = v;
+    }
     const keep = Object.fromEntries(Object.entries(next).filter(([k]) => k in AI_DEFAULTS));
     this.db.prepare('INSERT INTO model_config_versions (config, createdBy, createdAt) VALUES (?,?,?)').run(JSON.stringify(keep), adminId, this.now());
     return this.config();
+  }
+
+  /** Active prompt version; falls back to the default if the stored one is unknown or lost its approval. */
+  activePrompt() {
+    const v = String(this.config().promptVersion);
+    return PROMPTS[v] && this.isApproved(v) ? v : DEFAULT_PROMPT;
+  }
+
+  /** The default ships reviewed; any other version needs an approval of its current text hash that was not revoked since. @param {string} v */
+  isApproved(v) {
+    if (v === DEFAULT_PROMPT) return true;
+    const r = /** @type {any} */ (this.db.prepare('SELECT decision, hash FROM prompt_reviews WHERE version = ? ORDER BY id DESC LIMIT 1').get(v));
+    return !!r && r.decision === 'approved' && r.hash === promptHash(v);
+  }
+
+  /** Catalog for the admin: versions, hashes, approval state. No prompt text leaves the server here. */
+  prompts() {
+    const active = this.activePrompt();
+    return Object.entries(PROMPTS).map(([version, p]) => {
+      const last = /** @type {any} */ (this.db.prepare('SELECT decision, reviewerId, at, note FROM prompt_reviews WHERE version = ? ORDER BY id DESC LIMIT 1').get(version));
+      return { version, label: promptLabel(version), hash: promptHash(version).slice(0, 16), notes: p.notes, active: version === active, approved: this.isApproved(version), review: last ? { decision: last.decision, reviewerId: last.reviewerId, at: last.at, note: last.note } : null };
+    });
+  }
+
+  /** Reviewer decision bound to the text hash. @param {string} adminId @param {string} version @param {'approved'|'revoked'} decision @param {string} [note] */
+  review(adminId, version, decision, note = '') {
+    if (!PROMPTS[version]) throw new AppError(404, 'ai_prompt_unknown', 'version');
+    if (version === DEFAULT_PROMPT) throw new AppError(409, 'ai_prompt_default', 'Asosiy versiya har doim tasdiqlangan.');
+    if (decision === 'revoked' && this.activePrompt() === version) throw new AppError(409, 'ai_prompt_active', 'Faol versiyani avval almashtiring yoki rollback qiling.');
+    this.db.prepare('INSERT INTO prompt_reviews (version, hash, reviewerId, decision, note, at) VALUES (?,?,?,?,?,?)').run(version, promptHash(version), adminId, decision, String(note).slice(0, 200), this.now());
+    return this.prompts();
   }
 
   /** Roll back to the previous saved version. @param {string} adminId */
@@ -71,7 +109,7 @@ export class AiAnalysis {
       consentMode: this.provider?.local ? 'standing' : 'per_request',
       provider: this.provider ? this.provider.id : null,
       model: this.provider ? this.provider.model : null,
-      promptVersion: PROMPT_VERSION,
+      promptVersion: promptLabel(this.activePrompt()),
       reason: !this.provider ? 'not_configured' : !c.enabled ? 'disabled' : this.now() < this.openUntil ? 'temporarily_unavailable' : null,
     };
   }
@@ -122,7 +160,8 @@ export class AiAnalysis {
       throw e;
     }
 
-    const clean = { schemaVersion: SCHEMA_VERSION, language: lang, analysisKind: String(req.analysisKind || 'message').slice(0, 20), segments: req.segments.map((/** @type {any} */ s) => ({ id: s.id, speaker: ['buyer', 'seller', 'unknown'].includes(s.speaker) ? s.speaker : 'unknown', text: s.text })), knownSignals: (req.knownSignals || []).slice(0, 30).map((/** @type {any} */ k) => ({ id: String(k?.id || '').slice(0, 40), evidenceIds: Array.isArray(k?.evidenceIds) ? k.evidenceIds.slice(0, 10).map(String) : [], source: 'rules' })) };
+    const prompt = this.activePrompt();
+    const clean = { promptVersion: prompt, schemaVersion: SCHEMA_VERSION, language: lang, analysisKind: String(req.analysisKind || 'message').slice(0, 20), segments: req.segments.map((/** @type {any} */ s) => ({ id: s.id, speaker: ['buyer', 'seller', 'unknown'].includes(s.speaker) ? s.speaker : 'unknown', text: s.text })), knownSignals: (req.knownSignals || []).slice(0, 30).map((/** @type {any} */ k) => ({ id: String(k?.id || '').slice(0, 40), evidenceIds: Array.isArray(k?.evidenceIds) ? k.evidenceIds.slice(0, 10).map(String) : [], source: 'rules' })) };
     const t0 = this.now();
     let raw; let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -149,19 +188,19 @@ export class AiAnalysis {
     }
     this.ok();
     this.record(who, v.value?.analysisStatus === 'partial' ? 'partial' : 'ok', ms, v.rejected, usage);
-    return { status: v.value?.analysisStatus === 'partial' ? 'partial' : 'ok', provider: this.provider.id, model: this.provider.model, promptVersion: PROMPT_VERSION, rejectedObservations: v.rejected, draftReplaced: !!v.draftRejected, ms, result: v.value };
+    return { status: v.value?.analysisStatus === 'partial' ? 'partial' : 'ok', provider: this.provider.id, model: this.provider.model, promptVersion: promptLabel(clean.promptVersion), rejectedObservations: v.rejected, draftReplaced: !!v.draftRejected, ms, result: v.value };
   }
 
   /** @param {any} req @param {number} ms */
   async callWithDeadline(req, ms) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), ms);
-    try { return await this.provider.analyse(req, { signal: ac.signal }); } finally { clearTimeout(timer); }
+    try { const { promptVersion, ...body } = req; return await this.provider.analyse(body, { signal: ac.signal, promptVersion: promptLabel(promptVersion), systemPrompt: PROMPTS[promptVersion].text }); } finally { clearTimeout(timer); }
   }
 
   /** @param {string} reason @param {'uz'|'ru'|'en'} lang @param {'unavailable'|'partial'} [status] */
   unavailable(reason, lang, status = 'unavailable') {
-    return { status, reason, provider: this.provider?.id ?? null, model: this.provider?.model ?? null, promptVersion: PROMPT_VERSION, result: { observations: [], missingInformation: [], suggestedActionIds: ['verify_official_channel', 'use_safe_deal'], replyDraft: LOCAL_REPLY[lang], uncertainty: 'high' } };
+    return { status, reason, provider: this.provider?.id ?? null, model: this.provider?.model ?? null, promptVersion: promptLabel(this.activePrompt()), result: { observations: [], missingInformation: [], suggestedActionIds: ['verify_official_channel', 'use_safe_deal'], replyDraft: LOCAL_REPLY[lang], uncertainty: 'high' } };
   }
 
   fail() { this.failures++; if (this.failures >= this.config().breakerFailures) { this.openUntil = this.now() + this.config().breakerCooldownMs; this.failures = 0; } }
@@ -173,6 +212,6 @@ export class AiAnalysis {
   /** @param {{userId?:string|null, ip?:string}} who @param {string} status @param {number} ms @param {number} rejected @param {{input:number, output:number}} [usage] */
   record(who, status, ms, rejected, usage = { input: 0, output: 0 }) {
     this.db.prepare('INSERT INTO ai_runs (actor, provider, model, promptVersion, status, ms, rejected, tokensIn, tokensOut, at) VALUES (?,?,?,?,?,?,?,?,?,?)')
-      .run(this.actorKey(who), this.provider?.id ?? 'none', this.provider?.model ?? 'none', PROMPT_VERSION, status, Math.round(ms), rejected, usage.input || 0, usage.output || 0, this.now());
+      .run(this.actorKey(who), this.provider?.id ?? 'none', this.provider?.model ?? 'none', promptLabel(this.activePrompt()), status, Math.round(ms), rejected, usage.input || 0, usage.output || 0, this.now());
   }
 }

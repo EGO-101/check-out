@@ -38,3 +38,31 @@ test('[SCR-14][MVP-023] admin AI page: status, limits, kill switch and rollback'
     await page.request.put('/api/admin/ai/config', { data: { enabled: true, timeoutMs: 10000 }, headers: { origin, 'x-csrf-token': csrf } });
   }
 });
+
+test('[MVP-012][T41] admin prompt catalog: reviewer approval, activation, rollback to previous version', async ({ page, baseURL }) => {
+  test.skip(!process.env.E2E_ADMIN_LOGIN, 'admin is seeded by tools/e2e.mjs');
+  const origin = new URL(String(baseURL)).origin;
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const r = await page.request.post('/api/auth/login', { data: { login: process.env.E2E_ADMIN_LOGIN, password: process.env.E2E_ADMIN_PASSWORD }, headers: { origin } });
+  const csrf = (await r.json()).csrfToken;
+  const prompts = page.locator('#ai-prompts');
+  try {
+    await page.goto('/admin.html#ai');
+    await expect(page.getByText(/prompt: checkout-ai-prompt 1\.0\.0/)).toBeVisible();
+    await expect(prompts.getByRole('button', { name: 'Faollashtirish' })).toHaveCount(0);
+    await prompts.getByRole('button', { name: 'Reviewer sifatida tasdiqlash' }).click();
+    await page.getByRole('button', { name: 'Tasdiqlash', exact: true }).click();
+    await prompts.getByRole('button', { name: 'Faollashtirish' }).click();
+    await expect(page.getByText(/prompt: checkout-ai-prompt 1\.1\.0/)).toBeVisible();
+    await page.waitForTimeout(300);
+    await prompts.screenshot({ path: path.join(shots, 'admin-ai-prompts.png') });
+    await page.getByRole('button', { name: 'Oldingi versiyaga qaytarish' }).click();
+    await page.getByRole('button', { name: 'Qaytarish', exact: true }).click();
+    await expect(page.getByText(/prompt: checkout-ai-prompt 1\.0\.0/)).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await page.request.put('/api/admin/ai/config', { data: { promptVersion: '1.0.0' }, headers: { origin, 'x-csrf-token': csrf } });
+    await page.request.post('/api/admin/ai/prompts/1.1.0/revoke', { data: {}, headers: { origin, 'x-csrf-token': csrf } });
+  }
+});

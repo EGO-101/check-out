@@ -97,7 +97,7 @@ const VIEWS = {
   },
   /** AI Gateway: status, kill switch, limits, rollback and 7-day metrics (MVP-023 API). No prompts or replies exist to show. */
   async ai() {
-    const [{ config, status }, { metrics }] = await Promise.all([api.call('GET', '/api/admin/ai/config'), api.call('GET', '/api/admin/ai/metrics')]);
+    const [{ config, status }, { metrics }, { prompts }] = await Promise.all([api.call('GET', '/api/admin/ai/config'), api.call('GET', '/api/admin/ai/metrics'), api.call('GET', '/api/admin/ai/prompts')]);
     const box = h('div', { class: 'stack' });
     const msg = h('p', { class: 'field-error', role: 'alert' });
     const fields = /** @type {const} */ ([['timeoutMs', 'Timeout (ms)', 1000, 30000], ['userDailyLimit', 'Hisob uchun kunlik limit', 0, 100000], ['anonDailyLimit', 'Anonim kunlik limit', 0, 100000], ['globalDailyLimit', 'Umumiy kunlik limit', 0, 100000]]);
@@ -108,6 +108,18 @@ const VIEWS = {
       try { await api.call('PUT', '/api/admin/ai/config', patch); toast(ok); box.replaceChildren(await VIEWS.ai()); } catch (x) { msg.textContent = `Xato: ${/** @type {any} */ (x).code}`; }
     };
     const total = metrics.reduce((a, m) => a + m.count, 0);
+    // MVP-012: prompt catalog — reviewer approves the exact text hash, then a version can be activated; rollback restores the previous one.
+    const act = async (/** @type {string} */ url, /** @type {any} */ b, /** @type {string} */ ok) => { msg.textContent = ''; try { await api.call(url === 'config' ? 'PUT' : 'POST', url === 'config' ? '/api/admin/ai/config' : url, b); toast(ok); box.replaceChildren(await VIEWS.ai()); } catch (x) { msg.textContent = `Xato: ${/** @type {any} */ (x).code}`; } };
+    const promptCard = h('section', { class: 'glass card stack', id: 'ai-prompts' }, h('h2', null, 'Prompt versiyalari'),
+      table(['Versiya', 'Xesh', 'Holat', 'Izoh', ''], prompts.map((/** @type {any} */ p) => h('tr', null,
+        h('td', null, p.version), h('td', null, h('code', null, p.hash)),
+        h('td', null, h('span', { class: `chip lv lv-${p.active ? 'low' : p.approved ? 'caution' : 'unknown'}` }, p.active ? 'Faol' : p.approved ? 'Tasdiqlangan' : 'Tasdiq kutilmoqda')),
+        h('td', { class: 'small' }, p.notes),
+        h('td', null, p.active ? '' : p.approved
+          ? h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => act('config', { promptVersion: p.version }, `${p.version} faollashtirildi`) }, 'Faollashtirish'),
+            p.review ? h('button', { class: 'btn', type: 'button', onclick: () => act(`/api/admin/ai/prompts/${p.version}/revoke`, {}, 'Tasdiq bekor qilindi') }, 'Tasdiqni bekor qilish') : '')
+          : h('button', { class: 'btn', type: 'button', onclick: async () => { if (!(await confirm(`${p.version} matni (xesh ${p.hash}) ko‘rib chiqildi va adversarial to‘plamdan o‘tdimi?`, 'Tasdiqlash'))) return; act(`/api/admin/ai/prompts/${p.version}/approve`, { note: 'admin panel' }, 'Tasdiqlandi'); } }, 'Reviewer sifatida tasdiqlash'))))),
+      h('p', { class: 'small muted' }, 'Prompt matni bu yerda ko‘rsatilmaydi; tasdiq aynan shu xeshga bog‘lanadi. Oldingi versiyaga qaytish — «Oldingi konfiguratsiyaga qaytarish».'));
     box.append(
       h('div', { class: 'grid-2' },
         h('section', { class: 'glass card stack' }, h('h2', null, 'Holat'),
@@ -119,6 +131,7 @@ const VIEWS = {
           h('div', { class: 'row' },
             h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save(Object.fromEntries(fields.map(([k]) => [k, Number(inputs[k].value)])), 'Saqlandi') }, 'Saqlash'),
             h('button', { class: 'btn', type: 'button', onclick: async () => { if (!(await confirm('Oldingi konfiguratsiyaga qaytarilsinmi?', 'Qaytarish'))) return; try { await api.call('POST', '/api/admin/ai/config/rollback', {}); toast('Qaytarildi'); box.replaceChildren(await VIEWS.ai()); } catch (x) { msg.textContent = `Xato: ${/** @type {any} */ (x).code}`; } } }, 'Oldingi versiyaga qaytarish')))),
+      promptCard,
       h('section', { class: 'glass card stack' }, h('h2', null, 'Oxirgi 7 kun'),
         total ? table(['Holat', 'Soni', 'O‘rtacha ms', 'Rad etilgan kuzatuv', 'Token (kirish/chiqish)'], metrics.map((/** @type {any} */ m) => h('tr', null, h('td', null, m.status), h('td', { class: 'num' }, num(m.count)), h('td', { class: 'num' }, num(m.avgMs)), h('td', { class: 'num' }, num(m.rejectedObservations)), h('td', { class: 'num' }, `${num(m.tokensIn)} / ${num(m.tokensOut)}`))))
           : h('p', { class: 'muted' }, 'Hali AI so‘rovlari yo‘q.'),

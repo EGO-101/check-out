@@ -28,7 +28,7 @@ export class HostedProvider {
     this.promptVersion = PROMPT_VERSION;
   }
 
-  /** @param {any} req @param {{signal?:AbortSignal}} [o] */
+  /** @param {any} req @param {{signal?:AbortSignal, systemPrompt?:string, promptVersion?:string}} [o] */
   async analyse(req, o = {}) {
     const r = await this.fetch(this.endpoint, {
       method: 'POST',
@@ -40,7 +40,7 @@ export class HostedProvider {
         temperature: 0,
         max_tokens: 900,
         messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'system', content: o.systemPrompt ?? SYSTEM_PROMPT },
           { role: 'user', content: JSON.stringify({ schemaVersion: req.schemaVersion, language: req.language, analysisKind: req.analysisKind, segments: req.segments, knownSignals: req.knownSignals ?? [] }) },
         ],
         response_format: { type: 'json_schema', json_schema: { name: 'checkout_analysis', strict: true, schema: RESPONSE_SCHEMA } },

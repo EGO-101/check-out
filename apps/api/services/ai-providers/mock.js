@@ -21,6 +21,7 @@ export class MockProvider {
   /** @param {any} req @param {{signal?:AbortSignal}} [o] */
   async analyse(req, o = {}) {
     this.calls++;
+    this.lastPrompt = /** @type {any} */ (o).promptVersion ?? null;
     const b = this.behavior;
     if (b === 'timeout') await new Promise((_, rej) => { o.signal?.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' }))); });
     if (this.delayMs) await new Promise((r) => setTimeout(r, this.delayMs));
