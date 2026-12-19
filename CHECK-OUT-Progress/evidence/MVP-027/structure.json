@@ -1,0 +1,182 @@
+{
+  "uz #/": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/scan/message": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/scan/card": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/scan/screenshot": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/scan/seller": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/history": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/sessions": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/alerts": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/profile": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/profile/privacy": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/report": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/auth/signin": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/auth/signup": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/tools": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "uz #/pay": {
+    "lang": "uz-Latn",
+    "issues": []
+  },
+  "ru #/": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/scan/message": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/scan/card": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/scan/screenshot": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/scan/seller": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/history": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/sessions": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/alerts": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/profile": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/profile/privacy": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/report": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/auth/signin": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/auth/signup": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/tools": {
+    "lang": "ru",
+    "issues": []
+  },
+  "ru #/pay": {
+    "lang": "ru",
+    "issues": []
+  },
+  "en #/": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/scan/message": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/scan/card": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/scan/screenshot": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/scan/seller": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/history": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/sessions": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/alerts": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/profile": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/profile/privacy": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/report": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/auth/signin": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/auth/signup": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/tools": {
+    "lang": "en",
+    "issues": []
+  },
+  "en #/pay": {
+    "lang": "en",
+    "issues": []
+  }
+}

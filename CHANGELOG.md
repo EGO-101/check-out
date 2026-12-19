@@ -2,6 +2,12 @@
 
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
+### MVP-027 — Accessibility va lokalizatsiya (PARTIAL), T37 (PARTIAL)
+- `tests/e2e/a11y.spec.mjs`: WCAG AA kontrast (3 palitra × kun/tun), 15 ekran × uz/ru/en tuzilma auditi (nom, alt, h1, main, takroriy id, html[lang]), faqat klaviatura bilan tekshiruv va 200% zoom.
+- Tuzatish: ruby/tun mavzusida tugma matni 4.42:1 edi — aksent `#E0425B` (4.83:1).
+- `tests/unit/i18n.test.mjs`: uch til kalitlari, o‘rinbosarlar, koddagi har bir `t('…')`, har bir risk qoidasi nomi.
+- PARTIAL: real ekran o‘quvchi bilan qo‘lda sinov o‘tkazilmagan.
+
 ### MVP-017 — OCR tasdiqlash va preprocess (PASS), M03 (PARTIAL)
 - `packages/ocr/preprocess.js`: sifat bahosi (qorong‘i/yaltirash/past kontrast/xira/kichik), kulrang + kontrast, tungi mavzu invert, chorak burilish, kattalashtirish.
 - Skrinshot oqimi: oldindan ko‘rish, sifat ogohlantirishlari, burish, «Sifatni yaxshilash», keyin OCR; har bir raqam/foiz/@nom/havola/ishonchsiz so‘z tasdiqlanmaguncha tahlil yopiq.

@@ -35,6 +35,8 @@
   --img-opacity: .8;
   color-scheme: dark;
 }
+/* MVP-027: ruby #DC354F with dark ink was 4.42:1 — slightly lighter accent passes WCAG AA (4.83:1) */
+[data-theme="dark"][data-palette="ruby"] { --accent: #E0425B; }
 [data-theme="light"] {
   --text: #17121A; --text-2: #4A4350; --text-3: #6B6470;
   --glass: rgb(255 255 255 / .58);

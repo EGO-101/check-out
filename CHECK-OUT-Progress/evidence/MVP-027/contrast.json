@@ -1,0 +1,53 @@
+{
+  "standard": "WCAG 2.1 AA: 4.5:1 normal text",
+  "rows": [
+    {
+      "palette": "ruby",
+      "theme": "dark",
+      "text": 17.68,
+      "text2": 9.93,
+      "text3": 6.13,
+      "accentInk": 4.83
+    },
+    {
+      "palette": "ruby",
+      "theme": "light",
+      "text": 15.91,
+      "text2": 8.38,
+      "text3": 5.03,
+      "accentInk": 7.42
+    },
+    {
+      "palette": "golden",
+      "theme": "dark",
+      "text": 17.24,
+      "text2": 10.89,
+      "text3": 6.5,
+      "accentInk": 9.35
+    },
+    {
+      "palette": "golden",
+      "theme": "light",
+      "text": 14.87,
+      "text2": 8.23,
+      "text3": 4.94,
+      "accentInk": 5.69
+    },
+    {
+      "palette": "cyber",
+      "theme": "dark",
+      "text": 17.32,
+      "text2": 10.72,
+      "text3": 6.45,
+      "accentInk": 7.85
+    },
+    {
+      "palette": "cyber",
+      "theme": "light",
+      "text": 15.48,
+      "text2": 8.41,
+      "text3": 5.05,
+      "accentInk": 8.02
+    }
+  ]
+}
