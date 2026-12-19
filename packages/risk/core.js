@@ -86,6 +86,8 @@ export const RULES = Object.freeze({
   // session intelligence
   intel_card_mismatch: { sev: 'medium', group: 'session' },
   intel_domain_mismatch: { sev: 'medium', group: 'session' },
+  intel_phone_mismatch: { sev: 'medium', group: 'session' },
+  intel_user_mismatch: { sev: 'medium', group: 'session' },
   intel_consistent: { sev: 'info', group: 'session' },
 });
 

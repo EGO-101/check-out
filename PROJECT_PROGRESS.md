@@ -5,8 +5,8 @@ Yangilangan: 2026-12-19 (Sessiya 3, 4-bosqich 1-qismi). Batafsil reyestr: `CHECK
 ## Umumiy holat
 Sessiya 3 da Risk Engine v1.1, on-premise AI qatlami, CHECK-OUT Pay v1 UI va operator paneli, lokal himoya modullari (soxta chek, APK/QR, SOS, e’tiroz, hamkorlar, sodda rejim) qurildi. Windows ilovasi, QuickScan kontrakti, korpus va real qurilma/hamkor sinovlari qolgan.
 
-**193 asosiy band:** PASS 77 · PARTIAL 5 · BLOCKED 10 · TODO 101 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
-Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (77 + 2.5) / 193).
+**193 asosiy band:** PASS 79 · PARTIAL 6 · BLOCKED 10 · TODO 98 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
+Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (79 + 3) / 193).
 
 ## Sessiya 3 tekshiruvlari (Windows 11, Node 26.14.0, Google Chrome)
 | Buyruq | Natija |
@@ -22,10 +22,11 @@ Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (77 + 2.5) / 193).
 - Risk Engine v1.1 (6 tuzatish, FP 0) · on-premise AI (O‘RQ-547) · T-bandlar 17 ta aniq test bilan
 - MVP-020 AI adversarial va privacy suite (43 holat, release hisobot `npm run ai:adversarial`) va T20; OCR uslubidagi yashirin karta/kod/havola niqoblanmay AI’ga ketishi tuzatildi
 - MVP-012 prompt va guidance katalogi: xeshga bog‘langan reviewer tasdig‘i, faollashtirish, rollback (T41), audit; admin panelida «Prompt versiyalari»
+- MVP-021 Sessiya Intelligence: telefon va Telegram akkaunt almashishi signali (niqoblangan dalil), T27 ownership testlari, sessiya o‘chirilganda tekshiruvlari ham o‘chadi; M08 PARTIAL (AI sessiya xulosasi yo‘q)
 - Lokal modullar: soxta chek, APK/QR, SOS, obyekt egasi e’tirozi, hamkorlar sahifasi; A30 sodda rejim PARTIAL
 
 ## Qisman (PARTIAL) va BLOCKED
-- PARTIAL: M04, M15, MVP-026 (ikonka orqali real skan qo‘lda), MVP-040 (Windows sirti yo‘q), A30
+- PARTIAL: M04, M08 (AI sessiya xulosasi), M15, MVP-026 (ikonka orqali real skan qo‘lda), MVP-040 (Windows sirti yo‘q), A30
 - BLOCKED: MVP-010, MVP-015, MVP-018/019, MVP-025, MVP-030/031, MVP-032, MVP-034, MVP-039 — NEXT_STEPS.md → “Tashqi resurs”
 
 ## Sessiya 2 ma’lumotlari (tarix)

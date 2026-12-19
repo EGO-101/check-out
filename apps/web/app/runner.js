@@ -5,7 +5,7 @@
  * seller notes are analysed only on this device; just minimised keys are sent for reputation.
  */
 import * as api from './api.js';
-import { checkLink, checkCard, checkPhone, checkUsername, checkSeller } from '../../../packages/risk/checks.js';
+import { checkLink, checkCard, checkPhone, checkUsername, checkSeller, maskPhoneDisplay } from '../../../packages/risk/checks.js';
 import { prepareCard } from '../../../packages/risk/identifiers.js';
 import { maskCards } from '../../../packages/analysis/cards.js';
 import { quickScan } from '../../../packages/risk/quickscan.js';
@@ -32,10 +32,10 @@ export function detect(raw) {
 function summaryOf(kind, r) {
   if (kind === 'message' || kind === 'screenshot') {
     const e = r.extra?.elements;
-    const parts = [...(e?.cards || []).map((/** @type {any} */ c) => c.masked), ...(e?.links || []).map((/** @type {any} */ l) => l.domain)].filter(Boolean);
-    return parts.slice(0, 3).join(', ');
+    const parts = [...(e?.cards || []).map((/** @type {any} */ c) => c.masked), ...(e?.links || []).map((/** @type {any} */ l) => l.domain), ...(e?.phones || []).map((/** @type {any} */ p) => maskPhoneDisplay(p.display)), ...(e?.usernames || [])].filter(Boolean);
+    return parts.slice(0, 4).join(', ');
   }
-  if (kind === 'phone') return String(r.subject || '').replace(/(\d{2}) (\d{3}) (\d{2})/, '$1 ••• ••');
+  if (kind === 'phone') return maskPhoneDisplay(r.subject);
   return String(r.subject || '').slice(0, 80);
 }
 

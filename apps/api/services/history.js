@@ -134,5 +134,10 @@ export class History {
     return this.session(userId, sid);
   }
   /** @param {string} userId @param {string} sid */
-  removeSession(userId, sid) { return Number(this.db.prepare('DELETE FROM purchase_sessions WHERE id = ? AND userId = ?').run(sid, userId).changes); }
+  removeSession(userId, sid) {
+    // M08 policy: deleting a session deletes the checks stored in it (their signals cascade); other history stays.
+    const n = Number(this.db.prepare('DELETE FROM purchase_sessions WHERE id = ? AND userId = ?').run(sid, userId).changes);
+    if (n) this.db.prepare('DELETE FROM scans WHERE sessionId = ? AND userId = ?').run(sid, userId);
+    return n;
+  }
 }

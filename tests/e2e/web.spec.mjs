@@ -94,7 +94,7 @@ test('[M06.06][T15] history is opt-in and stores time + type only', async ({ pag
   await checkSample(page);
   await expect(panel(page).getByRole('heading', { name: 'Pulni hozircha yubormang' })).toBeVisible();
   const store = await page.evaluate(() => JSON.stringify(localStorage));
-  expect(store).not.toMatch(/admin|450|pul/i);
+  expect(store).not.toMatch(/admin|\b450\b|pul/i); // \b: a timestamp may contain 450
   const hist = await page.evaluate(() => JSON.parse(localStorage.getItem('checkout.history.v1') || 'null'));
   expect(hist.enabled).toBe(true);
   expect(hist.items.length).toBe(1);

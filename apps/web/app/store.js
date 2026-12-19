@@ -72,7 +72,12 @@ export function updateLocalSession(id, fn) {
   return s;
 }
 /** @param {string} id */
-export function removeLocalSession(id) { saveSessions(localSessions().filter((s) => s.id !== id)); if (activeSession() === id) setActiveSession(null); }
+export function removeLocalSession(id) {
+  saveSessions(localSessions().filter((s) => s.id !== id));
+  // M08 policy (same as the server): the checks stored in a deleted session go with it
+  write(HIST_KEY, localHistory().filter((h) => h.sessionId !== id));
+  if (activeSession() === id) setActiveSession(null);
+}
 
 export function activeSession() { return /** @type {string|null} */ (read(ACTIVE_KEY, null)); }
 /** @param {string|null} id */

@@ -231,3 +231,40 @@ test('[PLAT-E10] privacy center: privacy mode blurs, history off stops saving, d
   await expect(page.locator('html')).toHaveAttribute('data-privacy', 'off');
   expect(external.errors).toEqual([]);
 });
+
+test('[MVP-021] session intelligence: changed seller phone and Telegram account are flagged; deleting the session deletes its checks', async ({ page, external }) => {
+  await open(page, '#/auth/signup');
+  const login = `e2e_s_${Date.now().toString(36)}`;
+  await page.getByLabel('Login').fill(login);
+  await page.getByLabel('Parol').fill('parol12345');
+  await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
+  await expect(page.getByText(`@${login}`)).toBeVisible();
+  await page.goto('/#/sessions');
+  await page.getByLabel('Yangi sessiya').fill('Noutbuk xaridi');
+  await page.getByRole('button', { name: 'Yaratish' }).click();
+  await expect(page.getByRole('heading', { name: 'Noutbuk xaridi' })).toBeVisible();
+  for (const v of ['+998 90 123 45 67', '+998 91 765 43 21']) {
+    await page.goto('/#/history'); // leave the result view so the form renders again
+    await page.goto('/#/scan/phone');
+    await page.getByLabel('Telefon raqami').fill(v);
+    await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
+    await expect(page.locator('.verdict h2')).toBeVisible();
+  }
+  await page.goto('/#/scan/message');
+  await page.getByLabel('Sotuvchi xabari').fill('Salom, endi @laptop_seller ga yozing, eski akkaunt @laptop_store yopildi');
+  await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
+  await expect(page.locator('.verdict h2')).toBeVisible();
+  await page.goto('/#/sessions');
+  await page.getByRole('link', { name: /Noutbuk xaridi/ }).click();
+  await expect(page.getByText(/Telefonlar mos emas/)).toBeVisible();
+  await expect(page.getByText(/Telegram akkauntlar mos emas/)).toBeVisible();
+  await expect(page.getByText(/123|765/)).toHaveCount(0);
+  await page.screenshot({ path: path.join(shots, 'session-identity-mismatch.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Sessiyani o‘chirish' }).click();
+  await expect(page.getByText('Sessiya va undagi 3 ta tekshiruv o‘chiriladi. Davom etilsinmi?')).toBeVisible();
+  await page.getByRole('button', { name: 'Sessiyani o‘chirish' }).last().click();
+  await expect(page).toHaveURL(/#\/sessions$/);
+  const scans = await page.evaluate(async () => (await (await fetch('/api/me/scans')).json()).scans.length);
+  expect(scans).toBe(0);
+  expect(external.errors.filter((e) => !/status of 4\d\d/.test(e))).toEqual([]);
+});

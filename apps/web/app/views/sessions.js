@@ -6,6 +6,9 @@ import { t, when, sigParams } from '../i18n/index.js';
 import { h, ico, levelChip, confirm, toast, signalItem, meter } from '../ui.js';
 import { intelligence } from '../../../../packages/risk/checks.js';
 
+const RX_PHONE = /\+\d{1,3} \d{2} ••• •• \d{2}/g;
+const RX_USER = /(?<![\w@])@[A-Za-z][A-Za-z0-9_]{3,31}\b/g;
+
 /** Where a stored rule id came from (rows keep ids only). @param {string} id */
 function sourceOf(id) {
   if (id === 'rep_demo') return 'demo';
@@ -24,8 +27,10 @@ export function sessionIntel(scans) {
   const items = scans.map((s) => {
     const sum = String(s.summary || '');
     const last4 = [...sum.matchAll(/\d{4} •••• (?:•••• )?(\d{4})/g)].map((m) => m[1]);
-    const domains = [...sum.matchAll(/(?<![@\w])([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?![\w])/gi)].map((m) => m[1].toLowerCase());
-    return { kind: s.kind, result: /** @type {any} */ ({ level: s.level, signals: (s.signals || []).map((/** @type {any} */ x) => ({ ...x, source: sourceOf(x.id) })), extra: { elements: { cards: last4.map((l) => ({ last4: l })), links: domains.map((d) => ({ domain: d })) } } }) };
+    const phones = [...sum.matchAll(RX_PHONE)].map((m) => ({ display: m[0] }));
+    const usernames = [...sum.matchAll(RX_USER)].map((m) => m[0]);
+    const domains = [...sum.replace(RX_USER, ' ').matchAll(/(?<![@\w])([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?![\w])/gi)].map((m) => m[1].toLowerCase());
+    return { kind: s.kind, result: /** @type {any} */ ({ level: s.level, signals: (s.signals || []).map((/** @type {any} */ x) => ({ ...x, source: sourceOf(x.id) })), extra: { elements: { cards: last4.map((l) => ({ last4: l })), phones, usernames, links: domains.map((d) => ({ domain: d })) } } }) };
   });
   return intelligence(items);
 }
@@ -100,7 +105,7 @@ export async function renderSession(id) {
     h('div', { class: 'row' },
       h('a', { class: 'btn btn-primary', href: '#/scan', onclick: () => store.setActiveSession(s.id) }, ico('plus'), t('session.addCheck')),
       h('button', { class: 'btn', type: 'button', onclick: () => { store.setActiveSession(isActive ? null : s.id); toast(isActive ? t('session.deactivate') : t('session.active')); location.hash = `#/sessions/${encodeURIComponent(s.id)}?a=${Date.now()}`; } }, isActive ? t('session.deactivate') : t('session.activate')),
-      h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => { if (await confirm(t('session.delete') + '?', t('session.delete'))) { await api.removeSession(s.id); location.hash = '#/sessions'; } } }, ico('trash'), t('session.delete'))),
+      h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => { if (await confirm(t('session.delete.confirm', { n: scans.length }), t('session.delete'))) { await api.removeSession(s.id); location.hash = '#/sessions'; } } }, ico('trash'), t('session.delete'))),
     intelBox,
     h('div', { class: 'grid-2' },
       h('section', { class: 'glass card stack' }, h('h2', null, t('session.timeline')), timeline, noteForm),

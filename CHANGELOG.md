@@ -2,6 +2,12 @@
 
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
+### MVP-021 — Sessiya Intelligence (PASS), T27 (PASS), M08 (PARTIAL)
+- Shaxs nomuvofiqligi: bir xarid sessiyasida turli telefon (`intel_phone_mismatch`) yoki Telegram akkaunt (`intel_user_mismatch`) — medium signal, niqoblangan dalil bilan; xabar ichidagi kontaktlar ham solishtiriladi; tarix qatori endi niqoblangan telefon va @nomni ham saqlaydi.
+- Sessiya o‘chirilganda undagi tekshiruvlar ham o‘chadi (server va qurilma); tasdiqlash oynasida soni ko‘rsatiladi. Avval ular bazada osilib qolardi.
+- T27: begona sessiyaga GET/notes/decision/scan qo‘shish — mavjud bo‘lmagan sessiya bilan bir xil 404, eksportda begona ma’lumot yo‘q.
+- Test barqarorligi: T15 e2e regex’i vaqt belgisidagi «450» ga tasodifan mos kelardi (`\\b450\\b`).
+
 ### MVP-012 — Prompt va guidance katalogi (PASS), T41 (PASS)
 - `prompts/catalog.js`: o‘zgarmas versiyalar (1.0.0 asosiy, 1.1.0 — niqoblangan belgilar va «AI tasdiqladi» da’volari bo‘yicha ko‘rsatma), har biri sha256 xesh bilan; tasdiqlangan guidance (javob shablonlari, xavfsiz amallar).
 - Reviewer tasdig‘i aynan matn xeshiga bog‘lanadi (`prompt_reviews`, migratsiya 013); matn o‘zgarsa tasdiq o‘z-o‘zidan yaroqsiz. Tasdiqsiz versiyani faollashtirib bo‘lmaydi (409), faol versiya tasdig‘ini bekor qilib bo‘lmaydi.

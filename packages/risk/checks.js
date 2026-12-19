@@ -182,6 +182,9 @@ export async function checkSeller(input, ctx = {}) {
   });
 }
 
+/** Phone shown in a session or history row: country/operator and last two digits only. @param {string} s */
+export const maskPhoneDisplay = (s) => String(s || '').replace(/(\d{2}) (\d{3}) (\d{2})/, '$1 ••• ••');
+
 /**
  * Purchase-session intelligence: compares results from one purchase and explains matches and mismatches.
  * @param {{kind:string, result:import('./core.js').RiskResult}[]} items
@@ -192,7 +195,13 @@ export function intelligence(items) {
   const checks = [];
   const last4 = new Set();
   const domains = new Set();
+  /** identity of the seller's contact: key → masked display (MVP-021) */
+  const phones = new Map(); const users = new Map();
   for (const { kind, result } of items) {
+    if (kind === 'phone' && result.subject) phones.set(String(result.extra?.e164 || result.subject).replace(/[^\d+•]/g, ''), maskPhoneDisplay(result.subject));
+    if (result.extra?.elements?.phones) for (const p of result.extra.elements.phones) if (p.display) phones.set(String(p.key || p.display).replace(/[^\d+•]/g, ''), maskPhoneDisplay(p.display));
+    if (kind === 'username' && result.subject) users.set(String(result.subject).toLowerCase(), String(result.subject));
+    if (result.extra?.elements?.usernames) for (const u of result.extra.elements.usernames) users.set(String(u).toLowerCase(), String(u));
     if (kind === 'card' && result.extra?.last4) last4.add(result.extra.last4);
     if (result.extra?.elements?.cards) for (const c of result.extra.elements.cards) last4.add(c.last4);
     if (kind === 'link' && result.extra?.domain) domains.add(result.extra.domain);
@@ -202,6 +211,10 @@ export function intelligence(items) {
   else if (last4.size === 1) checks.push({ id: 'intel_card_same', ok: true, params: { list: '•••• ' + [...last4][0] } });
   if (domains.size > 1) checks.push({ id: 'intel_domain_mismatch', ok: false, params: { list: [...domains].join(', ') } });
   else if (domains.size === 1) checks.push({ id: 'intel_domain_same', ok: true, params: { list: [...domains][0] } });
+  if (phones.size > 1) checks.push({ id: 'intel_phone_mismatch', ok: false, params: { list: [...phones.values()].join(', ') } });
+  else if (phones.size === 1) checks.push({ id: 'intel_phone_same', ok: true, params: { list: [...phones.values()][0] } });
+  if (users.size > 1) checks.push({ id: 'intel_user_mismatch', ok: false, params: { list: [...users.values()].join(', ') } });
+  else if (users.size === 1) checks.push({ id: 'intel_user_same', ok: true, params: { list: [...users.values()][0] } });
   const extraSignals = checks.filter((c) => !c.ok).map((c) => sig(c.id, 'rules', c.params));
   const allSignals = [...items.flatMap((i) => i.result.signals), ...extraSignals];
   const result = finalize('session', allSignals, { insufficient: levels.every((l) => l === 'unknown') && !extraSignals.length });
