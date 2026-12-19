@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-17T20:16:16.659Z",
+  "generatedAt": "2026-12-19T12:32:59.969Z",
   "dataset": "SINOV-60.json",
   "datasetSha256": "70f2250b075c81b61446c1e8d061e8a28ac9e4290028c8f813671a8348a671ee",
   "freeze": {
-    "frozenAt": "2026-12-17T20:16:16.609Z",
+    "frozenAt": "2026-12-19T12:32:59.922Z",
     "datasetSha256": "70f2250b075c81b61446c1e8d061e8a28ac9e4290028c8f813671a8348a671ee",
-    "analysisVersion": "checkout-analysis 2.1.0",
-    "ruleHash": "eded238f11b16eef2de9418d8523471be5196013b366a56d03dd78959aaa7b10",
+    "analysisVersion": "checkout-analysis 2.2.0",
+    "ruleHash": "ffd6f5b2b0b4b1c3aa7284c8c6a790ce8bb67b9d7f8cd545c4eee956c14e6ed6",
     "ruleFiles": [
       "packages/analysis/analyse.js",
       "packages/analysis/normalize.js"
@@ -15,7 +15,7 @@
     "node": "v26.14.0",
     "firstControlRunRuleHash": "804c8eb70bbae94d300bea56d772662cc19c81977106254794a0b19bc9e88aa5"
   },
-  "currentRuleHash": "eded238f11b16eef2de9418d8523471be5196013b366a56d03dd78959aaa7b10",
+  "currentRuleHash": "ffd6f5b2b0b4b1c3aa7284c8c6a790ce8bb67b9d7f8cd545c4eee956c14e6ed6",
   "independent": false,
   "note": "DIQQAT: qoidalar birinchi nazorat yurgizilganidan keyin o‘zgargan — bu nazorat natijasi mustaqil emas.",
   "caution": "Kichik sintetik namuna (har yozuvda 12). Bir xato ≈ 16,7 foiz punkt. Keng aholi haqida xulosa qilinmaydi. Qoidalar o‘qitilgan AI emas.",
@@ -278,32 +278,19 @@
       "n": 12,
       "positives": 6,
       "negatives": 6,
-      "TP": 4,
+      "TP": 6,
       "TN": 6,
       "FP": 0,
-      "FN": 2,
+      "FN": 0,
       "Upos": 0,
       "Uneg": 0,
       "falseAlarmRate": 0,
-      "missRate": 0.333,
-      "missOrNoResultRate": 0.333,
+      "missRate": 0,
+      "missOrNoResultRate": 0,
       "coverage": 1,
-      "pairsBothCorrect": 4,
+      "pairsBothCorrect": 6,
       "pairs": 6,
-      "errors": [
-        {
-          "pair": "13",
-          "case": "sheva",
-          "expected": true,
-          "got": false
-        },
-        {
-          "pair": "08",
-          "case": "kontekst",
-          "expected": true,
-          "got": false
-        }
-      ]
+      "errors": []
     },
     {
       "method": "analyser",
@@ -311,32 +298,19 @@
       "n": 12,
       "positives": 6,
       "negatives": 6,
-      "TP": 4,
+      "TP": 6,
       "TN": 6,
       "FP": 0,
-      "FN": 2,
+      "FN": 0,
       "Upos": 0,
       "Uneg": 0,
       "falseAlarmRate": 0,
-      "missRate": 0.333,
-      "missOrNoResultRate": 0.333,
+      "missRate": 0,
+      "missOrNoResultRate": 0,
       "coverage": 1,
-      "pairsBothCorrect": 4,
+      "pairsBothCorrect": 6,
       "pairs": 6,
-      "errors": [
-        {
-          "pair": "23",
-          "case": "kontekst",
-          "expected": true,
-          "got": false
-        },
-        {
-          "pair": "28",
-          "case": "sheva",
-          "expected": true,
-          "got": false
-        }
-      ]
+      "errors": []
     },
     {
       "method": "keywords",

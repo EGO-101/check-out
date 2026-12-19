@@ -11,6 +11,7 @@ import { renderAlerts } from './views/alerts.js';
 import { renderProfile, renderAuth, renderRecover, renderAppearance, renderPrivacy, renderAccount, renderDashboard, renderAbout } from './views/profile.js';
 import { renderPay } from './views/pay.js';
 import { renderReceipt, renderApk, renderSos } from './views/tools.js';
+import { renderPartners } from './views/extra.js';
 import { renderSessions, renderSession } from './views/sessions.js';
 import { renderReport } from './views/report.js';
 import { renderDemo } from './views/demo.js';
@@ -33,6 +34,7 @@ export function applyPrefs(patch, sync = false) {
   root.dataset.theme = mode;
   root.dataset.perf = p.perfMode ? 'on' : 'off';
   root.dataset.privacy = p.privacyMode ? 'on' : 'off';
+  root.dataset.simple = p.simpleMode ? 'on' : 'off';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', META_COLOR[p.palette][mode]);
   if (getLang() !== p.lang) setLang(p.lang);
   if (sync && patch) api.saveSettings(patch);
@@ -100,7 +102,7 @@ function logo() {
 }
 function markNav() {
   const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'home', receipt: 'scan', apk: 'scan', sos: 'home' };
+  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'home', receipt: 'scan', apk: 'scan', sos: 'home', partners: 'profile' };
   const cur = /** @type {any} */ (map)[route] || 'home';
   /** @type {HTMLElement|null} */ let active = null;
   for (const a of nav.querySelectorAll('a')) {
@@ -135,6 +137,8 @@ export function appearanceControls(after) {
     seg(t('theme.mode'), ['light', 'dark', 'auto'], p.theme, (v) => applyPrefs({ theme: /** @type {any} */ (v) }, true), (v) => t(`theme.${v}`)),
     h('label', { class: 'setting' }, h('div', null, h('strong', null, t('perf.mode')), h('span', { class: 'small muted' }, t('perf.mode.d'))),
       h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: p.perfMode, onchange: (/** @type {any} */ e) => { applyPrefs({ perfMode: e.target.checked }, true); after(); } })),
+    h('label', { class: 'setting' }, h('div', null, h('strong', null, t('simple.mode')), h('span', { class: 'small muted' }, t('simple.mode.d'))),
+      h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('simple.mode'), checked: !!p.simpleMode, onchange: (/** @type {any} */ e) => { applyPrefs({ simpleMode: e.target.checked }, true); after(); } })),
   ];
 }
 
@@ -175,6 +179,7 @@ const ROUTES = {
   receipt: () => renderReceipt(),
   apk: () => renderApk(),
   sos: () => renderSos(),
+  partners: () => renderPartners(),
 };
 let renderSeq = 0;
 export async function rerender() {

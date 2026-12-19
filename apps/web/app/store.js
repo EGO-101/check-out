@@ -15,10 +15,10 @@ const write = (/** @type {string} */ k, /** @type {any} */ v) => { try { ls?.set
 
 /**
  * @typedef {{palette:'ruby'|'golden'|'cyber', theme:'light'|'dark'|'auto', lang:'uz'|'ru'|'en', saveHistory:boolean,
- *   privacyMode:boolean, notifications:boolean, perfMode:boolean, edgeAssist:boolean, edgeSide:'left'|'right', aiConsent:'ask'|'never'|'auto'}} Prefs
+ *   privacyMode:boolean, notifications:boolean, perfMode:boolean, edgeAssist:boolean, edgeSide:'left'|'right', aiConsent:'ask'|'never'|'auto', simpleMode:boolean}} Prefs
  */
 /** @type {Prefs} */
-const DEFAULTS = { palette: 'cyber', theme: 'dark', lang: 'uz', saveHistory: true, privacyMode: false, notifications: true, perfMode: false, edgeAssist: true, edgeSide: 'right', aiConsent: 'ask' };
+const DEFAULTS = { palette: 'cyber', theme: 'dark', lang: 'uz', saveHistory: true, privacyMode: false, notifications: true, perfMode: false, edgeAssist: true, edgeSide: 'right', aiConsent: 'ask', simpleMode: false };
 
 function initialLang() {
   const n = (navigator.language || 'uz').toLowerCase();

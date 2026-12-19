@@ -1,0 +1,18 @@
+# MVP-006 dalili (2026-12-19T12:41:13Z)
+
+## GitHub Actions (EGO-101/check-out, main)
+completed	success	feat(tools): local receipt checker, APK/QR inspector and SOS wizard	ci	main	push	50345651651	3m57s	2026-12-18T17:07:00Z
+completed	success	feat(pay): MVP-038 safe-deal PWA screens, MVP-037 operator panel with…	ci	main	push	50343220070	3m35s	2026-12-18T16:54:12Z
+completed	success	feat(ai): on-premise AI provider with standing consent (O‘RQ-547)	ci	main	push	50340879692	3m37s	2026-12-18T16:41:47Z
+completed	success	feat(risk): Risk Engine v1.1 — sentence window, dialect, Russian, sho…	ci	main	push	50339304285	2m52s	2026-12-18T16:33:27Z
+completed	success	chore(stage0): stabilise PLAT-E10, verify T-items with tests, align d…	ci	main	push	50336842618	2m54s	2026-12-18T16:20:48Z
+completed	success	deploy: Render.com blueprint for the public demo; origin from RENDER_…	ci	main	push	50293120053	3m12s	2026-12-18T12:14:51Z
+completed	success	test(evidence): session 2 final unit (149/149) and E2E (43/43) result…	ci	main	push	50292581294	3m18s	2026-12-18T12:11:28Z
+completed	success	docs: master prompt for continuing in the next session	ci	main	push	50276814070	2m34s	2026-12-18T10:31:53Z
+
+## HTTPS staging (Render) health
+{"ok":true,"demo":true,"dataMode":"demo","version":"1.0.0","uptimeS":8}
+HTTP 200 � TLS ok
+
+## Origin himoyasi (HTTPS)
+begona origin > HTTP 403

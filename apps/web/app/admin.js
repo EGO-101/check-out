@@ -18,7 +18,7 @@ setLang('uz');
 
 const TABS = [
   ['stats', 'Statistika', 'admin'], ['reports', 'Shikoyatlar', 'moderator'], ['rules', 'Risk qoidalari', 'admin'], ['fixtures', 'Demo ma’lumotlar', 'admin'],
-  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['paydisputes', 'Bitim nizolari', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
+  ['alerts', 'Ogohlantirishlar', 'admin'], ['integrations', 'Integratsiyalar', 'admin'], ['ai', 'AI', 'admin'], ['paydisputes', 'Bitim nizolari', 'admin'], ['objections', 'E’tirozlar', 'moderator'], ['partners', 'Hamkorlar', 'admin'], ['users', 'Rollar', 'admin'], ['audit', 'Audit log', 'admin'], ['errors', 'Xatoliklar', 'admin'],
 ];
 let tab = location.hash.replace('#', '') || '';
 
@@ -42,6 +42,26 @@ async function boot() {
 }
 
 const VIEWS = {
+  /** Owner objections ("reported by mistake"). Accepting reopens the approved reports (MVP-022 reopen). */
+  async objections() {
+    const box = h('div', { class: 'stack' });
+    const draw = async () => {
+      const list = (await api.call('GET', '/api/admin/objections')).objections;
+      box.replaceChildren(list.length ? table(['Sana', 'Obyekt', 'E’tiroz', 'Tasdiqlangan shikoyatlar', 'Amal'], list.map((/** @type {any} */ o) => {
+        const why = /** @type {HTMLInputElement} */ (h('input', { class: 'input', 'aria-label': 'Qaror sababi', placeholder: 'Qaror sababi' }));
+        const act = async (/** @type {string} */ decision) => { try { const r = (await api.call('POST', `/api/admin/objections/${o.id}`, { decision, reason: why.value })).objection; toast(decision === 'accept' ? `Qabul qilindi, qayta ochildi: ${r.reopened}` : 'Rad etildi'); } catch (x) { toast(/** @type {any} */ (x).code); } draw(); };
+        return h('tr', { 'data-objection-row': o.id }, h('td', null, when(o.createdAt)), h('td', null, `${o.targetKind}: ${o.targetDisplay}`), h('td', null, o.text), h('td', { class: 'num' }, String(o.approvedReports)),
+          h('td', null, h('div', { class: 'stack' }, why, h('div', { class: 'row' }, h('button', { class: 'btn btn-sm', type: 'button', 'data-act': 'accept', onclick: () => act('accept') }, 'Qabul (qayta ko‘rish)'), h('button', { class: 'btn btn-sm btn-danger', type: 'button', 'data-act': 'dismiss', onclick: () => act('dismiss') }, 'Rad etish')))));
+      })) : h('p', { class: 'muted' }, 'Ochiq e’tirozlar yo‘q.'));
+    };
+    await draw();
+    return box;
+  },
+  async partners() {
+    const list = (await api.call('GET', '/api/admin/partners')).requests;
+    return list.length ? table(['Sana', 'Tashkilot', 'Turi', 'Aloqa', 'Xabar', 'On-premise'], list.map((/** @type {any} */ r) => h('tr', null, h('td', null, when(r.createdAt)), h('td', null, r.org), h('td', null, r.kind), h('td', { class: 'pii' }, `${r.name} · ${r.contact}`), h('td', { class: 'small' }, r.message), h('td', null, r.onPremise ? 'ha' : '—'))))
+      : h('p', { class: 'muted' }, 'Hamkorlik arizalari yo‘q.');
+  },
   /** MVP-037: CHECK-OUT Pay dispute queue. Two different administrators: one proposes, another approves or rejects. */
   async paydisputes() {
     const box = h('div', { class: 'stack' });

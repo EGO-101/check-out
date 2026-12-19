@@ -22,6 +22,7 @@ import { MockProvider } from './services/ai-providers/mock.js';
 import { providerFromEnv } from './services/ai-providers/hosted.js';
 import { resolveDataMode, sealDataMode } from './services/data-mode.js';
 import { PayService } from './services/pay/pay.js';
+import { Partners } from './services/partners.js';
 import { SimPayProvider } from './services/pay/sim-provider.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -80,6 +81,7 @@ export async function startServer(opt = {}) {
   // M15 CHECK-OUT Pay v1: sandbox provider only; the service refuses to work outside the demo data mode.
   const paySim = new SimPayProvider(db, { secret: process.env.CHECKOUT_PAYSIM_SECRET });
   const pay = new PayService(db, { provider: paySim, mode: dataMode });
+  const partners = new Partners(db);
   const aiLimiter = createRateLimiter(opt.aiRateLimit ?? { limit: 20, windowMs: 60_000 });
   reputation.seed();
   community.seedAlerts();
@@ -262,6 +264,13 @@ export async function startServer(opt = {}) {
       // switch lives in the browser, exactly like per-request consent does.
       return sendJson(res, 200, { ai: await ai.analyse(body, { userId: s ? s.userId : null, ip: req.socket.remoteAddress || 'local', standing: s ? pref === 'auto' : true }) });
     }
+    if ((p === '/api/reports/objection' || p === '/api/partners/request') && method === 'POST') {
+      limit(reportLimiter, req, res);
+      const s = accounts.session(readUserCookie(req));
+      if (s) checkCsrf(req, s.csrf);
+      if (p === '/api/partners/request') return sendJson(res, 201, { request: partners.request(body) });
+      return sendJson(res, 201, { objection: community.objection(s ? s.userId : null, body) });
+    }
     if (p === '/api/reports' && method === 'POST') {
       limit(reportLimiter, req, res);
       const s = accounts.session(readUserCookie(req));
@@ -292,6 +301,8 @@ export async function startServer(opt = {}) {
       return sendJson(res, 200, { report: r });
     }
     if ((m = p.match(/^\/api\/admin\/reports\/(R-[0-9a-f]{16})\/history$/)) && method === 'GET') { need('moderator'); return sendJson(res, 200, { history: community.history(m[1]) }); }
+    if (p === '/api/admin/objections' && method === 'GET') { need('moderator'); return sendJson(res, 200, { objections: community.objections() }); }
+    if ((m = p.match(/^\/api\/admin\/objections\/(O-[0-9a-f]{16})$/)) && method === 'POST') { need('moderator'); const r = community.decideObjection(s.userId, m[1], body); admin.audit(s.userId, `objection.${r.status}`, m[1]); return sendJson(res, 200, { objection: r }); }
     need('admin');
     if (p === '/api/admin/stats' && method === 'GET') return sendJson(res, 200, { stats: admin.stats() });
     if (p === '/api/admin/rules' && method === 'GET') return sendJson(res, 200, { rules: admin.rules() });
@@ -320,6 +331,7 @@ export async function startServer(opt = {}) {
       admin.audit(s.userId, `pay.dispute.${m[2]}`, m[1], { decision: body?.decision ?? '' });
       return sendJson(res, 200, r);
     }
+    if (p === '/api/admin/partners' && method === 'GET') return sendJson(res, 200, { requests: partners.list() });
     if (p === '/api/admin/audit' && method === 'GET') return sendJson(res, 200, { audit: admin.auditList() });
     if (p === '/api/admin/errors' && method === 'GET') return sendJson(res, 200, { errors: admin.errors() });
     if (p === '/api/admin/users' && method === 'GET') return sendJson(res, 200, { users: admin.users() });
@@ -378,6 +390,7 @@ export async function startServer(opt = {}) {
     if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})\/notes$/)) && method === 'POST') return sendJson(res, 200, { session: history.addNote(s.userId, m[1], body) });
     if ((m = p.match(/^\/api\/me\/sessions\/(S-[0-9a-f]{16})\/decision$/)) && method === 'POST') return sendJson(res, 200, { session: history.decide(s.userId, m[1], body) });
     if (p === '/api/me/reports' && method === 'GET') return sendJson(res, 200, { reports: community.mine(s.userId) });
+    if (p === '/api/me/objections' && method === 'GET') return sendJson(res, 200, { objections: community.myObjections(s.userId) });
     if ((m = p.match(/^\/api\/me\/reports\/(R-[0-9a-f]{16})\/appeal$/)) && method === 'POST') return sendJson(res, 200, { report: community.appeal(s.userId, m[1], body) });
     if (p === '/api/me/notifications' && method === 'GET') return sendJson(res, 200, { notifications: community.notifications(s.userId) });
     if (p === '/api/me/notifications/read' && method === 'POST') { community.markRead(s.userId); return sendJson(res, 200, { ok: true }); }
@@ -446,7 +459,7 @@ function listen(server, host, port) {
   });
 }
 
-const PLATFORM_ROUTES = new Set(['/api/config', '/api/scan', '/api/reputation', '/api/alerts', '/api/reports', '/api/ai/status', '/api/ai/analyse']);
+const PLATFORM_ROUTES = new Set(['/api/config', '/api/scan', '/api/reputation', '/api/alerts', '/api/reports', '/api/ai/status', '/api/ai/analyse', '/api/reports/objection', '/api/partners/request']);
 
 function routeTemplate(u) {
   return u.split('?')[0].replace(/D-[a-f0-9]{12}/g, ':deal').replace(/N-[a-f0-9]{10}/g, ':dispute').replace(/scenarios\/[^/]+$/, 'scenarios/:key')

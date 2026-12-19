@@ -169,6 +169,62 @@ export class Community {
     return this.reportRow(this.db.prepare('SELECT * FROM reports WHERE id = ?').get(rid));
   }
 
+  // ---- owner objections (stage 3): "my shop / card / number was reported by mistake"
+  /**
+   * Anyone may object for a target they own; it goes to the moderator queue. Accepting it reopens
+   * every approved report on that target through the normal MVP-022 "reopen" path (no parallel system).
+   * @param {string|null} userId @param {any} b
+   */
+  objection(userId, b) {
+    const targetKind = String(b?.targetKind ?? '');
+    const targetKey = String(b?.targetKey ?? '');
+    if (!['card', 'domain', 'phone', 'username'].includes(targetKind) || !validKey(targetKind, targetKey)) throw new AppError(422, 'target_key_invalid', 'targetKey');
+    const text = clean(b?.text, 600);
+    if (text.length < 20) throw new AppError(422, 'objection_short', 'text');
+    if (b?.consent !== true) throw new AppError(422, 'consent_required', 'consent');
+    const open = this.db.prepare("SELECT id FROM report_objections WHERE targetKind = ? AND targetKey = ? AND status = 'open'").get(targetKind, targetKey);
+    if (open) throw new AppError(409, 'objection_open', 'Bu obyekt bo‘yicha e’tiroz allaqachon ko‘rib chiqilmoqda.');
+    const id = `O-${randomBytes(8).toString('hex')}`;
+    const display = targetKind === 'card' ? safeCardDisplay(b?.targetDisplay) : maskPan(targetKey);
+    const now = this.now();
+    this.db.prepare('INSERT INTO report_objections (id, userId, targetKind, targetKey, targetDisplay, text, createdAt, updatedAt) VALUES (?,?,?,?,?,?,?,?)').run(id, userId, targetKind, targetKey, display, text, now, now);
+    if (userId) this.notify(userId, 'objection_received', { id });
+    return { id, status: 'open', approvedReports: this.#approvedCount(targetKind, targetKey) };
+  }
+  /** @param {string} kind @param {string} key */
+  #approvedCount(kind, key) { return Number(/** @type {any} */ (this.db.prepare("SELECT COUNT(*) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND status = 'approved'").get(kind, key)).n); }
+  /** @param {any} o @param {boolean} [mod] */
+  #objRow(o, mod = false) {
+    const base = { id: String(o.id), targetKind: String(o.targetKind), targetDisplay: maskPan(o.targetDisplay), status: String(o.status), decision: String(o.decision), createdAt: new Date(Number(o.createdAt)).toISOString() };
+    return mod ? { ...base, text: maskPan(o.text), approvedReports: this.#approvedCount(o.targetKind, o.targetKey) } : base;
+  }
+  /** @param {string} userId */
+  myObjections(userId) { return this.db.prepare('SELECT * FROM report_objections WHERE userId = ? ORDER BY createdAt DESC LIMIT 50').all(userId).map((o) => this.#objRow(o)); }
+  objections() { return this.db.prepare("SELECT * FROM report_objections WHERE status = 'open' ORDER BY createdAt LIMIT 200").all().map((o) => this.#objRow(o, true)); }
+  /**
+   * @param {string} moderatorId @param {string} id @param {any} b {decision:'accept'|'dismiss', reason}
+   */
+  decideObjection(moderatorId, id, b) {
+    const o = /** @type {any} */ (this.db.prepare('SELECT * FROM report_objections WHERE id = ?').get(id));
+    if (!o) throw new AppError(404, 'objection_not_found', 'objection');
+    if (o.status !== 'open') throw new AppError(409, 'objection_closed', o.status);
+    const decision = String(b?.decision ?? '');
+    const reason = String(b?.reason ?? '').trim().slice(0, 200);
+    if (!['accept', 'dismiss'].includes(decision)) throw new AppError(422, 'decision_invalid', 'decision');
+    if (reason.length < 3) throw new AppError(422, 'reason_required', 'reason');
+    const res = this.db.prepare("UPDATE report_objections SET status = ?, decidedBy = ?, decision = ?, updatedAt = ? WHERE id = ? AND status = 'open'").run(decision === 'accept' ? 'accepted' : 'dismissed', moderatorId, reason, this.now(), id);
+    if (Number(res.changes) !== 1) throw new AppError(409, 'objection_closed', 'closed');
+    let reopened = 0;
+    if (decision === 'accept') {
+      for (const r of /** @type {any[]} */ (this.db.prepare("SELECT id, version FROM reports WHERE targetKind = ? AND targetKey = ? AND status = 'approved'").all(o.targetKind, o.targetKey))) {
+        this.moderate(moderatorId, String(r.id), { decision: 'reopen', reason: `egasi e’tirozi: ${reason}`, expectedVersion: Number(r.version) });
+        reopened++;
+      }
+    }
+    if (o.userId) this.notify(String(o.userId), decision === 'accept' ? 'objection_accepted' : 'objection_dismissed', { id });
+    return { ...this.#objRow(this.db.prepare('SELECT * FROM report_objections WHERE id = ?').get(id), true), reopened };
+  }
+
   /** Age out stale reports (run at start and periodically). Returns how many changed. */
   expire() {
     const now = this.now();

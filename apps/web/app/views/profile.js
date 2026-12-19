@@ -26,6 +26,7 @@ export async function renderProfile() {
     u ? link('#/profile/account', 'settings', t('profile.account')) : null,
     link('#/report', 'flag', t('report.title')),
     api.demoMode() ? link('#/demo', 'play', t('profile.demo')) : null,
+    link('#/partners', 'chart', t('part.title')),
     link('#/about', 'info', t('profile.about')),
     api.isStaff() ? h('a', { class: 'item', href: '/admin.html' }, ico('shield'), h('div', { class: 'item-main' }, h('strong', null, t('profile.admin'))), ico('chevron')) : null,
     api.demoMode() ? h('a', { class: 'item', href: '/classic.html' }, ico('scan'), h('div', { class: 'item-main' }, h('strong', null, t('profile.classic'))), ico('chevron')) : null,

@@ -10,6 +10,7 @@ import { run, maskedText } from '../runner.js';
 import { t, when } from '../i18n/index.js';
 import { h, ico, meter, signalItem, stagger, levelChip, toast, announce, haptic, LEVEL_ICON } from '../ui.js';
 import { setReportPrefill } from './report.js';
+import { simpleCard } from './extra.js';
 import { buildSegments, residualSecrets } from '../../../../packages/ai-contract/contract.js';
 import { fuse } from '../../../../packages/risk/fusion.js';
 import { getLang } from '../i18n/index.js';
@@ -52,7 +53,9 @@ export function renderReveal(o) {
       h('p', { class: 'small muted' }, t('score.note')));
     verdict.classList.add('lv', `lv-${result.level}`);
     announce(`${t(`level.${result.level}`)}. ${t(`level.${result.level}.d`)}`);
-    body.replaceChildren(...details(result, o, offline, saved));
+    // A30 Simple mode: one plain card first; the full details stay one tap away
+    if (store.prefs().simpleMode) body.replaceChildren(simpleCard(result.level), h('details', { class: 'glass card' }, h('summary', null, t('simple.more')), ...details(result, o, offline, saved)));
+    else body.replaceChildren(...details(result, o, offline, saved));
     o.onDone?.(result);
   }).catch((e) => {
     m.set('unknown', 0);

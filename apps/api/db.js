@@ -468,6 +468,36 @@ CREATE TABLE paysim_payments (
 );
 `,
   },
+  {
+    // Stage 3: owner objections ("my shop / card was reported by mistake") feed the MVP-022 moderation
+    // queue; partner requests from the B2B page. Contact data is optional and given with consent.
+    id: '012_objections_partners',
+    sql: `
+CREATE TABLE report_objections (
+  id TEXT PRIMARY KEY,
+  userId TEXT REFERENCES users(id) ON DELETE SET NULL,
+  targetKind TEXT NOT NULL CHECK (targetKind IN ('card','domain','phone','username')),
+  targetKey TEXT NOT NULL,
+  targetDisplay TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','accepted','dismissed')),
+  decidedBy TEXT, decision TEXT NOT NULL DEFAULT '',
+  createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL
+);
+CREATE INDEX report_objections_target ON report_objections(targetKind, targetKey);
+CREATE TABLE partner_requests (
+  id TEXT PRIMARY KEY,
+  org TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('bank','marketplace','telecom','government','other')),
+  name TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  message TEXT NOT NULL DEFAULT '',
+  onPremise INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','closed')),
+  createdAt INTEGER NOT NULL
+);
+`,
+  },
 ];
 
 /**

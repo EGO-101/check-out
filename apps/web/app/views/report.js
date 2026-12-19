@@ -5,6 +5,7 @@ import { t, when } from '../i18n/index.js';
 import { h, ico, toast } from '../ui.js';
 import { prepareCard, analysePhone, analyseUsername } from '../../../../packages/risk/identifiers.js';
 import { analyseLink } from '../../../../packages/risk/link.js';
+import { objectionForm } from './extra.js';
 
 const INCIDENTS = ['fake_shop', 'prepayment', 'phishing_link', 'fake_support', 'card_request', 'fake_delivery', 'other'];
 const TARGETS = ['domain', 'phone', 'username', 'card', 'other'];
@@ -78,5 +79,5 @@ export async function renderReport() {
     h('div', { class: 'item-main' }, h('strong', null, t(`inc.${r.incident}`)), h('span', { class: 'pii' }, [r.targetDisplay, when(r.createdAt)].filter(Boolean).join(' · ')), appealBox(r)),
     h('span', { class: `chip lv lv-${r.status === 'approved' ? 'low' : ['rejected', 'expired'].includes(r.status) ? 'unknown' : 'caution'}` }, t(`report.status.${r.status}`))))) : h('p', { class: 'muted' }, t('report.mine.empty')))).catch(() => {});
   if (api.signedIn()) drawMine();
-  return h('section', { class: 'view', 'aria-labelledby': 'r-h' }, h('div', { class: 'view-head' }, h('h1', { id: 'r-h' }, t('report.title'))), h('div', { class: 'grid-2' }, form, mine));
+  return h('section', { class: 'view', 'aria-labelledby': 'r-h' }, h('div', { class: 'view-head' }, h('h1', { id: 'r-h' }, t('report.title'))), h('div', { class: 'grid-2' }, form, mine), objectionForm());
 }

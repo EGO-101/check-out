@@ -445,3 +445,10 @@ textarea.input { min-height: 130px; resize: vertical; line-height: 1.5; }
 .steps li::before { content: counter(step) ". "; }
 .steps li.ok { opacity: 1; border-color: var(--c3, #4ade80); }
 .steps li.cur { opacity: 1; border-color: var(--c4, #5aa9ff); font-weight: 700; }
+
+/* A30 Simple mode */
+html[data-simple="on"] body { font-size: 1.15rem; }
+html[data-simple="on"] .btn { min-height: 3.2rem; font-size: 1.05rem; }
+.simple-card { padding: 1.4rem; border-radius: 22px; border: 2px solid currentColor; display: grid; gap: .8rem; }
+.simple-card h2 { font-size: 2rem; line-height: 1.15; margin: 0; }
+.simple-card p { font-size: 1.15rem; margin: 0; }

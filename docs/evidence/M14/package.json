@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-17T10:48:57.308Z",
+  "generatedAt": "2026-12-18T11:19:25.991Z",
   "zip": "release/CHECK-OUT-DEMO.zip",
-  "files": 92,
-  "bytes": 17143665,
-  "sha256": "2df1573f39ca927cb083553909a608e2d88b9c5c1b990c21b493cb0070f66293",
+  "files": 184,
+  "bytes": 17657532,
+  "sha256": "31a3e67c9d32f866ecaf7e0ec0b1878a54d0ce2efbf9082d01db21c545b75d33",
   "extractedTo": "«temp»/CHECK OUT smoke …/CHECK-OUT-DEMO (bo‘sh joyli yo‘l)",
   "node": "v26.14.0",
   "checks": [

@@ -1,0 +1,10 @@
+✔ [OBJ-1] owner objection → moderator accepts → approved reports reopened through MVP-022, signal drops (639.5207ms)
+✔ [PART-1] partner request: consent and contact required, stored masked, admin-only listing (262.204ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1174.1101
