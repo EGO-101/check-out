@@ -442,9 +442,6 @@ textarea.input { min-height: 130px; resize: vertical; line-height: 1.5; }
 }
 
 /* CHECK-OUT Pay v1 */
-.pay-cta { display: inline-flex; align-items: center; gap: .6rem; margin: 1rem auto 0; padding: .8rem 1.4rem; text-align: left; }
-.pay-cta span { display: flex; flex-direction: column; line-height: 1.2; }
-.pay-cta small { font-weight: 500; opacity: .85; font-size: .8rem; }
 .steps { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .5rem 0 1rem; counter-reset: step; }
 .steps li { counter-increment: step; padding: .35rem .7rem; border-radius: 999px; font-size: .82rem; border: 1px solid var(--line, rgba(255,255,255,.15)); opacity: .6; }
 .steps li::before { content: counter(step) ". "; }

@@ -32,8 +32,8 @@ test('[MVP-038][P01][P02][P06][P13] two accounts complete a sandbox safe deal in
   const buyer = await person(browser, baseURL, `buy_${id}`);
   const S = seller.page, B = buyer.page;
 
-  // SCR-01: the home screen has the second main action
-  await S.locator('[data-home="pay"]').click();
+  // SCR-01: the safe deal is a main nav section next to the scanner
+  await S.locator('#nav [data-nav="pay"]').click();
   await expect(S.getByRole('heading', { name: 'Xavfsiz bitim' })).toBeVisible();
   await S.locator('[data-pay="new"]').click();
   await S.getByLabel('Nima sotiladi').fill('Simsiz quloqchin');

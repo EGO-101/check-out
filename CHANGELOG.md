@@ -2,6 +2,10 @@
 
 ## 2026-12-20 — Sessiya 3 davomi
 
+### Navigatsiya: Xavfsiz bitim asosiy menyuda
+- «Xavfsiz bitim» bosh sahifadagi tugmadan asosiy menyuga ko‘chirildi (Tekshirish’dan keyin; uz «Bitim», ru «Сделка», en «Deal»); `#/pay` va uning ichki sahifalari endi shu bandni faol ko‘rsatadi.
+- E2E: `pay.spec` menyu orqali kiradi, `platform.spec` 6 ta menyu bandini tekshiradi. Dalil: unit 207/207 (1 skip — dist yo‘q), e2e 65/65, lint 0, typecheck OK.
+
 ### Windows mijozi (MVP-040…045)
 - `apps/windows/`: C# .NET 9 WPF + WebView2. `Checkout.Core` (WGC capture, siyosatlar), `Checkout.Desktop` (tray, hotkey, overlay, panel, AI ko‘prigi, `--selftest`), `Checkout.Tests` (xUnit 24), `Packaging` (build/install/uninstall/test-install).
 - Ikki tugma (Tezkor skan / Assistent), Ctrl+Alt+S/A/R, tray (til, kun/tun, AI va autostart opt-in), hudud tanlash, ovozli o‘qish (standart o‘chiq).

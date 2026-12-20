@@ -37,7 +37,7 @@ test('[PLAT-E01] home: question, lens, five quick checks, floating nav; no error
   await expect(page.getByRole('heading', { name: 'Bugun nimani tekshiramiz?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tekshiruvni boshlash' })).toBeVisible();
   for (const q of ['Karta', 'Havola', 'Skrinshot', 'Xabar', 'Sotuvchi']) await expect(page.locator('.quick').getByRole('link', { name: q })).toBeVisible();
-  for (const n of ['Asosiy', 'Tekshirish', 'Tarix', 'Ogohlantirish', 'Profil']) await expect(page.locator('#nav').getByRole('link', { name: n })).toBeVisible();
+  for (const n of ['Asosiy', 'Tekshirish', 'Bitim', 'Tarix', 'Ogohlantirish', 'Profil']) await expect(page.locator('#nav').getByRole('link', { name: n })).toBeVisible();
   await expect(page.getByText('.APK fayllarni ochmang')).toBeVisible();
   expect(external.errors).toEqual([]);
 });

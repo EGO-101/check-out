@@ -68,7 +68,7 @@ function parallax() {
 
 // ---------------- top bar & nav
 const NAV = [
-  ['home', '#/', 'home'], ['scan', '#/scan', 'scan'], ['history', '#/history', 'history'], ['alerts', '#/alerts', 'bell'], ['profile', '#/profile', 'user'],
+  ['home', '#/', 'home'], ['scan', '#/scan', 'scan'], ['pay', '#/pay', 'shield'], ['history', '#/history', 'history'], ['alerts', '#/alerts', 'bell'], ['profile', '#/profile', 'user'],
 ];
 function renderChrome() {
   const p = store.prefs();
@@ -92,7 +92,7 @@ function logo() {
 }
 function markNav() {
   const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'home', receipt: 'scan', apk: 'scan', sos: 'home', partners: 'profile' };
+  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'pay', receipt: 'scan', apk: 'scan', sos: 'home', partners: 'profile' };
   const cur = /** @type {any} */ (map)[route] || 'home';
   /** @type {HTMLElement|null} */ let active = null;
   for (const a of nav.querySelectorAll('a')) {

@@ -7,7 +7,7 @@ export default {
   'demo.notice': 'Demo mode: every record is synthetic. No connection to real cards, banks or government databases.',
   'demo.disabled': 'Demo mode is off in this environment: synthetic records never mix with real checks.',
 
-  'nav.home': 'Home', 'nav.scan': 'Scan', 'nav.history': 'History', 'nav.alerts': 'Alerts', 'nav.profile': 'Profile',
+  'nav.home': 'Home', 'nav.scan': 'Scan', 'nav.pay': 'Deal', 'nav.history': 'History', 'nav.alerts': 'Alerts', 'nav.profile': 'Profile',
   'nav.main': 'Main sections',
   'top.lang': 'Language', 'top.theme': 'Theme', 'top.notifications': 'Notifications', 'top.profile': 'Profile',
   'skip': 'Skip to content',

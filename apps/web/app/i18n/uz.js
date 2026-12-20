@@ -7,7 +7,7 @@ export default {
   'demo.notice': 'Demo rejim: barcha yozuvlar sun’iy. Real karta, bank yoki davlat bazasiga ulanish yo‘q.',
   'demo.disabled': 'Bu muhitda demo rejim o‘chirilgan: real tekshiruvlarga sun’iy yozuvlar aralashmaydi.',
 
-  'nav.home': 'Asosiy', 'nav.scan': 'Tekshirish', 'nav.history': 'Tarix', 'nav.alerts': 'Ogohlantirish', 'nav.profile': 'Profil',
+  'nav.home': 'Asosiy', 'nav.scan': 'Tekshirish', 'nav.pay': 'Bitim', 'nav.history': 'Tarix', 'nav.alerts': 'Ogohlantirish', 'nav.profile': 'Profil',
   'nav.main': 'Asosiy bo‘limlar',
   'top.lang': 'Til', 'top.theme': 'Mavzu', 'top.notifications': 'Bildirishnomalar', 'top.profile': 'Profil',
   'skip': 'Asosiy qismga o‘tish',
