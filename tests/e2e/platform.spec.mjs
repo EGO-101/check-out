@@ -152,6 +152,7 @@ test('[PLAT-E07] account: sign up → check saved to account → purchase sessio
   await page.getByRole('button', { name: 'Yaratish' }).click();
   await expect(page.getByRole('heading', { name: 'Yangi telefon xaridi' })).toBeVisible();
   await page.getByRole('link', { name: 'Tekshiruv qo‘shish' }).click();
+  await page.getByRole('button', { name: 'Turni qo‘lda tanlash' }).click();
   await page.locator('.kinds').getByRole('button', { name: 'Xabar' }).click();
   await page.getByLabel('Sotuvchi xabari').fill('70% chegirma! Kartaga tashlang 8600 9999 0000 3336');
   await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();

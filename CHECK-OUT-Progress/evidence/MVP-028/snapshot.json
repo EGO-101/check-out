@@ -8,69 +8,69 @@
       "4xx": 4,
       "5xx": 0
     },
-    "p50": 1,
-    "p95": 177,
-    "p99": 208,
+    "p50": 2,
+    "p95": 277,
+    "p99": 421,
     "routes": [
       {
         "route": "GET /api/auth/me",
         "n": 21,
         "s5": 0,
-        "p95": 1
+        "p95": 4
       },
       {
         "route": "GET /api/config",
         "n": 21,
         "s5": 0,
-        "p95": 1
+        "p95": 4
       },
       {
         "route": "GET /api/alerts",
         "n": 20,
         "s5": 0,
-        "p95": 1
+        "p95": 4
       },
       {
         "route": "GET /api/ai/status",
         "n": 15,
         "s5": 0,
-        "p95": 1
+        "p95": 3
       },
       {
         "route": "GET /api/admin/ai/config",
         "n": 8,
         "s5": 0,
-        "p95": 3
+        "p95": 10
       },
       {
         "route": "GET /api/admin/ai/metrics",
         "n": 8,
         "s5": 0,
-        "p95": 2
+        "p95": 3
       },
       {
         "route": "GET /api/admin/ai/prompts",
         "n": 8,
         "s5": 0,
-        "p95": 2
+        "p95": 4
       },
       {
         "route": "POST /api/auth/login",
         "n": 5,
         "s5": 0,
-        "p95": 208
+        "p95": 347
       },
       {
         "route": "GET /api/me/notifications",
         "n": 5,
         "s5": 0,
-        "p95": 2
+        "p95": 4
       },
       {
         "route": "PUT /api/admin/ai/config",
         "n": 5,
         "s5": 0,
-        "p95": 6
+        "p95": 56
       },
       {
         "route": "GET /api/health",
@@ -82,23 +82,23 @@
         "route": "POST /api/admin/ai/config/rollback",
         "n": 2,
         "s5": 0,
-        "p95": 6
+        "p95": 8
       }
     ],
     "perMinuteSeries": [
       {
-        "minute": "2026-12-20T13:56:00.000Z",
-        "n": 6,
+        "minute": "2026-12-20T16:50:00.000Z",
+        "n": 81,
         "s5": 0
       },
       {
-        "minute": "2026-12-20T13:57:00.000Z",
-        "n": 107,
+        "minute": "2026-12-20T16:51:00.000Z",
+        "n": 42,
         "s5": 0
       },
       {
-        "minute": "2026-12-20T13:58:00.000Z",
-        "n": 37,
+        "minute": "2026-12-20T16:52:00.000Z",
+        "n": 27,
         "s5": 0
       }
     ]
@@ -114,16 +114,7 @@
   },
   "alerts": {
     "active": [],
-    "recent": [
-      {
-        "rule": "traffic_spike",
-        "level": "warn",
-        "value": 80,
-        "threshold": 60,
-        "openedAt": "2026-12-20T13:57:23.473Z",
-        "resolvedAt": "2026-12-20T13:58:08.500Z"
-      }
-    ]
+    "recent": []
   },
   "thresholds": {
     "windowMin": 5,
@@ -138,5 +129,5 @@
     "budgetWarn": 0.8
   },
   "webhook": false,
-  "uptimeS": 81
+  "uptimeS": 103
 }

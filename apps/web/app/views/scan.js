@@ -2,8 +2,8 @@
 /** Smart Scanner: one input that detects its type, plus dedicated forms for every check. */
 import * as api from '../api.js';
 import * as store from '../store.js';
-import { detect } from '../runner.js';
-import { t } from '../i18n/index.js';
+import { detect, maskedText } from '../runner.js';
+import { t, getLang } from '../i18n/index.js';
 import { h, ico, sheet, setBusy, reducedMotion, KIND_ICON } from '../ui.js';
 import { renderReveal } from './result.js';
 import { validateFile, decodeImage, OcrRunner, flagTokens } from '../../../../packages/ocr/ocr.js';
@@ -55,19 +55,26 @@ async function sessionPicker() {
 }
 
 /**
- * The form stays in place while the check runs and after the result: the Check button shows a spinner without
- * changing size, repeated submits are ignored, and after an error the entered text is still there.
+ * «Smart input» comes first; the seven explicit types wait under «Choose the type manually».
+ * On Check the card folds softly into one line («Checked message · Edit») so the verdict is on the first screen;
+ * repeated submits are ignored, and after an error the card opens again with the text still in it.
  * @param {string} [initialKind]
  */
 export async function renderScan(initialKind = '') {
   let kind = KINDS.includes(initialKind) ? initialKind : '';
+  let manual = !!kind;
   let busy = false;
   const picker = await sessionPicker();
   const view = h('section', { class: 'view', 'aria-labelledby': 'scan-h' });
   const formBox = h('div', { class: 'stack' });
   const resultBox = h('div', { class: 'stack' });
-  const kindsBar = h('div', { class: 'kinds', role: 'group', 'aria-label': t('scan.choose') });
+  const kindsBar = h('div', { class: 'kinds', id: 'scan-kinds', role: 'group', 'aria-label': t('scan.choose') });
+  const manualBtn = h('button', { class: 'manual-toggle', type: 'button', 'aria-controls': 'scan-kinds', onclick: () => { manual = !manual; drawManual(); if (manual) /** @type {HTMLElement|null} */ (kindsBar.querySelector('[aria-pressed="true"]'))?.focus(); } }, ico('chevron'), t('scan.manual'));
+  const editor = h('div', { class: 'collapse-inner' }, manualBtn, kindsBar, formBox);
+  const collapser = h('div', { class: 'collapser' }, editor);
+  const checked = h('div', { class: 'checked-row', hidden: true });
 
+  function drawManual() { manualBtn.setAttribute('aria-expanded', String(manual)); kindsBar.hidden = !manual; }
   function drawKinds() {
     kindsBar.replaceChildren(
       h('button', { type: 'button', 'aria-pressed': String(!kind), onclick: () => pick('') }, ico('sparkle'), t('scan.smart')),
@@ -76,14 +83,18 @@ export async function renderScan(initialKind = '') {
   /** @param {string} k */
   function pick(k) { if (busy) return; kind = k; resultBox.replaceChildren(); drawKinds(); drawForm(); }
 
-  /** Everything the user could change is frozen during the check (not removed, so nothing jumps). @param {boolean} on */
-  function lock(on) {
-    for (const el of formBox.querySelectorAll('input:not([type="file"]):not([type="checkbox"]), textarea')) /** @type {HTMLInputElement} */ (el).readOnly = on;
-    for (const el of [...formBox.querySelectorAll('button:not([type="submit"]), select, input[type="checkbox"]'), ...kindsBar.querySelectorAll('button')]) {
-      if (/** @type {HTMLElement} */ (el).dataset.busyKeep) continue;
-      /** @type {HTMLButtonElement} */ (el).disabled = on;
-    }
-    for (const el of formBox.querySelectorAll('.input-clear')) /** @type {HTMLButtonElement} */ (el).hidden = on || !(/** @type {HTMLInputElement} */ (el.previousElementSibling)?.value);
+  /**
+   * Fold the card into one line (or open it again). The fold is a height transition, so nothing jumps.
+   * @param {boolean} on @param {string} [k] @param {string} [text]
+   */
+  function fold(on, k = '', text = '') {
+    collapser.classList.toggle('is-collapsed', on);
+    editor.inert = on;
+    checked.hidden = !on;
+    if (!on) return;
+    const edit = h('button', { class: 'btn btn-sm btn-ghost', type: 'button', 'data-scan': 'edit', onclick: () => { if (busy) return; fold(false); /** @type {HTMLElement|null} */ (formBox.querySelector('input:not([type="file"]), textarea'))?.focus(); } }, ico('edit'), t('scan.edit'));
+    const label = t(`kind.${k}`).toLocaleLowerCase(getLang());
+    checked.replaceChildren(h('div', { class: 'checked-main' }, h('strong', null, t('scan.checked', { kind: label })), h('span', { class: 'checked-text pii' }, text)), edit);
   }
 
   /**
@@ -94,15 +105,19 @@ export async function renderScan(initialKind = '') {
     if (busy) return;
     busy = true;
     setBusy(btn, true);
-    lock(true);
+    const raw = typeof input === 'string' ? input : Object.values(input || {}).filter(Boolean).join(' · ');
+    const snippet = maskedText(raw).replace(/\s+/g, ' ').trim();
+    fold(true, k, snippet.length > 90 ? `${snippet.slice(0, 90)}…` : snippet);
     const reveal = renderReveal({
       kind: k, input, rawText: x.rawText, prefill: x.prefill, sessionId: picker.value(),
-      onAgain: () => { if (busy) return; resultBox.replaceChildren(); drawForm(); view.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); },
+      onAgain: () => { if (busy) return; resultBox.replaceChildren(); fold(false); drawForm(); scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); },
       onRetry: () => { if (!busy) retry(); },
-      onDone: () => { busy = false; setBusy(btn, false); lock(false); },
+      onDone: (r) => { busy = false; setBusy(btn, false); if (!r) fold(false); },
     });
     resultBox.replaceChildren(reveal);
-    reveal.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // the verdict takes the first screen; keyboard and screen-reader users land on it
+    /** @type {HTMLElement|null} */ (reveal.querySelector('.verdict-card'))?.focus({ preventScroll: true });
+    scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** @param {File} [file] a screenshot attached from another form */
@@ -111,7 +126,7 @@ export async function renderScan(initialKind = '') {
     const runBtn = () => /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary act-run', type: 'submit' }, ico('scan'), t('scan.run')));
     const attach = () => {
       const fileIn = /** @type {HTMLInputElement} */ (h('input', { type: 'file', id: 'attach-file', accept: 'image/png,image/jpeg,image/webp', class: 'sr-only', tabindex: '-1' }));
-      fileIn.addEventListener('change', () => { const f = fileIn.files?.[0]; if (f) { kind = 'screenshot'; drawKinds(); drawForm(f); } });
+      fileIn.addEventListener('change', () => { const f = fileIn.files?.[0]; if (f) { kind = 'screenshot'; manual = true; drawManual(); drawKinds(); drawForm(f); } });
       return [h('label', { for: 'attach-file', class: 'sr-only' }, t('scan.shot.pick')), fileIn, h('button', { class: 'btn act-attach', type: 'button', onclick: () => fileIn.click() }, ico('image'), t('scan.attach'))];
     };
     /** @param {HTMLElement[]} left @param {HTMLButtonElement} run */
@@ -188,8 +203,9 @@ export async function renderScan(initialKind = '') {
   }
 
   drawKinds();
+  drawManual();
   drawForm();
-  view.append(h('div', { class: 'view-head' }, h('h1', { id: 'scan-h' }, t('scan.title'))), kindsBar, formBox, resultBox);
+  view.append(h('div', { class: 'view-head' }, h('h1', { id: 'scan-h' }, t('scan.title'))), checked, collapser, resultBox);
   return view;
 }
 

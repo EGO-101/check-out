@@ -109,8 +109,9 @@ test('[UI-2.04] empty submit, keyboard Clear, error keeps the text, retry works'
   await input.press('Enter');
   await expect(page.locator('.reveal')).toHaveAttribute('data-state', 'error');
   await expect(page.locator('.state-line')).toHaveText('Tekshiruv bajarilmadi');
+  await expect(page.locator('.collapser')).not.toHaveClass(/is-collapsed/);
   await expect(input).toHaveValue('olx.uz.secure-pay.top/login');
-  await expect(input).not.toHaveAttribute('readonly', '');
+  await expect(input).toBeVisible();
   await page.screenshot({ path: path.join(shots, 'error-state.png') });
   await page.unroute('**/api/scan');
   await page.getByRole('button', { name: 'Qayta urinish' }).click();
@@ -118,61 +119,105 @@ test('[UI-2.04] empty submit, keyboard Clear, error keeps the text, retry works'
   await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
 });
 
-test('[UI-2.05] slow network: Check keeps its size, shows loading, blocks repeats (one request)', async ({ page, external }) => {
+test('[UI-2.05] slow network: the card folds into one line, the verdict card shows «checking», repeats are ignored (one request)', async ({ page, external }) => {
   await open(page, '#/scan/link');
   let calls = 0;
   let release;
   const gate = new Promise((r) => { release = r; });
   await page.route('**/api/scan', async (r) => { calls++; await gate; await r.fallback(); });
-  await page.getByLabel('Havola', { exact: true }).fill('olx.uz.secure-pay.top/login');
+  const input = page.getByLabel('Havola', { exact: true });
+  await input.fill('olx.uz.secure-pay.top/login');
   const btn = page.getByRole('button', { name: 'Tekshirish', exact: true });
-  const before = await box(btn);
   await btn.click();
-  await expect(btn).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('.checked-row')).toBeVisible();
+  await expect(page.locator('.checked-row')).toContainText('Tekshirilgan havola');
+  await expect(page.locator('.checked-row')).toContainText('olx.uz.secure-pay.top/login');
+  await expect(page.locator('.collapser')).toHaveClass(/is-collapsed/);
   await expect(page.locator('.reveal')).toHaveAttribute('data-state', 'checking');
   await expect(page.locator('.state-line')).toHaveText('Tekshirilmoqda');
-  const during = await box(btn);
-  expect(Math.round(during.width)).toBe(Math.round(before.width));
-  expect(Math.round(during.height)).toBe(Math.round(before.height));
-  await expect(btn).toBeFocused(); // focus is not dropped to <body>
-  await btn.click({ force: true });
+  await expect(page.locator('.verdict-card')).toBeFocused(); // keyboard / screen reader land on the verdict
+  await btn.click({ force: true }).catch(() => {}); // inert: not clickable
   await page.keyboard.press('Enter');
-  await page.getByLabel('Havola', { exact: true }).press('Enter');
+  await page.locator('[data-scan="edit"]').click(); // ignored while busy
+  await expect(page.locator('.collapser')).toHaveClass(/is-collapsed/);
   await page.screenshot({ path: path.join(shots, 'loading-state.png') });
   release();
   await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
-  await expect(btn).not.toHaveAttribute('aria-busy', 'true');
   expect(calls).toBe(1);
+  // Edit opens the card again with the text in it
+  await page.locator('[data-scan="edit"]').click();
+  await expect(page.locator('.collapser')).not.toHaveClass(/is-collapsed/);
+  await expect(input).toHaveValue('olx.uz.secure-pay.top/login');
+  await expect(input).toBeFocused();
 });
 
-test('[UI-2.06] result: summary + recommendation left, evidence right (desktop); summary → recommendation → evidence (phone); New check', async ({ page, external }) => {
+test('[UI-2.06] phone: the first screen says what to do; order Summary → Evidence → indicator → Details; New check top right', async ({ page, external }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '#/scan/message');
+  await page.getByLabel('Sotuvchi xabari').fill(MSG);
+  await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
+  await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
+  await expect(page.locator('.verdict-do')).toHaveText('Hozircha pul o‘tkazmang.');
+  await expect(page.locator('.verdict h2 svg')).toHaveCount(1); // icon + words, not colour alone
+  await page.waitForTimeout(400);
+  const bar = await box(page.locator('#nav'));
+  const doIt = await box(page.locator('.verdict-do'));
+  expect(doIt.y + doIt.height, 'the action is on the first screen, above the bottom bar').toBeLessThanOrEqual(bar.y);
+  const again = await box(page.getByRole('button', { name: 'Yangi tekshiruv' }));
+  const state = await box(page.locator('.state-line'));
+  expect(again.x).toBeGreaterThan(state.x + state.width);
+  expect(again.y).toBeLessThan(doIt.y);
+  const ys = await Promise.all(['.verdict-card', '.reveal-evidence .signals >> nth=0', '.meter-card', '.details-card'].map(async (sel) => (await box(page.locator(sel))).y));
+  expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+  await expect(page.locator('.details-card')).not.toHaveAttribute('open', ''); // technical details folded away
+  // the report is secondary
+  await expect(page.locator('.meter-card').getByRole('button', { name: 'Shikoyat yuborish' })).not.toHaveClass(/btn-primary/);
+  await page.screenshot({ path: path.join(shots, 'phone-first-screen.png') });
+  // the last control is never hidden under the bottom bar
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const last = await box(page.locator('.details-card'));
+  expect(last.y + last.height).toBeLessThanOrEqual((await box(page.locator('#nav'))).y);
+  await page.getByRole('button', { name: 'Yangi tekshiruv' }).click();
+  await expect(page.locator('.reveal')).toHaveCount(0);
+  await expect(page.getByLabel('Sotuvchi xabari')).toHaveValue('');
+  await expect(page.getByLabel('Sotuvchi xabari')).toBeFocused();
+});
+
+test('[UI-2.06b] desktop: summary and indicator left, evidence right; evidence = highlighted phrase + explanation + source badge', async ({ page, external }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '#/scan/message');
   await page.getByLabel('Sotuvchi xabari').fill(MSG);
   await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
   await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
-  await expect(page.locator('.state-line')).toHaveText('Natija tayyor');
-  await expect(page.locator('.verdict h2 svg')).toHaveCount(1); // level carries an icon, not colour alone
-  const side = await box(page.locator('.reveal-side'));
-  const recs = await box(page.locator('.reveal-side .recs'));
-  const sig = await box(page.locator('.reveal-body .signals'));
-  expect(recs.x).toBeGreaterThanOrEqual(side.x);
-  expect(sig.x).toBeGreaterThan(side.x + side.width);
-  await page.setViewportSize({ width: 390, height: 844 });
-  const v = await box(page.locator('.verdict'));
-  const r = await box(page.locator('.reveal-side .recs'));
-  const s = await box(page.locator('.reveal-body .signals'));
-  expect(v.y).toBeLessThan(r.y);
-  expect(r.y).toBeLessThan(s.y);
-  // the last control is never hidden under the bottom bar
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  const last = await box(page.locator('main .reveal-body > *').last());
-  const bar = await box(page.locator('#nav'));
-  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
-  await page.getByRole('button', { name: 'Yangi tekshiruv' }).click();
-  await expect(page.locator('.reveal')).toHaveCount(0);
-  await expect(page.getByLabel('Sotuvchi xabari')).toHaveValue('');
-  await expect(page.getByLabel('Sotuvchi xabari')).toBeFocused();
+  const hero = await box(page.locator('.verdict-card'));
+  const meterB = await box(page.locator('.meter-card'));
+  const ev = await box(page.locator('.reveal-evidence'));
+  expect(meterB.y).toBeGreaterThan(hero.y);
+  expect(Math.abs(meterB.x - hero.x)).toBeLessThan(2);
+  expect(ev.x).toBeGreaterThan(hero.x + hero.width);
+  const first = page.locator('.reveal-evidence .signal').first();
+  await expect(first.locator('.ev-quote mark')).toContainText('oldindan to‘lov');
+  await expect(first.locator('strong')).toHaveText('Shoshiltirib oldindan to‘lov so‘ralmoqda');
+  await expect(first.locator('.src-badge')).toHaveText('Xabar tahlili');
+  // soft yellow, not red, behind the phrase
+  const bg = await first.locator('mark').evaluate((m) => getComputedStyle(m).backgroundImage);
+  expect(bg).toContain('gradient');
+});
+
+test('[UI-2.06c] smart input first; the seven types wait under «Choose the type manually»', async ({ page, external }) => {
+  await open(page, '#/scan');
+  const toggle = page.getByRole('button', { name: 'Turni qo‘lda tanlash' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.kinds')).toBeHidden();
+  await expect(page.getByLabel('Aqlli kiritish')).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.kinds button')).toHaveCount(8);
+  await page.locator('.kinds').getByRole('button', { name: 'Telefon' }).click();
+  await expect(page.getByLabel('Telefon raqami')).toBeVisible();
+  // a direct link to one type opens the list
+  await page.goto('/#/scan/card');
+  await expect(page.locator('.kinds')).toBeVisible();
 });
 
 test('[UI-2.07] indicator: ring and number start together and stop together on the real value', async ({ page, external }) => {
@@ -180,14 +225,15 @@ test('[UI-2.07] indicator: ring and number start together and stop together on t
   await page.getByLabel('Sotuvchi xabari').fill(MSG);
   await page.evaluate(() => {
     /** @type {any} */ (window).__frames = [];
-    const tick = () => { const m = document.querySelector('.meter.done'); if (m) { const n = m.querySelector('.num')?.textContent; /** @type {any} */ (window).__frames.push([performance.now(), Number(getComputedStyle(m).getPropertyValue('--p')), Number(n)]); } if (/** @type {any} */ (window).__frames.length < 120) requestAnimationFrame(tick); };
+    const tick = () => { const m = document.querySelector('.meter.done'); if (m) { const n = m.querySelector('.num')?.textContent; /** @type {any} */ (window).__frames.push([performance.now(), Number(getComputedStyle(m).getPropertyValue('--p')), Number(n)]); } if (/** @type {any} */ (window).__frames.length < 600) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
   await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
   await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1500);
   const frames = await page.evaluate(() => /** @type {any} */ (window).__frames);
   const final = frames[frames.length - 1];
+  expect(final[1], 'settled on the real value').toBe(Number(await page.locator('.meter .num').textContent()));
   expect(final[1]).toBe(final[2]); // ring value === number
   expect(final[2]).toBeGreaterThan(0);
   for (const [, ring, num] of frames) expect(Math.abs(ring - num)).toBeLessThanOrEqual(1); // same curve every frame
@@ -237,6 +283,9 @@ for (const w of [360, 390, 768, 1440]) {
     await page.locator('main textarea').fill(MSG);
     await run.click();
     await expect(page.locator('.verdict h2')).toBeVisible();
+    await page.waitForTimeout(400);
+    const vb = await box(page.locator('.verdict-card'));
+    expect(vb.y, 'verdict starts on the first screen').toBeLessThan(w < 800 ? 400 : 450);
     expect(await of()).toBeLessThanOrEqual(0);
     const cut = await page.evaluate(() => [...document.querySelectorAll('.nav-item span, .btn, .verdict h2, .scan-card-head h2')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
     expect(cut).toEqual([]);

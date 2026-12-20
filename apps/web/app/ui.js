@@ -41,6 +41,7 @@ const P = {
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
   plus: 'M12 5v14 M5 12h14',
   expand: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
+  edit: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
   more: 'M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M19 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   loader: 'M12 3a9 9 0 1 0 9 9',
 };
@@ -170,15 +171,19 @@ export function meter() {
       const paint = (/** @type {number} */ v) => { el.style.setProperty('--p', String(v)); value.textContent = level === 'unknown' ? '—' : String(Math.round(v)); };
       if (reducedMotion() || target === 0) { paint(target); return; }
       const DUR = 550;
-      let t0 = 0;
+      let t0 = 0, last = 0;
       const step = (/** @type {number} */ now) => {
-        if (!t0) t0 = now;
+        if (!t0) t0 = last = now;
+        // a long frame (heavy first paint) counts as a pause, so the fill never skips to the end
+        if (now - last > 64) t0 += now - last - 16;
+        last = now;
         const k = Math.min(1, (now - t0) / DUR);
         paint(k === 1 ? target : target * easeOut(k));
         if (k < 1) raf = requestAnimationFrame(step);
       };
       paint(0);
-      raf = requestAnimationFrame(step);
+      // start after the result has been painted once (two frames), then ring and number move together
+      raf = requestAnimationFrame(() => { raf = requestAnimationFrame(step); });
     },
   };
 }

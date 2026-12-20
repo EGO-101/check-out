@@ -5,48 +5,48 @@
       "palette": "ruby",
       "theme": "dark",
       "text": 17.68,
-      "text2": 9.93,
-      "text3": 6.13,
+      "text2": 11.1,
+      "text3": 8.42,
       "accentInk": 4.83
     },
     {
       "palette": "ruby",
       "theme": "light",
       "text": 15.91,
-      "text2": 8.38,
-      "text3": 5.03,
+      "text2": 9.21,
+      "text3": 6.52,
       "accentInk": 7.42
     },
     {
       "palette": "golden",
       "theme": "dark",
       "text": 17.24,
-      "text2": 10.89,
-      "text3": 6.5,
+      "text2": 11.86,
+      "text3": 8.89,
       "accentInk": 9.35
     },
     {
       "palette": "golden",
       "theme": "light",
       "text": 14.87,
-      "text2": 8.23,
-      "text3": 4.94,
+      "text2": 9.03,
+      "text3": 6.4,
       "accentInk": 5.69
     },
     {
       "palette": "cyber",
       "theme": "dark",
       "text": 17.32,
-      "text2": 10.72,
-      "text3": 6.45,
+      "text2": 11.73,
+      "text3": 8.81,
       "accentInk": 7.85
     },
     {
       "palette": "cyber",
       "theme": "light",
       "text": 15.48,
-      "text2": 8.41,
-      "text3": 5.05,
+      "text2": 9.23,
+      "text3": 6.54,
       "accentInk": 8.02
     }
   ]

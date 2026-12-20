@@ -2,6 +2,14 @@
 
 ## 2026-12-20 — Sessiya 3 davomi
 
+### UI-3: birinchi ekranda xulosa — «Xulosa → Dalillar → Tafsilotlar»
+- Skaner: «Aqlli kiritish» birinchi; 7 tur «Turni qo‘lda tanlash» ostida (to‘g‘ridan-to‘g‘ri tur havolasi yoki skrinshot biriktirilganda ochiq).
+- «Tekshirish» bosilganda karta yumshoq yig‘iladi (260 ms, balandlik o‘tishi) va «Tekshirilgan xabar · Tahrirlash» qatoriga aylanadi; xatoda matn bilan qayta ochiladi; tekshiruv davomida takroriy yuborish va tahrirlash bloklanadi; fokus xulosa kartasiga o‘tadi.
+- Natija: holat + «Yangi tekshiruv» (yuqori o‘ngda) → xulosa kartasi («Yuqori xavf» → birinchi tavsiya, masalan «Hozircha pul o‘tkazmang») → dalillar (sariq belgilangan ibora, bir satr izoh, manba belgisi; xavf belgilari va boshqa belgilar alohida; xabar matni belgilangan bo‘laklar bilan) → halqa, ball, qolgan maslahat, javob loyihasi, ikkilamchi «Shikoyat yuborish» → yig‘ilgan «Tekshiruv tafsilotlari» (elementlar, manbalar, vaqt, bosqichlar). Saqlandi/saqlanmadi izohi ko‘rinib turadi.
+- Ranglar: ko‘k faqat faol tugma va navigatsiya; sariq ehtiyot va dalil belgisi; qizil jiddiy xavf. Kartalar deyarli to‘liq to‘q (shishali qatlam va yaltirash olib tashlandi); mayda matnlar 13–15 px va yorqinroq.
+- O‘tish: forma yig‘ilishi → xulosa → dalildagi ibora sariq fon bilan ajraladi (420 ms); halqa va raqam bitta egri chiziqda birga tugaydi, og‘ir birinchi chizishda ham sakramaydi.
+- Dalil: `tests/e2e/ui.spec.mjs` (15 test, jumladan 390 px’da birinchi ekran tekshiruvi), skrinshotlar va video `CHECK-OUT-Progress/evidence/UI/v3`. Unit 208/208, e2e 80/80, lint 0, typecheck OK.
+
 ### UI-2: interfeys professional darajaga (navigatsiya, tekshiruv kartasi, natija, animatsiya)
 - Navigatsiya: desktopda logo chapda, bo‘limlar (Asosiy · Tekshirish · Bitim · Tarix · Ko‘proq) topbar markazida, til/mavzu/bildirishnoma/profil o‘ngda; mobil pastki panel belgi + matn. Faol band fon + chiziq bilan. Ikkinchi darajali bo‘limlar «Ko‘proq» oynasida (ogohlantirishlar, profil, sessiyalar, SOS, chek, APK/QR, shikoyat, hamkorlar, ilova haqida, demo, til, mavzu). Ekran klaviaturasi ochilganda pastki panel yashiriladi.
 - Tekshiruv kartasi: tepada maydon nomi + qisqa yo‘riqnoma, maydon ichida «Tozalash» (klaviatura fokusi bor), past chapda «Skrinshot biriktirish» (OCR oqimiga o‘tadi), past o‘ngda «Tekshirish» (mobil ekranda to‘liq en). Forma natijadan keyin joyida qoladi: loading tugma o‘lchamini saqlaydi, takroriy yuborish bloklanadi, xatodan keyin matn yo‘qolmaydi, «Qayta urinish» bor.
