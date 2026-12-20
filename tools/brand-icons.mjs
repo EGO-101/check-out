@@ -23,3 +23,19 @@ for (const [name, src] of jobs) {
 }
 await b.close();
 console.log('brand icons →', path.relative(root, outDir), jobs.map(([n]) => n).join(', '));
+
+// Windows .ico for the desktop client (PNG-compressed entries, Vista+): 16, 32, 48, 128.
+const icoSizes = [16, 32, 48, 128];
+const pngs = icoSizes.map((s) => fs.readFileSync(path.join(outDir, `${s}.png`)));
+const head = Buffer.alloc(6 + 16 * pngs.length);
+head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(pngs.length, 4);
+let offset = head.length;
+pngs.forEach((png, i) => {
+  const e = 6 + 16 * i, s = icoSizes[i];
+  head.writeUInt8(s >= 256 ? 0 : s, e); head.writeUInt8(s >= 256 ? 0 : s, e + 1);
+  head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6);
+  head.writeUInt32LE(png.length, e + 8); head.writeUInt32LE(offset, e + 12);
+  offset += png.length;
+});
+fs.writeFileSync(path.join(outDir, 'checkout.ico'), Buffer.concat([head, ...pngs]));
+console.log('windows icon →', path.relative(root, path.join(outDir, 'checkout.ico')));

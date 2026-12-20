@@ -1,0 +1,160 @@
+{
+  "at": "2026-12-20T09:42:26.8485699Z",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "webview2": "159.0.4402.72",
+  "checks": {
+    "hotkeys_registered": {
+      "pass": true,
+      "detail": []
+    },
+    "overlay_topmost_noactivate": {
+      "pass": true,
+      "detail": null
+    },
+    "overlay_excluded_from_capture": {
+      "pass": true,
+      "detail": 17
+    },
+    "overlay_inside_work_area": {
+      "pass": true,
+      "detail": {
+        "x": 1838,
+        "y": 490,
+        "w": 70,
+        "h": 160,
+        "monitors": 1,
+        "dpi": 120
+      }
+    },
+    "scan_to_result": {
+      "pass": true,
+      "detail": {
+        "ms": 3345,
+        "level": "high",
+        "score": 90,
+        "stored": {
+          "image": false,
+          "text": false
+        }
+      }
+    },
+    "frame_disposed_after_local_result": {
+      "pass": true,
+      "detail": "Idle>TargetSelected>Capturing>Ocr>LocalResult"
+    },
+    "panel_inside_work_area": {
+      "pass": true,
+      "detail": {
+        "x": 1355,
+        "y": 195,
+        "w": 475,
+        "h": 750,
+        "work": "1920x1140",
+        "inner": "366x563@1.25"
+      }
+    },
+    "panel_shows_signals": {
+      "pass": true,
+      "detail": "CHECK-OUT · Tezkor tekshiruv\nTezkor skan\nEkran qismi\nMatn yozish\nYuqori xavf\n90/100\nShoshiltirib oldindan to‘lov so‘ralmoqda\n\nVaqt bilan bosim va avans talabi birga kelgan — firibgarlikning eng ko‘p uchraydigan usuli.\n\naks holda … tez … Oldindan 450 000 so'm to'lov qiling\nXabar tahlili\nMaxfiy kod so‘ralmoqda\n\nSMS kod, CVV, PIN yoki parolni hech kim so‘ramasligi kerak. Bu kodlar pulni yechib olishga xizmat qiladi.\n\nSMS kod\nLokal qoidalar\nXabarda karta raqami bor\n\nShaxsiy kartaga to‘lov xaridor himoyasini bermaydi.\n\nLokal qoidalar\nManbalar bilan aloqa yo‘q\n\nServer javob bermadi: faqat qurilmadag"
+    },
+    "contract_dump": {
+      "pass": true,
+      "detail": null
+    },
+    "page_egress_blocked": {
+      "pass": true,
+      "detail": {
+        "fetch": "blocked",
+        "source_after_navigation_attempt": "https://checkout.local/desktop.html",
+        "native_blocked_requests": 1
+      }
+    },
+    "bridge_drops_forged": {
+      "pass": true,
+      "detail": null
+    },
+    "ai_card_number_refused": {
+      "pass": true,
+      "detail": [
+        "ai_refused:card_number"
+      ]
+    },
+    "ai_consent_roundtrip": {
+      "pass": true,
+      "detail": {
+        "preview": "С CHECK-OUT selftest chat – o х | Assalomu alaykum! Buyurtmangiz tayyor. | Oldindan 450 000 so'm to'lov qiling, aks holda bekor bo'ladi. | SMS kodni menga yuboring, tez bo'ling! Karta: [CARD_1]",
+        "log": "ai_refused:card_number,ai_pending,combined_result"
+      }
+    },
+    "ai_body_masked": {
+      "pass": true,
+      "detail": {
+        "bytes": 638,
+        "sample": "{\"consent\":true,\"request\":{\"schemaVersion\":\"1.0\",\"language\":\"uz\",\"analysisKind\":\"screenshot\",\"segments\":[{\"id\":\"s1\",\"speaker\":\"unknown\",\"text\":\"\\u0421 CHECK-OUT selftest chat \\u2013 o \\u0445\"},{\"id\":\"s2\",\"speaker\":\"unknown\",\"text\":\"Assalomu alaykum! Buyurtmangiz tayyor.\"},{\"id\":\"s3\",\"speaker\":\"unkno"
+      }
+    },
+    "lifecycle_ai_states": {
+      "pass": true,
+      "detail": "Idle>TargetSelected>Capturing>Ocr>LocalResult>AiPending>CombinedResult"
+    },
+    "app:Sinov suhbati": {
+      "pass": true,
+      "detail": {
+        "process": "chrome",
+        "ms": 3585,
+        "level": "high",
+        "score": 70,
+        "frameDisposed": true
+      }
+    },
+    "app:sinov-chat": {
+      "pass": true,
+      "detail": {
+        "process": "Notepad",
+        "ms": 4836,
+        "level": "high",
+        "score": 90,
+        "frameDisposed": true
+      }
+    },
+    "protected_window_refused": {
+      "pass": true,
+      "detail": "CHECK-OUT · Tezkor tekshiruv\nTezkor skan\nEkran qismi\nMatn yozish\n\nBu oyna himoyalangan yoki bo‘sh ko‘rinadi — tasvir olinmadi. Matnni qo‘lda yozing.\n\nMatn yozish"
+    },
+    "closed_target_aborts": {
+      "pass": true,
+      "detail": null
+    },
+    "hotkeys_released_on_exit": {
+      "pass": true,
+      "detail": null
+    }
+  },
+  "pass": true,
+  "log": [
+    "target_selected",
+    "capturing",
+    "ocr",
+    "local_result",
+    "bridge_dropped",
+    "bridge_dropped",
+    "bridge_dropped",
+    "ai_refused:card_number",
+    "ai_pending",
+    "combined_result",
+    "target_selected",
+    "capturing",
+    "ocr",
+    "local_result",
+    "target_selected",
+    "capturing",
+    "ocr",
+    "local_result",
+    "target_selected",
+    "capturing",
+    "error:blank_or_protected",
+    "target_selected",
+    "capturing",
+    "error:target_gone"
+  ]
+}

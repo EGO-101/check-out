@@ -1,0 +1,58 @@
+﻿{
+    "at":  "2026-12-20T09:36:44.4368941Z",
+    "os":  "Microsoft Windows NT 10.0.26300.0",
+    "build":  "C:\\Users\\user\\Claude Code\\noutbek davom\\dist\\windows\\CHECK-OUT",
+    "steps":  {
+                  "installed_files":  {
+                                          "pass":  true,
+                                          "detail":  {
+                                                         "mib":  211.5,
+                                                         "files":  577
+                                                     }
+                                      },
+                  "shortcut":  {
+                                   "pass":  true,
+                                   "detail":  null
+                               },
+                  "apps_and_features_entry":  {
+                                                  "pass":  true,
+                                                  "detail":  null
+                                              },
+                  "autostart_off_by_default":  {
+                                                   "pass":  true,
+                                                   "detail":  null
+                                               },
+                  "autostart_opt_in":  {
+                                           "pass":  true,
+                                           "detail":  null
+                                       },
+                  "installed_build_selftest":  {
+                                                   "pass":  true,
+                                                   "detail":  {
+                                                                  "checks":  17,
+                                                                  "exit":  0
+                                                              }
+                                               },
+                  "starts_and_stays_running":  {
+                                                   "pass":  true,
+                                                   "detail":  null
+                                               },
+                  "uninstall_stops_process":  {
+                                                  "pass":  true,
+                                                  "detail":  null
+                                              },
+                  "uninstall_removes_files":  {
+                                                  "pass":  true,
+                                                  "detail":  null
+                                              },
+                  "uninstall_removes_shortcut":  {
+                                                     "pass":  true,
+                                                     "detail":  null
+                                                 },
+                  "uninstall_removes_registry":  {
+                                                     "pass":  true,
+                                                     "detail":  null
+                                                 }
+              },
+    "pass":  true
+}

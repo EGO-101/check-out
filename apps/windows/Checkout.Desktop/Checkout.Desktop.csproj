@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>CHECK-OUT</AssemblyName>
+    <RootNamespace>Checkout.Desktop</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\..\packages\ui\icons\checkout.ico</ApplicationIcon>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416;WFO1000</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Checkout.Core\Checkout.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the approved web build (npm run build) + the desktop panel; served to WebView2 as https://checkout.local -->
+    <Content Include="..\..\..\dist\web\**\*" Exclude="..\..\..\dist\web\sw.js;..\..\..\dist\web\packages\apk\**" LinkBase="web" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\web\**\*" LinkBase="web" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\..\packages\ui\icons\checkout.ico" Link="CHECK-OUT.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Packaging\install.ps1;..\Packaging\uninstall.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uz-Latn" data-palette="cyber" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <!-- MVP-044: the panel itself has no network. Only same-origin (virtual host) files; AI goes through the native bridge. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>CHECK-OUT · Windows</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app/platform.css">
+  <link rel="stylesheet" href="/desktop.css">
+  <script src="/vendor/tesseract/tesseract.min.js" defer></script>
+  <script type="module" src="/desktop.js"></script>
+</head>
+<body class="desktop">
+  <main id="app" class="desk" aria-live="polite"></main>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

@@ -1,12 +1,12 @@
 # PROJECT_PROGRESS — CHECK-OUT MVP 2.0
 
-Yangilangan: 2026-12-19 (Sessiya 3, 4-bosqich 1-qismi). Batafsil reyestr: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
+Yangilangan: 2026-12-20 (Sessiya 3, barcha MVP bandlari ko‘rib chiqildi). Batafsil reyestr: `CHECK-OUT-Progress/TRACK.csv`, audit: `CHECK-OUT-Progress/COVERAGE.md`.
 
 ## Umumiy holat
 Sessiya 3 da Risk Engine v1.1, on-premise AI qatlami, CHECK-OUT Pay v1 UI va operator paneli, lokal himoya modullari (soxta chek, APK/QR, SOS, e’tiroz, hamkorlar, sodda rejim) qurildi. Windows ilovasi, QuickScan kontrakti, korpus va real qurilma/hamkor sinovlari qolgan.
 
-**193 asosiy band:** PASS 84 · PARTIAL 9 · BLOCKED 10 · TODO 90 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
-Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (84 + 4.5) / 193).
+**193 asosiy band:** PASS 87 · PARTIAL 11 · BLOCKED 10 · TODO 85 · FAIL 0 (MVP-001…045: PASS 30 · PARTIAL 5 · BLOCKED 10) (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
+Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (87 + 5.5) / 193).
 
 ## Sessiya 3 tekshiruvlari (Windows 11, Node 26.14.0, Google Chrome)
 | Buyruq | Natija |
@@ -27,6 +27,7 @@ Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (84 + 4.5) / 193).
 - MVP-027 accessibility (PARTIAL): WCAG AA kontrast 6 mavzuda (ruby/tun tuzatildi), 15 ekran × 3 til SR tuzilmasi, klaviatura, i18n kalit testlari; real ekran o‘quvchi bilan qo‘lda sinov qoldi
 - MVP-028 observability: daqiqalik HTTP metrikalari (p50/p95/p99, 2xx/4xx/5xx), 8 ta ogohlantirish qoidasi (5xx, p95, spike, auth abuse, 429, AI nosozligi, global cap, token budjeti), tarix, admin «Monitoring», ixtiyoriy https webhook
 - MVP-029: shifrlangan backup/restore (AES-256-GCM, integrity_check, sxema qo‘riqchisi), T40 restart mashqi, rollback runbook (`docs/RUNBOOK.md`), yuklama testi (40 VU, 346 rps, xato 0%, p95 235 ms)
+- Windows mijozi (`apps/windows/`, C# .NET 9 WPF + WebView2): MVP-040 (Windows=web 84/84), MVP-041 WGC capture va MVP-044 AI/bridge — PASS; MVP-042 (ikki tugma, tray, hotkey), MVP-043 (OCR panel: sintetik oyna, Chrome, Notepad) va MVP-045 (portable 84,7 MiB, install/uninstall mashqi 11/11) — PARTIAL (ikkinchi monitor, Telegram/Word, toza VM)
 - MVP-002: real karta lookup’i yopildi (tuzsiz SHA-256 qaytariluvchan); production’da karta kaliti qurilmadan chiqmaydi va saqlanmaydi (`docs/PRIVACY-CARD.md`)
 - Lokal modullar: soxta chek, APK/QR, SOS, obyekt egasi e’tirozi, hamkorlar sahifasi; A30 sodda rejim PARTIAL
 

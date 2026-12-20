@@ -14,7 +14,7 @@ const DIRS = ['apps', 'packages', 'tools', 'tests'];
 const walk = (/** @type {string} */ d) => {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
-    if (e.isDirectory()) { if (!['node_modules', 'vendor', 'fixtures'].includes(e.name)) walk(p); } else if (/\.(m?js|html|css|json)$/.test(e.name)) files.push(p);
+    if (e.isDirectory()) { if (!['node_modules', 'vendor', 'fixtures', 'bin', 'obj'].includes(e.name)) walk(p); } else if (/\.(m?js|html|css|json)$/.test(e.name)) files.push(p);
   }
 };
 DIRS.forEach((d) => walk(path.join(root, d)));

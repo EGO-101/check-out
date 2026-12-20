@@ -2,6 +2,14 @@
 
 ## 2026-12-20 — Sessiya 3 davomi
 
+### Windows mijozi (MVP-040…045)
+- `apps/windows/`: C# .NET 9 WPF + WebView2. `Checkout.Core` (WGC capture, siyosatlar), `Checkout.Desktop` (tray, hotkey, overlay, panel, AI ko‘prigi, `--selftest`), `Checkout.Tests` (xUnit 24), `Packaging` (build/install/uninstall/test-install).
+- Ikki tugma (Tezkor skan / Assistent), Ctrl+Alt+S/A/R, tray (til, kun/tun, AI va autostart opt-in), hudud tanlash, ovozli o‘qish (standart o‘chiq).
+- Bir martalik WGC kadr xotirada → panelda OCR (packages/ocr) → QuickScan (surface windows) → kadr o‘chiriladi; himoyalangan/qora oyna rad etiladi; oyna yopilsa/almashsa/ekran qulflansa abort.
+- Panel tarmoqqa chiqa olmaydi (CSP + WebView2 filtri); AI faqat rozilik, niqoblangan matn va native qayta tekshiruv bilan.
+- Dalil: self-test 20/20 (sintetik oyna, Chrome, Notepad: high), Windows=web 84/84, install mashqi 11/11, portable zip 84,7 MiB.
+- `packages/ui/icons/checkout.ico` (`tools/brand-icons.mjs`); lint/tsc `bin`/`obj` ni o‘tkazib yuboradi, panel importlari uchun tsconfig `paths`.
+
 ### MVP-029 — Load, backup/restore va rollback (PASS), T40 (PASS)
 - `apps/api/services/backup.js` + `npm run backup -- backup|verify|restore`: SQLite online backup, AES-256-GCM (scrypt, `CHECKOUT_BACKUP_KEY`), fayl SHA-256, `integrity_check`, eski fayllar `*.pre-restore-*`, yangi sxemadagi backup rad etiladi; `backups/` va `*.cobak` git’ga tushmaydi.
 - `/api/health` → `release` (commit) va `schema` (oxirgi migratsiya); `CHECKOUT_DATA_DIR`.

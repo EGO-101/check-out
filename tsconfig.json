@@ -11,8 +11,10 @@
     "noImplicitAny": false,
     "strictNullChecks": false,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": { "/app/*": ["apps/web/app/*"], "/packages/*": ["packages/*"] }
   },
   "include": ["packages/**/*.js", "apps/**/*.js", "tools/**/*.mjs"],
-  "exclude": ["node_modules", "dist", "release"]
+  "exclude": ["node_modules", "dist", "release", "apps/windows/**/bin", "apps/windows/**/obj"]
 }
