@@ -25,7 +25,9 @@
     "costs": "node tools/costs.mjs",
     "make-admin": "node tools/make-admin.mjs",
     "audit:coverage": "node tools/coverage-audit.mjs",
-    "ai:adversarial": "node tools/ai-adversarial.mjs"
+    "ai:adversarial": "node tools/ai-adversarial.mjs",
+    "backup": "node tools/backup.mjs",
+    "load": "node tools/load.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

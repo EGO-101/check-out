@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-20T08:49:36.900Z",
+  "env": "Windows_NT 10.0.26300, Node v26.14.0, 20 CPU",
+  "vus": 40,
+  "seconds": 20.1,
+  "requests": 6949,
+  "rps": 346.5,
+  "errorRate": 0,
+  "p50": 95.7,
+  "p95": 234.7,
+  "p99": 359.1,
+  "rssMiB": {
+    "start": 74,
+    "peak": 182
+  },
+  "serverHealthyAfter": true,
+  "target": {
+    "p95Ms": 2000,
+    "errorRate": 0.01
+  },
+  "routes": [
+    {
+      "route": "GET /api/health",
+      "n": 714,
+      "errors": 0,
+      "p95": 150.4,
+      "codes": {
+        "200": 714
+      }
+    },
+    {
+      "route": "GET /api/config",
+      "n": 732,
+      "errors": 0,
+      "p95": 152.1,
+      "codes": {
+        "200": 732
+      }
+    },
+    {
+      "route": "POST /api/scan seller",
+      "n": 693,
+      "errors": 0,
+      "p95": 151.1,
+      "codes": {
+        "200": 693
+      }
+    },
+    {
+      "route": "POST /api/scan username",
+      "n": 1029,
+      "errors": 0,
+      "p95": 150.7,
+      "codes": {
+        "200": 1029
+      }
+    },
+    {
+      "route": "POST /api/scan phone",
+      "n": 1040,
+      "errors": 0,
+      "p95": 148.3,
+      "codes": {
+        "200": 1040
+      }
+    },
+    {
+      "route": "POST /api/reputation",
+      "n": 352,
+      "errors": 0,
+      "p95": 157.9,
+      "codes": {
+        "200": 352
+      }
+    },
+    {
+      "route": "POST /api/scan link",
+      "n": 1722,
+      "errors": 0,
+      "p95": 152.9,
+      "codes": {
+        "200": 1722
+      }
+    },
+    {
+      "route": "GET / (app)",
+      "n": 667,
+      "errors": 0,
+      "p95": 362,
+      "codes": {
+        "200": 667
+      }
+    }
+  ],
+  "pass": true
+}

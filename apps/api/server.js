@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash, timingSafeEqual } from 'node:crypto';
-import { openDb } from './db.js';
+import { openDb, MIGRATIONS } from './db.js';
 import { Engine, AppError, SCENARIOS } from './engine.js';
 import { TelegramAdapter, PaymentAdapter } from './adapters.js';
 import { Accounts, readUserCookie, setUserCookie, clearUserCookie } from './accounts.js';
@@ -19,6 +19,7 @@ import { Admin } from './services/admin.js';
 import { ScanService } from './services/scan.js';
 import { AiAnalysis } from './services/ai-analysis.js';
 import { Observability } from './services/observability.js';
+import { cardKeysAllowed } from './services/privacy.js';
 import { MockProvider } from './services/ai-providers/mock.js';
 import { providerFromEnv } from './services/ai-providers/hosted.js';
 import { resolveDataMode, sealDataMode } from './services/data-mode.js';
@@ -27,6 +28,9 @@ import { Partners } from './services/partners.js';
 import { SimPayProvider } from './services/pay/sim-provider.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// MVP-029: what is running — commit (Render sets RENDER_GIT_COMMIT) and the newest schema migration — for rollback checks.
+const RELEASE = String(process.env.CHECKOUT_RELEASE || process.env.RENDER_GIT_COMMIT || '').slice(0, 12) || null;
+const SCHEMA = MIGRATIONS.at(-1)?.id ?? null;
 
 /** Fields allowed in logs. Bodies, cookies, query strings and ids are never logged. */
 const LOG_FIELDS = ['ts', 'level', 'event', 'route', 'method', 'status', 'ms', 'correlationId', 'code', 'message', 'port', 'webRoot'];
@@ -59,7 +63,7 @@ export async function startServer(opt = {}) {
   // MVP-003: demo and production data never share a file (see services/data-mode.js).
   const dataMode = resolveDataMode(opt.dataMode);
   const isDemo = dataMode === 'demo';
-  const dataDir = opt.dataDir ?? path.join(here, '..', '..', '.data');
+  const dataDir = opt.dataDir ?? (process.env.CHECKOUT_DATA_DIR || path.join(here, '..', '..', '.data'));
   fs.mkdirSync(dataDir, { recursive: true });
   const webRoot = opt.webRoot ?? resolveWebRoot();
   const log = opt.log ?? ((e) => { if (!opt.quiet) safeLog(e); });
@@ -73,7 +77,7 @@ export async function startServer(opt = {}) {
   const requireStaffMfa = opt.requireStaffMfa ?? (allowPublic || process.env.CHECKOUT_REQUIRE_STAFF_MFA === '1');
   const reputation = new Reputation(db, { mode: dataMode });
   const history = new History(db, { mode: dataMode });
-  const community = new Community(db);
+  const community = new Community(db, { mode: dataMode });
   const admin = new Admin(db, { mode: dataMode });
   const scans = new ScanService({ reputation, admin });
   // AI provider: explicit option (tests) → env (real provider) → mock only when CHECKOUT_AI_PROVIDER=mock → none (LOCAL mode).
@@ -137,7 +141,7 @@ export async function startServer(opt = {}) {
     const url = new URL(req.url || '/', 'http://local');
     const p = url.pathname;
     if (!p.startsWith('/api/')) return serveStatic(res, webRoot, p);
-    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: isDemo, dataMode, version: '1.0.0', uptimeS: Math.round(process.uptime()) });
+    if (p === '/api/health') return sendJson(res, 200, { ok: true, demo: isDemo, dataMode, version: '1.0.0', release: RELEASE, schema: SCHEMA, uptimeS: Math.round(process.uptime()) });
     const wait = limiter.take(req.socket.remoteAddress || 'local');
     if (wait > 0) {
       res.setHeader('Retry-After', String(wait));
@@ -253,7 +257,7 @@ export async function startServer(opt = {}) {
   /** Public platform routes: work without an account. Mutations are guarded by the Origin check. */
   async function handlePlatform(req, res, p, method, body) {
     if (p === '/api/config' && method === 'GET') {
-      return sendJson(res, 200, { rules: admin.ruleConfig(), sources: { demo: admin.integrationEnabled('demo_fixtures'), community: admin.integrationEnabled('community_reports') }, version: '1.0.0', demo: isDemo, dataMode });
+      return sendJson(res, 200, { privacy: { cardLookup: cardKeysAllowed(dataMode) }, rules: admin.ruleConfig(), sources: { demo: admin.integrationEnabled('demo_fixtures'), community: admin.integrationEnabled('community_reports') }, version: '1.0.0', demo: isDemo, dataMode });
     }
     if (p === '/api/scan' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { result: await scans.run(body) }); }
     if (p === '/api/reputation' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 200, { results: await scans.lookup(body?.items) }); }

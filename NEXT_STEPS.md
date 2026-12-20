@@ -6,7 +6,7 @@ Asosiy ishchi holat: `CHECK-OUT-Progress/NEXT.md`. Reyestr: `CHECK-OUT-Progress/
 Sessiya 3: 0, 1A, 1B, 2 va 3-bosqichlar GitHub `main` da (Render avtomatik deploy). Ommaviy demo: https://check-out-jbv6.onrender.com. 4-bosqich: MVP-040 QuickScan kontrakti va MVP-026 kengaytma e2e bajarildi (PARTIAL, sabablari TRACK’da).
 
 ## Keyingi vazifa (ustuvorlik tartibida)
-1. **MVP-029 backup/restore/rollback** (MVP-028 2026-12-19 da PASS; Render’da `CHECKOUT_ALERT_WEBHOOK` ixtiyoriy) (MVP-027 avtomatik qismi bajarildi — real NVDA/TalkBack sinovi foydalanuvchi bilan) (MVP-020/012/021/017 2026-12-19 da PASS); M08 AI sessiya xulosasi; M03 crop va OCR `%`/`@` xatosi — `YANGI-NOUTBUKDA-DAVOM.md` → “Keyingi vazifalar”.
+1. **Windows ilova (MVP-041…045)** (MVP-029 va MVP-002 2026-12-20 da PASS) (MVP-028 2026-12-19 da PASS; Render’da `CHECKOUT_ALERT_WEBHOOK` ixtiyoriy) (MVP-027 avtomatik qismi bajarildi — real NVDA/TalkBack sinovi foydalanuvchi bilan) (MVP-020/012/021/017 2026-12-19 da PASS); M08 AI sessiya xulosasi; M03 crop va OCR `%`/`@` xatosi — `YANGI-NOUTBUKDA-DAVOM.md` → “Keyingi vazifalar”.
 2. **MVP-026** qo‘lda: Chrome va Edge’da ikonka bosib real sahifa skani (activeTab), natijani dalil sifatida yozish.
 3. **Render avto-deploy**: Render GitHub ilovasini ulash yoki Deploy Hook’ni GitHub Secrets’ga qo‘shish (foydalanuvchi amali).
 4. **CI’da kengaytma e2e**: `ci.yml` ga `npx playwright install chromium` va `EXT_CHANNEL: chromium` qo‘shish. Hozirgi GitHub tokenida `workflow` huquqi yo‘q (`gh auth refresh -s workflow` — foydalanuvchi amali); shungacha CI’da `extension.spec` sababi bilan skip bo‘ladi.

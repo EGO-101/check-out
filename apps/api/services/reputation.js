@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto';
 import { CARD_HASH_PREFIX } from '../../../packages/risk/identifiers.js';
 import { AppError } from '../engine.js';
+import { cardKeysAllowed } from './privacy.js';
 
 export const KINDS = ['card', 'domain', 'phone', 'username'];
 
@@ -64,6 +65,8 @@ export class Reputation {
     const comm = this.db.prepare("SELECT COUNT(DISTINCT reporterKey) AS n FROM reports WHERE targetKind = ? AND targetKey = ? AND status = 'approved'");
     return items.filter((i) => KINDS.includes(i.kind) && validKey(i.kind, i.key)).slice(0, 20).map((i) => {
       const matches = [];
+      // MVP-002: real card lookup is closed — a card key is never matched outside demo mode
+      if (i.kind === 'card' && !cardKeysAllowed(this.mode)) return { kind: i.kind, key: '', matches, closed: true };
       const d = this.demoAllowed ? /** @type {any} */ (demo.get(i.kind, i.key)) : null;
       if (d) matches.push({ source: /** @type {'demo'} */ ('demo'), label: String(d.label), count: 1 });
       const c = Number(/** @type {any} */ (comm.get(i.kind, i.key)).n);

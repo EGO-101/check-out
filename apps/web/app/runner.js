@@ -40,7 +40,11 @@ function summaryOf(kind, r) {
 }
 
 /** Reputation through the server, never throwing (failure becomes rep_unavailable inside the engine). */
-const rep = /** @type {import('../../../packages/risk/core.js').Reputation} */ (async (items) => api.reputation(items));
+// MVP-002: outside demo the card key never leaves the device (real card lookup is closed until approved tokenisation).
+const rep = /** @type {import('../../../packages/risk/core.js').Reputation} */ (async (items) => {
+  const send = api.demoMode() ? items : items.filter((i) => i.kind !== 'card');
+  return send.length ? api.reputation(send) : [];
+});
 
 /**
  * @param {string} kind link|card|phone|username|message|screenshot|seller
@@ -67,6 +71,7 @@ export async function run(kind, input, opt = {}) {
   else if (kind === 'card') {
     const p = await prepareCard(input);
     if (!p.ok) result = await checkCard(/** @type {any} */ (null), ctx);
+    else if (!api.demoMode()) { stage('local'); result = await checkCard(p.card, { config: ctx.config }); }
     else result = await remote('card', p.card, () => checkCard(p.card, { config: ctx.config }));
   } else if (kind === 'message' || kind === 'screenshot') {
     stage('local');

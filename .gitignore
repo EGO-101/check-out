@@ -10,3 +10,12 @@ release/
 .env
 mfa.key
 test-results/
+
+# MVP-029 backups (encrypted, never in git)
+backups/
+*.cobak
+
+# Windows desktop build output
+apps/windows/**/bin/
+apps/windows/**/obj/
+apps/windows/**/TestResults/

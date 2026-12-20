@@ -5,8 +5,8 @@ Yangilangan: 2026-12-19 (Sessiya 3, 4-bosqich 1-qismi). Batafsil reyestr: `CHECK
 ## Umumiy holat
 Sessiya 3 da Risk Engine v1.1, on-premise AI qatlami, CHECK-OUT Pay v1 UI va operator paneli, lokal himoya modullari (soxta chek, APK/QR, SOS, e’tiroz, hamkorlar, sodda rejim) qurildi. Windows ilovasi, QuickScan kontrakti, korpus va real qurilma/hamkor sinovlari qolgan.
 
-**193 asosiy band:** PASS 81 · PARTIAL 9 · BLOCKED 10 · TODO 93 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
-Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (81 + 4.5) / 193).
+**193 asosiy band:** PASS 84 · PARTIAL 9 · BLOCKED 10 · TODO 90 · FAIL 0 (Sessiya 2 oxirida PASS 41 · PARTIAL 8). **19 ekran:** PASS 8 · PARTIAL 11.
+Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (84 + 4.5) / 193).
 
 ## Sessiya 3 tekshiruvlari (Windows 11, Node 26.14.0, Google Chrome)
 | Buyruq | Natija |
@@ -26,6 +26,8 @@ Taxminiy umumiy progress: ~39% (PARTIAL yarim hisoblanganda; (81 + 4.5) / 193).
 - MVP-017 OCR preprocess va tasdiqlash: sifat ogohlantirishi, burish, kontrast/tungi mavzu/kattalashtirish, har bir raqam/havola tasdig‘i; 7 variantli sintetik to‘plam (aylangan rasm 0 → 0.92)
 - MVP-027 accessibility (PARTIAL): WCAG AA kontrast 6 mavzuda (ruby/tun tuzatildi), 15 ekran × 3 til SR tuzilmasi, klaviatura, i18n kalit testlari; real ekran o‘quvchi bilan qo‘lda sinov qoldi
 - MVP-028 observability: daqiqalik HTTP metrikalari (p50/p95/p99, 2xx/4xx/5xx), 8 ta ogohlantirish qoidasi (5xx, p95, spike, auth abuse, 429, AI nosozligi, global cap, token budjeti), tarix, admin «Monitoring», ixtiyoriy https webhook
+- MVP-029: shifrlangan backup/restore (AES-256-GCM, integrity_check, sxema qo‘riqchisi), T40 restart mashqi, rollback runbook (`docs/RUNBOOK.md`), yuklama testi (40 VU, 346 rps, xato 0%, p95 235 ms)
+- MVP-002: real karta lookup’i yopildi (tuzsiz SHA-256 qaytariluvchan); production’da karta kaliti qurilmadan chiqmaydi va saqlanmaydi (`docs/PRIVACY-CARD.md`)
 - Lokal modullar: soxta chek, APK/QR, SOS, obyekt egasi e’tirozi, hamkorlar sahifasi; A30 sodda rejim PARTIAL
 
 ## Qisman (PARTIAL) va BLOCKED

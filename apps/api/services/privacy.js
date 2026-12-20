@@ -40,6 +40,16 @@ export function containsFullPan(s) {
  * a full number is re-masked on the server; anything else becomes ''.
  * @param {unknown} v
  */
+/**
+ * MVP-002 card identifier policy. The client card key is SHA-256 of the digits: deterministic and unsalted,
+ * so anyone holding it can recover the number by enumerating one BIN (≈10^9 Luhn-valid candidates).
+ * Until an approved tokenisation (partner token or a keyed HMAC whose key never sits on this server) exists,
+ * that key is accepted only in demo mode, where every card is a synthetic fixture. In production the server
+ * does not look card keys up, does not store them and keeps only the masked display (first4/last4).
+ * @param {string} dataMode
+ */
+export const cardKeysAllowed = (dataMode) => dataMode === 'demo';
+
 export function safeCardDisplay(v) {
   const s = String(v ?? '').trim();
   if (/^\d{4} •••• •••• \d{4}$/.test(s)) return s;

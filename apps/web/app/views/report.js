@@ -19,7 +19,8 @@ async function keyOf(kind, v) {
   if (kind === 'domain') { const l = analyseLink(v); return l.domain ? { key: l.domain, display: l.domain } : null; }
   if (kind === 'phone') { const p = analysePhone(v); return p.ok ? { key: /** @type {string} */ (p.e164), display: /** @type {string} */ (p.display) } : null; }
   if (kind === 'username') { const u = analyseUsername(v); return u.ok ? { key: u.name, display: '@' + u.name } : null; }
-  if (kind === 'card') { const c = await prepareCard(v); return c.ok ? { key: c.card.hash, display: `${c.card.first4} •••• •••• ${c.card.last4}` } : null; }
+  // MVP-002: outside demo a card report carries only first4/last4 — no linkable key
+  if (kind === 'card') { const c = await prepareCard(v); return c.ok ? { key: api.demoMode() ? c.card.hash : '', display: `${c.card.first4} •••• •••• ${c.card.last4}` } : null; }
   return null;
 }
 

@@ -7,7 +7,7 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { AppError } from '../engine.js';
 import { validKey } from './reputation.js';
-import { maskPan, safeCardDisplay } from './privacy.js';
+import { maskPan, safeCardDisplay, cardKeysAllowed } from './privacy.js';
 
 export const INCIDENTS = ['fake_shop', 'prepayment', 'phishing_link', 'fake_support', 'card_request', 'fake_delivery', 'other'];
 const TARGETS = ['card', 'domain', 'phone', 'username', 'other'];
@@ -27,8 +27,8 @@ export const REPORT_TTL = { pendingDays: 30, approvedDays: 365, appealDays: 30 }
 export const BURST = { perDay: 5 };
 
 export class Community {
-  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number}} [opt] */
-  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.salt = this.#salt(); }
+  /** @param {import('node:sqlite').DatabaseSync} db @param {{now?:()=>number, mode?:string}} [opt] */
+  constructor(db, opt = {}) { this.db = db; this.now = opt.now ?? Date.now; this.mode = opt.mode ?? 'demo'; this.salt = this.#salt(); }
 
   /** Per-install random salt so reporter keys cannot be reversed from an IP list. */
   #salt() {
@@ -60,15 +60,18 @@ export class Community {
     const targetKind = String(b?.targetKind ?? 'other');
     if (!INCIDENTS.includes(incident)) throw new AppError(422, 'incident_invalid', 'incident');
     if (!TARGETS.includes(targetKind)) throw new AppError(422, 'target_invalid', 'target');
-    const targetKey = targetKind === 'other' ? '' : String(b?.targetKey ?? '');
-    if (targetKind !== 'other' && !validKey(targetKind, targetKey)) throw new AppError(422, 'target_key_invalid', 'targetKey');
+    // MVP-002: outside demo a card report keeps no key at all — only the masked display (first4/last4)
+    const keyless = targetKind === 'other' || (targetKind === 'card' && !cardKeysAllowed(this.mode));
+    const targetKey = keyless ? '' : String(b?.targetKey ?? '');
+    if (!keyless && !validKey(targetKind, targetKey)) throw new AppError(422, 'target_key_invalid', 'targetKey');
+    if (targetKind === 'card' && !safeCardDisplay(b?.targetDisplay)) throw new AppError(422, 'target_display_invalid', 'targetDisplay');
     const description = clean(b?.description, 500);
     if (description.length < 10) throw new AppError(422, 'description_short', 'description');
     if (b?.consent !== true) throw new AppError(422, 'consent_required', 'consent');
     const evidence = clean(b?.evidence, 300);
     // MVP-022: one reporter, one open report per target. Accounts are keyed by id, anonymous by salted IP.
     const reporterKey = this.#hash(userId ? `u:${userId}` : `ip:${ctx.ip || 'local'}`);
-    const subject = targetKind === 'other' ? `other:${description.toLowerCase().replace(/\s+/g, ' ')}` : `${targetKind}:${targetKey}`;
+    const subject = targetKind === 'other' ? `other:${description.toLowerCase().replace(/\s+/g, ' ')}` : targetKey ? `${targetKind}:${targetKey}` : `${targetKind}:${safeCardDisplay(b?.targetDisplay)}`;
     const fingerprint = this.#hash(`${reporterKey}|${subject}`);
     const dup = /** @type {any} */ (this.db.prepare(`SELECT id, status FROM reports WHERE fingerprint = ? AND status IN ('pending','review','approved','appealed') LIMIT 1`).get(fingerprint));
     if (dup) throw Object.assign(new AppError(409, 'report_duplicate', 'Bu obyekt bo‘yicha shikoyatingiz allaqachon ko‘rib chiqilmoqda.'), { existing: { id: String(dup.id), status: String(dup.status) } });
@@ -178,6 +181,7 @@ export class Community {
   objection(userId, b) {
     const targetKind = String(b?.targetKind ?? '');
     const targetKey = String(b?.targetKey ?? '');
+    if (targetKind === 'card' && !cardKeysAllowed(this.mode)) throw new AppError(422, 'card_lookup_closed', 'Karta bo‘yicha reputatsiya real rejimda yopiq.');
     if (!['card', 'domain', 'phone', 'username'].includes(targetKind) || !validKey(targetKind, targetKey)) throw new AppError(422, 'target_key_invalid', 'targetKey');
     const text = clean(b?.text, 600);
     if (text.length < 20) throw new AppError(422, 'objection_short', 'text');

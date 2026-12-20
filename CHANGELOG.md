@@ -1,5 +1,18 @@
 # CHANGELOG — CHECK-OUT MVP 2.0
 
+## 2026-12-20 — Sessiya 3 davomi
+
+### MVP-029 — Load, backup/restore va rollback (PASS), T40 (PASS)
+- `apps/api/services/backup.js` + `npm run backup -- backup|verify|restore`: SQLite online backup, AES-256-GCM (scrypt, `CHECKOUT_BACKUP_KEY`), fayl SHA-256, `integrity_check`, eski fayllar `*.pre-restore-*`, yangi sxemadagi backup rad etiladi; `backups/` va `*.cobak` git’ga tushmaydi.
+- `/api/health` → `release` (commit) va `schema` (oxirgi migratsiya); `CHECKOUT_DATA_DIR`.
+- `npm run load`: 40 VU × 20 s — 6 949 so‘rov, 346 rps, xato 0%, p95 235 ms.
+- `docs/RUNBOOK.md`: backup, tiklash, rollback, yuklama, monitoring, sessiyalarni bekor qilish.
+
+### MVP-002 — Karta identifikatori va privacy design (PASS)
+- Tuzsiz SHA-256 karta kaliti bitta BIN ichida qaytariluvchan — real lookup tasdiqlangan tokenizatsiyagacha yopildi (`cardKeysAllowed`).
+- Production: karta kaliti solishtirilmaydi va saqlanmaydi, shikoyatda faqat first4/last4, karta e’tirozi 422; klient kalitni yubormaydi. Demo sintetik kartalar bilan ishlayveradi.
+- `docs/PRIVACY-CARD.md`: sabab, qaror, ochish shartlari (hamkor tokeni yoki KMS’dagi HMAC).
+
 ## 2026-12-19 — Sessiya 3 (yangi noutbuk)
 
 ### Yangi logotip (foydalanuvchi bergan)
