@@ -2,6 +2,15 @@
 
 ## 2026-12-20 — Sessiya 3 davomi
 
+### UI-2: interfeys professional darajaga (navigatsiya, tekshiruv kartasi, natija, animatsiya)
+- Navigatsiya: desktopda logo chapda, bo‘limlar (Asosiy · Tekshirish · Bitim · Tarix · Ko‘proq) topbar markazida, til/mavzu/bildirishnoma/profil o‘ngda; mobil pastki panel belgi + matn. Faol band fon + chiziq bilan. Ikkinchi darajali bo‘limlar «Ko‘proq» oynasida (ogohlantirishlar, profil, sessiyalar, SOS, chek, APK/QR, shikoyat, hamkorlar, ilova haqida, demo, til, mavzu). Ekran klaviaturasi ochilganda pastki panel yashiriladi.
+- Tekshiruv kartasi: tepada maydon nomi + qisqa yo‘riqnoma, maydon ichida «Tozalash» (klaviatura fokusi bor), past chapda «Skrinshot biriktirish» (OCR oqimiga o‘tadi), past o‘ngda «Tekshirish» (mobil ekranda to‘liq en). Forma natijadan keyin joyida qoladi: loading tugma o‘lchamini saqlaydi, takroriy yuborish bloklanadi, xatodan keyin matn yo‘qolmaydi, «Qayta urinish» bor.
+- Natija: desktopda chapda holat + indikator + xulosa + tavsiya + «Yangi tekshiruv», o‘ngda dalillar; mobil tartib xulosa → tavsiya → dalillar. Holatlar: «Tekshirilmoqda», «Tekshiruv bajarilmadi», «Ma’lumot yetarli emas», «Natija tayyor»; daraja belgi + matn bilan.
+- Halqa va raqam bitta egri chiziqda (ease-out, 550 ms), birga boshlanib haqiqiy qiymatda to‘xtaydi; o‘lcham o‘zgarganda qayta ishlamaydi. Ekran almashishi 200 ms (opacity + 6 px), tugma bosilishi 120 ms, dalil kartalari 50 ms oraliqda (faqat dastlabki 5 tasi). Fon harakati va zarrachalar olib tashlandi, blur kamaytirildi, har kartadagi yaltiroq chegara olib tashlandi; reduced-motion’da yakuniy holat darhol.
+- Yagona tugma tizimi (asosiy/ikkilamchi/ghost/xavfli/belgili; hover, focus, pressed, disabled, loading), spacing 4/8/12/16/24/32 va tipografiya tokenlari, mobil bosish maydoni ≥ 44 px. `main` atrofidagi fokus ramkasi (eski xato) tuzatildi.
+- Yangi matnlar uz/ru/en; `result.again` → «Yangi tekshiruv».
+- Dalil: `tests/e2e/ui.spec.mjs` (13 test), `tools/ui-shots.mjs`, skrinshotlar `CHECK-OUT-Progress/evidence/UI/before|after` (360/390/768/1440) va `after/flow-1440.webm`. Unit 208/208, e2e 78/78, lint 0, typecheck OK.
+
 ### Navigatsiya: Xavfsiz bitim asosiy menyuda
 - «Xavfsiz bitim» bosh sahifadagi tugmadan asosiy menyuga ko‘chirildi (Tekshirish’dan keyin; uz «Bitim», ru «Сделка», en «Deal»); `#/pay` va uning ichki sahifalari endi shu bandni faol ko‘rsatadi.
 - E2E: `pay.spec` menyu orqali kiradi, `platform.spec` 6 ta menyu bandini tekshiradi. Dalil: unit 207/207 (1 skip — dist yo‘q), e2e 65/65, lint 0, typecheck OK.

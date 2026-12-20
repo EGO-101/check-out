@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * Live Risk Reveal. Stage 1: the lens scans while the real check runs and its real stages tick.
- * Stage 2: signals appear one by one. Stage 3: the indicator fills. Stage 4: the plain verdict.
- * The animation only presents a finished result; it never delays or invents one.
+ * Live Risk Reveal. Four distinct states: checking → result ready | not enough information | error.
+ * Left (desktop) / first (phone): state, indicator, verdict, recommendation, «New check».
+ * Right / after: the evidence. The animation only presents a finished result; it never delays or invents one.
  */
 import * as api from '../api.js';
 import * as store from '../store.js';
@@ -19,7 +19,7 @@ import { getLang } from '../i18n/index.js';
 const STAGES = { id: ['parse', 'rules', 'reputation', 'done'], local: ['parse', 'local', 'reputation', 'done'] };
 
 /**
- * @param {{kind:string, input:any, rawText?:string, sessionId?:string|null, demo?:boolean, compact?:boolean, onAgain?:()=>void, onDone?:(r:any)=>void, prefill?:{targetKind:string, value:string}}} o
+ * @param {{kind:string, input:any, rawText?:string, sessionId?:string|null, demo?:boolean, compact?:boolean, onAgain?:()=>void, onRetry?:()=>void, onDone?:(r:any)=>void, prefill?:{targetKind:string, value:string}}} o
  * @returns {HTMLElement}
  */
 export function renderReveal(o) {
@@ -28,10 +28,14 @@ export function renderReveal(o) {
   const stageEls = Object.fromEntries(order.map((s) => [s, h('li', { class: 'wait' }, t(`stage.${s}`))]));
   const offlineEl = h('li', { class: 'on', hidden: true }, t('stage.offline'));
   const m = meter();
+  const stateLine = h('p', { class: 'state-line', 'data-state': 'checking' }, ico('loader'), t('result.state.checking'));
   const verdict = h('div', { class: 'verdict', 'aria-live': 'polite' }, h('p', { class: 'muted small' }, t('stage.parse')));
-  const side = h('div', { class: 'glass reveal-side' }, m.el, verdict, h('ul', { class: 'stages' }, ...order.map((s) => stageEls[s]), offlineEl));
-  const body = h('div', { class: 'stack' }, h('div', { class: 'skel' }), h('div', { class: 'skel' }));
-  const root = h('div', { class: 'reveal' }, side, body);
+  const stages = h('ul', { class: 'stages', 'aria-label': t('result.state.checking') }, ...order.map((s) => stageEls[s]), offlineEl);
+  const side = h('div', { class: 'glass reveal-side', 'aria-busy': 'true' }, h('div', { class: 'reveal-summary' }, stateLine, m.el, verdict), stages);
+  const body = h('div', { class: 'stack reveal-body' }, h('div', { class: 'skel' }), h('div', { class: 'skel' }));
+  const root = h('div', { class: `reveal${o.compact ? ' compact' : ''}`, 'data-state': 'checking' }, side, body);
+  /** @param {string} state @param {string} icon @param {string} text */
+  const setState = (state, icon, text) => { root.dataset.state = state; stateLine.dataset.state = state; stateLine.replaceChildren(ico(icon), text); };
 
   let current = -1;
   const onStage = (/** @type {string} */ s) => {
@@ -47,29 +51,57 @@ export function renderReveal(o) {
 
   run(o.kind, o.input, { onStage, sessionId: o.sessionId, demo: o.demo }).then(({ result, offline, saved }) => {
     haptic(result.level === 'high' ? 30 : 12);
+    side.removeAttribute('aria-busy');
     m.set(result.level, result.score);
+    // «not enough information» is its own state: grey, question mark, empty ring — never shown as "safe"
+    if (result.level === 'unknown') { stateLine.remove(); root.dataset.state = 'insufficient'; } else setState('ready', 'check', t('result.state.ready'));
     verdict.replaceChildren(
-      h('span', { class: `lv lv-${result.level}` }, h('h2', null, t(`level.${result.level}`))),
-      h('p', null, t(`level.${result.level}.d`)),
+      h('h2', null, ico(/** @type {any} */ (LEVEL_ICON)[result.level] || 'question'), t(`level.${result.level}`)),
+      h('p', { class: 'lead' }, t(`level.${result.level}.d`)),
       h('p', { class: 'small muted' }, t('score.note')));
-    verdict.classList.add('lv', `lv-${result.level}`);
+    verdict.classList.add('lv', `lv-${result.level}`, 'enter');
     // MVP-040: surface-independent level (without reputation) for cross-surface checks
     if (result.quickscan) { const q = contractView(result); verdict.dataset.quickLevel = q.level; verdict.dataset.quickContract = q.contract; }
     announce(`${t(`level.${result.level}`)}. ${t(`level.${result.level}.d`)}`);
+    side.insertBefore(sideBlocks(result, o), stages);
     // A30 Simple mode: one plain card first; the full details stay one tap away
     if (store.prefs().simpleMode) body.replaceChildren(simpleCard(result.level), h('details', { class: 'glass card' }, h('summary', null, t('simple.more')), ...details(result, o, offline, saved)));
     else body.replaceChildren(...details(result, o, offline, saved));
     o.onDone?.(result);
   }).catch((e) => {
+    side.removeAttribute('aria-busy');
     m.set('unknown', 0);
-    verdict.replaceChildren(h('h2', null, t('level.unknown')), h('p', { class: 'banner err' }, ico('alert'), t('state.error', { msg: e?.code || e?.message || 'error' })));
-    body.replaceChildren(h('button', { class: 'btn', type: 'button', onclick: () => o.onAgain?.() }, t('state.retry')));
+    setState('error', 'alert', t('result.state.error'));
+    const retry = o.onRetry || o.onAgain;
+    verdict.replaceChildren(
+      h('p', { class: 'banner err', role: 'alert' }, ico('alert'), t('state.error', { msg: e?.code || e?.message || 'error' })),
+      o.onRetry ? h('p', { class: 'small muted' }, t('result.error.kept')) : '');
+    if (retry) side.insertBefore(h('div', { class: 'side-actions' }, h('button', { class: 'btn btn-primary', type: 'button', 'data-result': 'retry', onclick: () => retry() }, ico('history'), t('state.retry'))), stages);
+    body.replaceChildren();
     o.onDone?.(null);
   });
   return root;
 }
 
-/** @param {any} r @param {any} o @param {boolean} offline @param {any} saved */
+/** Left column after the verdict: what to do now, then the actions («New check» first). @param {any} r @param {any} o */
+function sideBlocks(r, o) {
+  const frag = document.createDocumentFragment();
+  if (r.recommendations?.length) {
+    frag.append(h('section', { class: 'side-block enter', 'aria-labelledby': 'recs-h' },
+      h('h3', { id: 'recs-h' }, t('result.recs')),
+      h('ol', { class: 'recs' }, ...r.recommendations.map((/** @type {string} */ k) => h('li', null, t(`rec.${k}`))))));
+  }
+  const actions = h('div', { class: 'side-actions side-block enter' });
+  if (o.onAgain) actions.append(h('button', { class: 'btn btn-primary', type: 'button', 'data-result': 'again', onclick: () => o.onAgain?.() }, ico('plus'), t('result.again')));
+  if (r.level === 'high' || r.level === 'caution') {
+    actions.append(h('button', { class: 'btn', type: 'button', onclick: () => { if (o.prefill) setReportPrefill(o.prefill); location.hash = '#/report'; } }, ico('flag'), t('result.report')));
+  }
+  if (!o.sessionId && !o.compact) actions.append(h('a', { class: 'btn btn-ghost', href: '#/sessions' }, ico('folder'), t('result.toSession')));
+  if (actions.childElementCount) frag.append(actions);
+  return frag;
+}
+
+/** Right column: the evidence. @param {any} r @param {any} o @param {boolean} offline @param {any} saved */
 function details(r, o, offline, saved) {
   const out = [];
   if (offline) out.push(h('p', { class: 'banner warn' }, ico('alert'), t('state.serverDown')));
@@ -77,7 +109,8 @@ function details(r, o, offline, saved) {
 
   const sigs = r.signals.filter((/** @type {any} */ s) => s.sev !== 'info' || ['link_official', 'card_network', 'phone_uz', 'card_no_source', 'rep_unavailable', 'msg_card_in_text'].includes(s.id));
   const list = h('ul', { class: 'signals' }, ...sigs.map((/** @type {any} */ s, /** @type {number} */ i) => signalItem(s, i)));
-  stagger(list, 160);
+  // summary first, then the first evidence cards 50 ms apart
+  stagger(list, 50, { max: 5, delay: 120 });
   out.push(h('section', { class: 'section', 'aria-labelledby': 'sig-h' }, h('h3', { id: 'sig-h' }, t('result.signals')), sigs.length ? list : h('p', { class: 'muted' }, t('result.signals.none'))));
 
   const a = r.extra?.analysis;
@@ -94,7 +127,7 @@ function details(r, o, offline, saved) {
     if (a.reply) {
       const reply = h('p', { class: 'original' }, a.reply);
       out.push(h('section', { class: 'section' }, h('h3', null, t('result.reply')), reply,
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(a.reply); toast(t('result.copied')); } catch { /* clipboard blocked */ } } }, ico('copy'), t('result.copy'))));
+        h('div', null, h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(a.reply); toast(t('result.copied')); } catch { /* clipboard blocked */ } } }, ico('copy'), t('result.copy')))));
     }
   }
   if ((o.kind === 'message' || o.kind === 'screenshot') && o.rawText && !offline) {
@@ -106,22 +139,13 @@ function details(r, o, offline, saved) {
     out.push(h('section', { class: 'section' }, h('h3', null, t('kind.seller')), h('ul', { class: 'list' }, ...r.extra.parts.map((/** @type {any} */ p) => h('li', { class: 'item' }, h('div', { class: 'item-main' }, h('strong', null, t(`kind.${p.kind}`)), h('span', { class: 'pii' }, p.subject || '')), levelChip(p.level))))));
   }
 
-  out.push(h('section', { class: 'section glass card' },
-    h('h3', null, t('result.recs')),
-    h('ol', { class: 'recs' }, ...r.recommendations.map((/** @type {string} */ k) => h('li', null, t(`rec.${k}`)))),
+  out.push(h('section', { class: 'section glass card', 'aria-labelledby': 'det-h' },
+    h('h3', { id: 'det-h' }, t('result.meta')),
     h('dl', { class: 'kv' },
       r.subject && !['message', 'screenshot'].includes(r.kind) ? [h('dt', null, t('result.subject')), h('dd', { class: 'pii' }, r.subject)] : null,
       h('dt', null, t('result.sources')), h('dd', null, (r.sources.length ? r.sources : ['rules']).map((/** @type {string} */ s) => t(`source.${s}`)).join(', ')),
       h('dt', null, t('result.time')), h('dd', null, when(r.checkedAt))),
     h('p', { class: 'small muted' }, saved ? t('result.saved') : store.prefs().saveHistory ? '' : t('result.notSaved'))));
-
-  const actions = h('div', { class: 'row' },
-    h('button', { class: 'btn btn-primary', type: 'button', onclick: () => o.onAgain?.() }, ico('scan'), t('result.again')));
-  if (r.level === 'high' || r.level === 'caution') {
-    actions.append(h('button', { class: 'btn', type: 'button', onclick: () => { if (o.prefill) setReportPrefill(o.prefill); location.hash = '#/report'; } }, ico('flag'), t('result.report')));
-  }
-  if (!o.sessionId && !o.compact) actions.append(h('a', { class: 'btn btn-ghost', href: '#/sessions' }, ico('folder'), t('result.toSession')));
-  out.push(actions);
   return out;
 }
 

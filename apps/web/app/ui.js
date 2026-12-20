@@ -41,6 +41,8 @@ const P = {
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
   plus: 'M12 5v14 M5 12h14',
   expand: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
+  more: 'M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M19 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+  loader: 'M12 3a9 9 0 1 0 9 9',
 };
 
 /** @param {keyof typeof P | string} name @param {string} [cls] */
@@ -134,8 +136,14 @@ export function signalItem(s, i = 0) {
     h('span', { class: 'meta' }, h('span', null, t(`source.${s.source}`)), params.part ? h('span', null, '· ' + t(`kind.${params.part}`)) : null));
 }
 
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Ease-out cubic: fast start, gentle stop exactly at the target. @param {number} x */
+const easeOut = (x) => 1 - (1 - x) ** 3;
+
 /**
- * Circular indicator. While `running`, a scan line moves inside; set level/score to fill it.
+ * Circular indicator. While running, a scan line moves inside. `set` fills the ring and counts the number up
+ * on the same frame clock and the same curve (550 ms): both start together and stop together on the real value.
+ * It runs once per result (never on resize or re-render); reduced motion shows the final state at once.
  * @returns {{el:HTMLElement, set:(level:string, score:number)=>void}}
  */
 export function meter() {
@@ -150,21 +158,54 @@ export function meter() {
   const value = h('span', { class: 'num' }, '…');
   const label = h('small', null, t('score.label'));
   const el = h('div', { class: 'meter lv', role: 'img', 'aria-label': t('score.label') }, svg, h('div', { class: 'meter-in' }, h('span', { class: 'scanline' }), value, label));
+  let raf = 0;
   return {
     el,
     set(level, score) {
       el.classList.add('done', `lv-${level}`);
       el.style.setProperty('--lvc', `var(--lv-${level})`);
-      requestAnimationFrame(() => el.style.setProperty('--p', String(level === 'unknown' ? 0 : Math.max(4, score))));
-      value.textContent = level === 'unknown' ? '—' : String(score);
       el.setAttribute('aria-label', `${t('score.label')}: ${level === 'unknown' ? '—' : score}/100, ${t(`level.${level}`)}`);
+      cancelAnimationFrame(raf);
+      const target = level === 'unknown' ? 0 : Math.max(0, Math.min(100, Math.round(score)));
+      const paint = (/** @type {number} */ v) => { el.style.setProperty('--p', String(v)); value.textContent = level === 'unknown' ? '—' : String(Math.round(v)); };
+      if (reducedMotion() || target === 0) { paint(target); return; }
+      const DUR = 550;
+      let t0 = 0;
+      const step = (/** @type {number} */ now) => {
+        if (!t0) t0 = now;
+        const k = Math.min(1, (now - t0) / DUR);
+        paint(k === 1 ? target : target * easeOut(k));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      paint(0);
+      raf = requestAnimationFrame(step);
     },
   };
 }
 
-/** Reveal children one by one (respects reduced motion through CSS). @param {HTMLElement} list @param {number} [ms] */
-export function stagger(list, ms = 140) {
-  [...list.children].forEach((c, i) => { /** @type {HTMLElement} */ (c).style.animationDelay = `${i * ms}ms`; });
+/**
+ * Reveal the first few children one after another (`ms` apart, after `delay`); the rest are shown at once,
+ * so nobody waits for an animation to read. Reduced motion is handled by CSS.
+ * @param {HTMLElement} list @param {number} [ms] @param {{max?:number, delay?:number}} [o]
+ */
+export function stagger(list, ms = 50, o = {}) {
+  const max = o.max ?? 5, delay = o.delay ?? 0;
+  [...list.children].forEach((c, i) => {
+    if (i >= max) return;
+    const el = /** @type {HTMLElement} */ (c);
+    el.classList.add('enter');
+    el.style.animationDelay = `${delay + i * ms}ms`;
+  });
+}
+
+/**
+ * Loading state of a button: same size (label kept, invisible), spinner, no repeated clicks.
+ * @param {HTMLButtonElement|null|undefined} btn @param {boolean} on
+ */
+export function setBusy(btn, on) {
+  if (!btn) return;
+  // aria-disabled, not disabled: a disabled button drops keyboard focus to <body>; the caller ignores repeats
+  if (on) { btn.setAttribute('aria-busy', 'true'); btn.setAttribute('aria-disabled', 'true'); } else { btn.removeAttribute('aria-busy'); btn.removeAttribute('aria-disabled'); }
 }
 
 /** Download JSON without any network. @param {string} name @param {any} data */

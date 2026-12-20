@@ -9,6 +9,8 @@ export default {
 
   'nav.home': 'Главная', 'nav.scan': 'Проверка', 'nav.pay': 'Сделка', 'nav.history': 'История', 'nav.alerts': 'Оповещения', 'nav.profile': 'Профиль',
   'nav.main': 'Основные разделы',
+  'nav.more': 'Ещё', 'scan.attach': 'Прикрепить скриншот', 'scan.clear.aria': 'Очистить введённый текст', 'result.state.checking': 'Идёт проверка', 'result.state.error': 'Проверка не выполнена', 'result.state.ready': 'Результат готов', 'result.error.kept': 'Введённый текст сохранён — попробуйте ещё раз.', 'result.meta': 'Детали проверки',
+  'scan.phone.note': 'Проверяются формат номера и база жалоб. Никогда не вводите SMS-код.', 'scan.username.note': 'Введите @имя в Telegram: проверяются вид имени и база жалоб.',
   'top.lang': 'Язык', 'top.theme': 'Тема', 'top.notifications': 'Уведомления', 'top.profile': 'Профиль',
   'skip': 'Перейти к содержимому',
 
@@ -355,7 +357,7 @@ export default {
   'result.time': 'Время проверки',
   'result.recs': 'Рекомендуемые действия',
   'result.subject': 'Проверено',
-  'result.again': 'Проверить ещё',
+  'result.again': 'Новая проверка',
   'result.report': 'Сообщить о мошенничестве',
   'result.toSession': 'Добавить в сессию',
   'result.details': 'Подробнее',

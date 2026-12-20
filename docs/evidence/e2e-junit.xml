@@ -1,168 +1,196 @@
-<testsuites id="" name="" tests="65" failures="0" skipped="0" errors="0" time="538.1263940000001">
-<testsuite name="a11y.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="3" failures="0" skipped="0" time="56.05" errors="0">
-<testcase name="[MVP-027] contrast: text tokens and accent buttons meet WCAG AA in 3 palettes × day/night" classname="a11y.spec.mjs" time="6.466">
+<testsuites id="" name="" tests="78" failures="0" skipped="0" errors="0" time="262.606227">
+<testsuite name="a11y.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="3" failures="0" skipped="0" time="17.206" errors="0">
+<testcase name="[MVP-027] contrast: text tokens and accent buttons meet WCAG AA in 3 palettes × day/night" classname="a11y.spec.mjs" time="1.019">
 </testcase>
-<testcase name="[MVP-027][T37] screen-reader structure: every control has a name, one h1, main landmark, unique ids — uz/ru/en" classname="a11y.spec.mjs" time="44.571">
+<testcase name="[MVP-027][T37] screen-reader structure: every control has a name, one h1, main landmark, unique ids — uz/ru/en" classname="a11y.spec.mjs" time="14.914">
 </testcase>
-<testcase name="[MVP-027][T37] keyboard only: message check from typing to a spoken verdict; focus is always visible" classname="a11y.spec.mjs" time="5.013">
-</testcase>
-</testsuite>
-<testsuite name="admin-ai.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="2" failures="0" skipped="0" time="12.426" errors="0">
-<testcase name="[SCR-14][MVP-023] admin AI page: status, limits, kill switch and rollback" classname="admin-ai.spec.mjs" time="7.027">
-</testcase>
-<testcase name="[MVP-012][T41] admin prompt catalog: reviewer approval, activation, rollback to previous version" classname="admin-ai.spec.mjs" time="5.399">
+<testcase name="[MVP-027][T37] keyboard only: message check from typing to a spoken verdict; focus is always visible" classname="a11y.spec.mjs" time="1.273">
 </testcase>
 </testsuite>
-<testsuite name="ai.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="2" failures="0" skipped="0" time="23.78" errors="0">
-<testcase name="[MVP-008][MVP-014][M04] local result first → consent preview (masked) → AI observations + fused level; cancel sends nothing" classname="ai.spec.mjs" time="8.059">
+<testsuite name="admin-ai.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="2" failures="0" skipped="0" time="4.975" errors="0">
+<testcase name="[SCR-14][MVP-023] admin AI page: status, limits, kill switch and rollback" classname="admin-ai.spec.mjs" time="2.615">
 </testcase>
-<testcase name="[MVP-004] account page: set up MFA with the authenticator key; sign-in then asks for the code" classname="ai.spec.mjs" time="15.721">
-</testcase>
-</testsuite>
-<testsuite name="brand.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="1" failures="0" skipped="0" time="3.77" errors="0">
-<testcase name="[BRAND] logo: favicon, header mark, manifest icons (any + maskable) load in dark and light themes" classname="brand.spec.mjs" time="3.77">
+<testcase name="[MVP-012][T41] admin prompt catalog: reviewer approval, activation, rollback to previous version" classname="admin-ai.spec.mjs" time="2.36">
 </testcase>
 </testsuite>
-<testsuite name="data-mode.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="2" failures="0" skipped="0" time="11.948" errors="0">
-<testcase name="[MVP-003] demo server (control): demo entry points are visible" classname="data-mode.spec.mjs" time="3.446">
+<testsuite name="ai.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="2" failures="0" skipped="0" time="7.627" errors="0">
+<testcase name="[MVP-008][MVP-014][M04] local result first → consent preview (masked) → AI observations + fused level; cancel sends nothing" classname="ai.spec.mjs" time="3.53">
 </testcase>
-<testcase name="[MVP-003][T38] production server: no demo entry, demo route closed, no DEMO tag on a fixture domain" classname="data-mode.spec.mjs" time="8.502">
-</testcase>
-</testsuite>
-<testsuite name="extension.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="4" failures="0" skipped="0" time="32.348" errors="0">
-<testcase name="[EXT-1] clean profile: worker, popup and side panel load; manifest is the built one" classname="extension.spec.mjs" time="2.941">
-</testcase>
-<testcase name="[EXT-2][MVP-040] same text → same QuickScan level in the extension and in the web app" classname="extension.spec.mjs" time="22.73">
-</testcase>
-<testcase name="[EXT-3] page scan is refused without the toolbar-icon grant (activeTab), nothing captured" classname="extension.spec.mjs" time="0.856">
-</testcase>
-<testcase name="[EXT-4] screenshot OCR on the device → confirm → result; OCR can be cancelled" classname="extension.spec.mjs" time="5.821">
+<testcase name="[MVP-004] account page: set up MFA with the authenticator key; sign-in then asks for the code" classname="ai.spec.mjs" time="4.097">
 </testcase>
 </testsuite>
-<testsuite name="extra.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="3" failures="0" skipped="0" time="10.406" errors="0">
-<testcase name="[A30] Simple mode: large text and one plain card instead of scores; details one tap away" classname="extra.spec.mjs" time="4.259">
-</testcase>
-<testcase name="[PARTNERS] B2B page: live widget uses the local API; request needs consent" classname="extra.spec.mjs" time="3.609">
-</testcase>
-<testcase name="[OBJ] owner objection form sends into the moderation queue" classname="extra.spec.mjs" time="2.538">
+<testsuite name="brand.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="1" failures="0" skipped="0" time="1.324" errors="0">
+<testcase name="[BRAND] logo: favicon, header mark, manifest icons (any + maskable) load in dark and light themes" classname="brand.spec.mjs" time="1.324">
 </testcase>
 </testsuite>
-<testsuite name="moderation.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="1" failures="0" skipped="0" time="7.671" errors="0">
-<testcase name="[MVP-022] reporter appeals a rejected report; duplicate is refused with a clear message" classname="moderation.spec.mjs" time="7.671">
+<testsuite name="data-mode.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="2" failures="0" skipped="0" time="5.286" errors="0">
+<testcase name="[MVP-003] demo server (control): demo entry points are visible" classname="data-mode.spec.mjs" time="1.383">
+</testcase>
+<testcase name="[MVP-003][T38] production server: no demo entry, demo route closed, no DEMO tag on a fixture domain" classname="data-mode.spec.mjs" time="3.903">
 </testcase>
 </testsuite>
-<testsuite name="monitoring.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="1" failures="0" skipped="0" time="4.042" errors="0">
-<testcase name="[MVP-028] admin Monitoring: traffic, status codes, p95, AI budget, alerts" classname="monitoring.spec.mjs" time="4.042">
+<testsuite name="extension.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="4" failures="0" skipped="0" time="24.709" errors="0">
+<testcase name="[EXT-1] clean profile: worker, popup and side panel load; manifest is the built one" classname="extension.spec.mjs" time="0.28">
+</testcase>
+<testcase name="[EXT-2][MVP-040] same text → same QuickScan level in the extension and in the web app" classname="extension.spec.mjs" time="20.762">
+</testcase>
+<testcase name="[EXT-3] page scan is refused without the toolbar-icon grant (activeTab), nothing captured" classname="extension.spec.mjs" time="0.626">
+</testcase>
+<testcase name="[EXT-4] screenshot OCR on the device → confirm → result; OCR can be cancelled" classname="extension.spec.mjs" time="3.041">
 </testcase>
 </testsuite>
-<testsuite name="ocr-suite.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="2" failures="0" skipped="0" time="42.756" errors="0">
-<testcase name="[MVP-017][M03] synthetic suite: clear / blurred / dark theme / low contrast / small / rotated / corrupted" classname="ocr-suite.spec.mjs" time="32.909">
+<testsuite name="extra.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="3" failures="0" skipped="0" time="6.369" errors="0">
+<testcase name="[A30] Simple mode: large text and one plain card instead of scores; details one tap away" classname="extra.spec.mjs" time="2.753">
 </testcase>
-<testcase name="[MVP-017][M03] app flow: rotate → read → every number/link confirmed before analysis; corrupted file is refused" classname="ocr-suite.spec.mjs" time="9.847">
+<testcase name="[PARTNERS] B2B page: live widget uses the local API; request needs consent" classname="extra.spec.mjs" time="1.914">
 </testcase>
-</testsuite>
-<testsuite name="pay-operator.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="1" failures="0" skipped="0" time="16.158" errors="0">
-<testcase name="[MVP-037][P32][P33][SCR-14] operator queue: propose → appeal → second admin approves; self-approval refused" classname="pay-operator.spec.mjs" time="16.158">
+<testcase name="[OBJ] owner objection form sends into the moderation queue" classname="extra.spec.mjs" time="1.702">
 </testcase>
 </testsuite>
-<testsuite name="pay.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="2" failures="0" skipped="0" time="49.172" errors="0">
-<testcase name="[MVP-038][P01][P02][P06][P13] two accounts complete a sandbox safe deal in the PWA" classname="pay.spec.mjs" time="34.102">
-</testcase>
-<testcase name="[MVP-038][MVP-035] dispute pauses the deal; the party can object to an operator proposal" classname="pay.spec.mjs" time="15.07">
+<testsuite name="moderation.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="1" failures="0" skipped="0" time="3.818" errors="0">
+<testcase name="[MVP-022] reporter appeals a rejected report; duplicate is refused with a clear message" classname="moderation.spec.mjs" time="3.818">
 </testcase>
 </testsuite>
-<testsuite name="platform.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="18" failures="0" skipped="0" time="139.557" errors="0">
-<testcase name="[PLAT-E01] home: question, lens, five quick checks, floating nav; no errors" classname="platform.spec.mjs" time="3.861">
-</testcase>
-<testcase name="[PLAT-E02] smart input: message → high risk with explained signals; saved masked to history" classname="platform.spec.mjs" time="5.476">
-</testcase>
-<testcase name="[PLAT-E03] link, card, phone and username forms; card UNKNOWN without data, demo card HIGH" classname="platform.spec.mjs" time="7.03">
-</testcase>
-<testcase name="[PLAT-E04] server down: link check still answers from on-device rules and says so" classname="platform.spec.mjs" time="4.205">
-</testcase>
-<testcase name="[PLAT-E05] six visual modes and three languages" classname="platform.spec.mjs" time="29.397">
-</testcase>
-<testcase name="[PLAT-E06] 320px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="6.522">
-</testcase>
-<testcase name="[PLAT-E06] 375px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="6.885">
-</testcase>
-<testcase name="[PLAT-E06] 390px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="4.675">
-</testcase>
-<testcase name="[PLAT-E06] 430px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="5.034">
-</testcase>
-<testcase name="[PLAT-E06] 768px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="5.33">
-</testcase>
-<testcase name="[PLAT-E06] 1024px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="4.999">
-</testcase>
-<testcase name="[PLAT-E06] 1440px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="7.409">
-</testcase>
-<testcase name="[PLAT-E06] 1920px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="5.246">
-</testcase>
-<testcase name="[PLAT-E07] account: sign up → check saved to account → purchase session with intelligence → report → no admin access" classname="platform.spec.mjs" time="16.221">
-</testcase>
-<testcase name="[PLAT-E08] Edge Assist: two buttons, Quick Scan sheet, Escape closes" classname="platform.spec.mjs" time="4.853">
-</testcase>
-<testcase name="[PLAT-E09] demo mode: high-risk scenario runs the real engine and opens the session verdict" classname="platform.spec.mjs" time="4.495">
-</testcase>
-<testcase name="[PLAT-E10] privacy center: privacy mode blurs, history off stops saving, delete clears device" classname="platform.spec.mjs" time="5.596">
-</testcase>
-<testcase name="[MVP-021] session intelligence: changed seller phone and Telegram account are flagged; deleting the session deletes its checks" classname="platform.spec.mjs" time="12.323">
+<testsuite name="monitoring.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="1" failures="0" skipped="0" time="1.678" errors="0">
+<testcase name="[MVP-028] admin Monitoring: traffic, status codes, p95, AI budget, alerts" classname="monitoring.spec.mjs" time="1.678">
 </testcase>
 </testsuite>
-<testsuite name="recovery.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="1" failures="0" skipped="0" time="17.508" errors="0">
-<testcase name="[MVP-024] recovery codes → reset password on another device; AI &quot;never&quot; removes the AI offer" classname="recovery.spec.mjs" time="17.508">
+<testsuite name="ocr-suite.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="2" failures="0" skipped="0" time="17.46" errors="0">
+<testcase name="[MVP-017][M03] synthetic suite: clear / blurred / dark theme / low contrast / small / rotated / corrupted" classname="ocr-suite.spec.mjs" time="13.514">
+</testcase>
+<testcase name="[MVP-017][M03] app flow: rotate → read → every number/link confirmed before analysis; corrupted file is refused" classname="ocr-suite.spec.mjs" time="3.946">
 </testcase>
 </testsuite>
-<testsuite name="tools.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="3" failures="0" skipped="0" time="19.535" errors="0">
-<testcase name="[RECEIPT][P06] receipt checker names contradictions and never says genuine" classname="tools.spec.mjs" time="6.563">
-</testcase>
-<testcase name="[APK][MVP-016][T10] APK inspector flags an SMS/accessibility trojan locally; QR path is graceful" classname="tools.spec.mjs" time="5.404">
-</testcase>
-<testcase name="[SOS] offline wizard: timer runs, evidence JSON keeps only the masked card" classname="tools.spec.mjs" time="7.568">
+<testsuite name="pay-operator.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="1" failures="0" skipped="0" time="5.909" errors="0">
+<testcase name="[MVP-037][P32][P33][SCR-14] operator queue: propose → appeal → second admin approves; self-approval refused" classname="pay-operator.spec.mjs" time="5.909">
 </testcase>
 </testsuite>
-<testsuite name="web.spec.mjs" timestamp="2026-12-20T09:08:51.452Z" hostname="" tests="19" failures="0" skipped="0" time="61.646" errors="0">
-<testcase name="[M04.01][T01] seller message → risk card, original quote, ask for link" classname="web.spec.mjs" time="2.465">
+<testsuite name="pay.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="2" failures="0" skipped="0" time="15.226" errors="0">
+<testcase name="[MVP-038][P01][P02][P06][P13] two accounts complete a sandbox safe deal in the PWA" classname="pay.spec.mjs" time="9.977">
 </testcase>
-<testcase name="[M04.04][T04] negation/question texts → no risk verdict" classname="web.spec.mjs" time="2.755">
+<testcase name="[MVP-038][MVP-035] dispute pauses the deal; the party can object to an operator proposal" classname="pay.spec.mjs" time="5.249">
 </testcase>
-<testcase name="[M05.01][T12] URL is compared locally: host only, nothing opened, no query sent" classname="web.spec.mjs" time="2.625">
+</testsuite>
+<testsuite name="platform.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="18" failures="0" skipped="0" time="69.687" errors="0">
+<testcase name="[PLAT-E01] home: question, lens, five quick checks, floating nav; no errors" classname="platform.spec.mjs" time="1.571">
 </testcase>
-<testcase name="OSINT opens from a text verdict with the payment domain prefilled" classname="web.spec.mjs" time="3.112">
+<testcase name="[PLAT-E02] smart input: message → high risk with explained signals; saved masked to history" classname="platform.spec.mjs" time="2.589">
 </testcase>
-<testcase name="[M06.06][T15] history is opt-in and stores time + type only" classname="web.spec.mjs" time="3.12">
+<testcase name="[PLAT-E03] link, card, phone and username forms; card UNKNOWN without data, demo card HIGH" classname="platform.spec.mjs" time="3.065">
 </testcase>
-<testcase name="[M03.01][T10] OCR on a synthetic image: raw + editable text, flagged number must be confirmed" classname="web.spec.mjs" time="6.119">
+<testcase name="[PLAT-E04] server down: link check still answers from on-device rules and says so" classname="platform.spec.mjs" time="1.718">
+</testcase>
+<testcase name="[PLAT-E05] six visual modes and three languages" classname="platform.spec.mjs" time="15.155">
+</testcase>
+<testcase name="[PLAT-E06] 320px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="2.868">
+</testcase>
+<testcase name="[PLAT-E06] 375px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="3.706">
+</testcase>
+<testcase name="[PLAT-E06] 390px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="2.841">
+</testcase>
+<testcase name="[PLAT-E06] 430px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="2.918">
+</testcase>
+<testcase name="[PLAT-E06] 768px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="2.944">
+</testcase>
+<testcase name="[PLAT-E06] 1024px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="2.915">
+</testcase>
+<testcase name="[PLAT-E06] 1440px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="4.374">
+</testcase>
+<testcase name="[PLAT-E06] 1920px: no horizontal overflow on home, scan result, history and profile" classname="platform.spec.mjs" time="2.925">
+</testcase>
+<testcase name="[PLAT-E07] account: sign up → check saved to account → purchase session with intelligence → report → no admin access" classname="platform.spec.mjs" time="7.121">
+</testcase>
+<testcase name="[PLAT-E08] Edge Assist: two buttons, Quick Scan sheet, Escape closes" classname="platform.spec.mjs" time="2.606">
+</testcase>
+<testcase name="[PLAT-E09] demo mode: high-risk scenario runs the real engine and opens the session verdict" classname="platform.spec.mjs" time="2.137">
+</testcase>
+<testcase name="[PLAT-E10] privacy center: privacy mode blurs, history off stops saving, delete clears device" classname="platform.spec.mjs" time="2.798">
+</testcase>
+<testcase name="[MVP-021] session intelligence: changed seller phone and Telegram account are flagged; deleting the session deletes its checks" classname="platform.spec.mjs" time="5.436">
+</testcase>
+</testsuite>
+<testsuite name="recovery.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="1" failures="0" skipped="0" time="8.737" errors="0">
+<testcase name="[MVP-024] recovery codes → reset password on another device; AI &quot;never&quot; removes the AI offer" classname="recovery.spec.mjs" time="8.737">
+</testcase>
+</testsuite>
+<testsuite name="tools.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="3" failures="0" skipped="0" time="10.242" errors="0">
+<testcase name="[RECEIPT][P06] receipt checker names contradictions and never says genuine" classname="tools.spec.mjs" time="3.064">
+</testcase>
+<testcase name="[APK][MVP-016][T10] APK inspector flags an SMS/accessibility trojan locally; QR path is graceful" classname="tools.spec.mjs" time="2.735">
+</testcase>
+<testcase name="[SOS] offline wizard: timer runs, evidence JSON keeps only the masked card" classname="tools.spec.mjs" time="4.443">
+</testcase>
+</testsuite>
+<testsuite name="ui.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="13" failures="0" skipped="0" time="26.655" errors="0">
+<testcase name="[UI-2.01] desktop: logo left, sections centre, tools right; active item has background and a line" classname="ui.spec.mjs" time="1.568">
+</testcase>
+<testcase name="[UI-2.02] phone: bottom bar with icon + label; «More» keeps every secondary section; Escape returns focus" classname="ui.spec.mjs" time="2.226">
+</testcase>
+<testcase name="[UI-2.03] scan card: name + guidance on top, attach left, Check right; on a phone Check is full width" classname="ui.spec.mjs" time="1.622">
+</testcase>
+<testcase name="[UI-2.04] empty submit, keyboard Clear, error keeps the text, retry works" classname="ui.spec.mjs" time="2.502">
+</testcase>
+<testcase name="[UI-2.05] slow network: Check keeps its size, shows loading, blocks repeats (one request)" classname="ui.spec.mjs" time="2.393">
+</testcase>
+<testcase name="[UI-2.06] result: summary + recommendation left, evidence right (desktop); summary → recommendation → evidence (phone); New check" classname="ui.spec.mjs" time="2.088">
+</testcase>
+<testcase name="[UI-2.07] indicator: ring and number start together and stop together on the real value" classname="ui.spec.mjs" time="2.868">
+</testcase>
+<testcase name="[UI-2.08] reduced motion: final value at once, no movement" classname="ui.spec.mjs" time="2.004">
+</testcase>
+<testcase name="[UI-2.09] attach a screenshot from the smart card: switches to Screenshot with the preview" classname="ui.spec.mjs" time="1.644">
+</testcase>
+<testcase name="[UI-2.10] 360px: no horizontal scroll, Check visible above the bar, title not cut" classname="ui.spec.mjs" time="1.85">
+</testcase>
+<testcase name="[UI-2.10] 390px: no horizontal scroll, Check visible above the bar, title not cut" classname="ui.spec.mjs" time="1.943">
+</testcase>
+<testcase name="[UI-2.10] 768px: no horizontal scroll, Check visible above the bar, title not cut" classname="ui.spec.mjs" time="2">
+</testcase>
+<testcase name="[UI-2.10] 1440px: no horizontal scroll, Check visible above the bar, title not cut" classname="ui.spec.mjs" time="1.947">
+</testcase>
+</testsuite>
+<testsuite name="web.spec.mjs" timestamp="2026-12-20T13:56:55.847Z" hostname="" tests="19" failures="0" skipped="0" time="29.21" errors="0">
+<testcase name="[M04.01][T01] seller message → risk card, original quote, ask for link" classname="web.spec.mjs" time="1.201">
+</testcase>
+<testcase name="[M04.04][T04] negation/question texts → no risk verdict" classname="web.spec.mjs" time="1.687">
+</testcase>
+<testcase name="[M05.01][T12] URL is compared locally: host only, nothing opened, no query sent" classname="web.spec.mjs" time="1.243">
+</testcase>
+<testcase name="OSINT opens from a text verdict with the payment domain prefilled" classname="web.spec.mjs" time="1.352">
+</testcase>
+<testcase name="[M06.06][T15] history is opt-in and stores time + type only" classname="web.spec.mjs" time="1.372">
+</testcase>
+<testcase name="[M03.01][T10] OCR on a synthetic image: raw + editable text, flagged number must be confirmed" classname="web.spec.mjs" time="2.637">
 <properties>
 <property name="slow" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="[M03.02][T11] non-image file → reason shown, nothing analysed" classname="web.spec.mjs" time="1.812">
+<testcase name="[M03.02][T11] non-image file → reason shown, nothing analysed" classname="web.spec.mjs" time="0.607">
 </testcase>
-<testcase name="[M09.02][T20][T21] path 1: admin ≠ owner waits; owner + window → exactly one release" classname="web.spec.mjs" time="6.402">
+<testcase name="[M09.02][T20][T21] path 1: admin ≠ owner waits; owner + window → exactly one release" classname="web.spec.mjs" time="3.159">
 </testcase>
-<testcase name="[M09.09][T26] path 2: no transfer by deadline → exactly one refund" classname="web.spec.mjs" time="5.761">
+<testcase name="[M09.09][T26] path 2: no transfer by deadline → exactly one refund" classname="web.spec.mjs" time="2.898">
 </testcase>
-<testcase name="[M10.06][T31] path 3: dispute before payout → release 0, refund 0" classname="web.spec.mjs" time="5.045">
+<testcase name="[M10.06][T31] path 3: dispute before payout → release 0, refund 0" classname="web.spec.mjs" time="2.765">
 </testcase>
-<testcase name="[M14.05][T14] API down → deal page shows failure, never success" classname="web.spec.mjs" time="1.6">
+<testcase name="[M14.05][T14] API down → deal page shows failure, never success" classname="web.spec.mjs" time="0.67">
 </testcase>
-<testcase name="[M06.07][T16] no real payment fields anywhere; demo marks visible" classname="web.spec.mjs" time="2.427">
+<testcase name="[M06.07][T16] no real payment fields anywhere; demo marks visible" classname="web.spec.mjs" time="1.283">
 </testcase>
-<testcase name="[M12.01][T35] layout 360px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="2.953">
+<testcase name="[M12.01][T35] layout 360px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="1.215">
 </testcase>
-<testcase name="[M12.01][T35] layout 390px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="2.276">
+<testcase name="[M12.01][T35] layout 390px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="1.193">
 </testcase>
-<testcase name="[M12.01][T35] layout 400px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="2.117">
+<testcase name="[M12.01][T35] layout 400px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="1.059">
 </testcase>
-<testcase name="[M12.01][T35] layout 1366px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="2.642">
+<testcase name="[M12.01][T35] layout 1366px: no horizontal overflow on check, result and deal" classname="web.spec.mjs" time="1.295">
 </testcase>
-<testcase name="[M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus return" classname="web.spec.mjs" time="1.608">
+<testcase name="[M12.02][T35] keyboard: skip link, tab order reaches panel, Escape/focus return" classname="web.spec.mjs" time="0.681">
 </testcase>
-<testcase name="[M12.03][T35] dark theme renders and 200% zoom keeps content reachable" classname="web.spec.mjs" time="2.451">
+<testcase name="[M12.03][T35] dark theme renders and 200% zoom keeps content reachable" classname="web.spec.mjs" time="1.126">
 </testcase>
-<testcase name="[ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in" classname="web.spec.mjs" time="4.356">
+<testcase name="[ACC][T40] sign up → check saved to the account (time + type only) → sign out → sign in" classname="web.spec.mjs" time="1.767">
 </testcase>
 </testsuite>
 </testsuites>

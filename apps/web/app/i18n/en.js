@@ -9,6 +9,8 @@ export default {
 
   'nav.home': 'Home', 'nav.scan': 'Scan', 'nav.pay': 'Deal', 'nav.history': 'History', 'nav.alerts': 'Alerts', 'nav.profile': 'Profile',
   'nav.main': 'Main sections',
+  'nav.more': 'More', 'scan.attach': 'Attach screenshot', 'scan.clear.aria': 'Clear the entered text', 'result.state.checking': 'Checking', 'result.state.error': 'Check failed', 'result.state.ready': 'Result ready', 'result.error.kept': 'Your input is kept — try again.', 'result.meta': 'Check details',
+  'scan.phone.note': 'The number format and the report database are checked. Never enter an SMS code.', 'scan.username.note': 'Enter the Telegram @name: its shape and the report database are checked.',
   'top.lang': 'Language', 'top.theme': 'Theme', 'top.notifications': 'Notifications', 'top.profile': 'Profile',
   'skip': 'Skip to content',
 
@@ -355,7 +357,7 @@ export default {
   'result.time': 'Checked at',
   'result.recs': 'What to do next',
   'result.subject': 'Checked',
-  'result.again': 'Check another',
+  'result.again': 'New check',
   'result.report': 'Report fraud',
   'result.toSession': 'Add to session',
   'result.details': 'Details',

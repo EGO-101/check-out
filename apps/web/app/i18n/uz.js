@@ -9,6 +9,8 @@ export default {
 
   'nav.home': 'Asosiy', 'nav.scan': 'Tekshirish', 'nav.pay': 'Bitim', 'nav.history': 'Tarix', 'nav.alerts': 'Ogohlantirish', 'nav.profile': 'Profil',
   'nav.main': 'Asosiy bo‘limlar',
+  'nav.more': 'Ko‘proq', 'scan.attach': 'Skrinshot biriktirish', 'scan.clear.aria': 'Kiritilgan matnni tozalash', 'result.state.checking': 'Tekshirilmoqda', 'result.state.error': 'Tekshiruv bajarilmadi', 'result.state.ready': 'Natija tayyor', 'result.error.kept': 'Kiritilgan matn saqlab qolindi — qayta urinib ko‘ring.', 'result.meta': 'Tekshiruv tafsilotlari',
+  'scan.phone.note': 'Raqam formati va shikoyatlar bazasi tekshiriladi. SMS kodni hech qachon kiritmang.', 'scan.username.note': 'Telegram @nomini kiriting: nom tuzilishi va shikoyatlar bazasi tekshiriladi.',
   'top.lang': 'Til', 'top.theme': 'Mavzu', 'top.notifications': 'Bildirishnomalar', 'top.profile': 'Profil',
   'skip': 'Asosiy qismga o‘tish',
 
@@ -355,7 +357,7 @@ export default {
   'result.time': 'Tekshirilgan vaqt',
   'result.recs': 'Tavsiya etilgan harakatlar',
   'result.subject': 'Tekshirilgan',
-  'result.again': 'Yana tekshirish',
+  'result.again': 'Yangi tekshiruv',
   'result.report': 'Shikoyat yuborish',
   'result.toSession': 'Sessiyaga qo‘shish',
   'result.details': 'Batafsil',

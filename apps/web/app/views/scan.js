@@ -4,7 +4,7 @@ import * as api from '../api.js';
 import * as store from '../store.js';
 import { detect } from '../runner.js';
 import { t } from '../i18n/index.js';
-import { h, ico, sheet, KIND_ICON } from '../ui.js';
+import { h, ico, sheet, setBusy, reducedMotion, KIND_ICON } from '../ui.js';
 import { renderReveal } from './result.js';
 import { validateFile, decodeImage, OcrRunner, flagTokens } from '../../../../packages/ocr/ocr.js';
 import { assess, prepareCanvas } from '../../../../packages/ocr/preprocess.js';
@@ -17,7 +17,29 @@ const KINDS = ['message', 'link', 'card', 'phone', 'username', 'screenshot', 'se
 /** Small field helper. @param {string} id @param {string} label @param {HTMLElement} control @param {string} [hint] */
 function field(id, label, control, hint) {
   control.id = id;
-  return h('div', { class: 'field' }, h('label', { for: id }, label), control, hint ? h('p', { class: 'hint', id: `${id}-hint` }, hint) : null);
+  if (hint) control.setAttribute('aria-describedby', `${id}-hint`);
+  return h('div', { class: 'field' }, h('label', { for: id }, label), hint ? h('p', { class: 'hint', id: `${id}-hint` }, hint) : null, control);
+}
+
+/**
+ * Field with an inline secondary action: «Clear» sits inside the input, has a clear name and takes keyboard focus.
+ * @param {HTMLInputElement|HTMLTextAreaElement} control
+ */
+function withClear(control) {
+  const btn = /** @type {HTMLButtonElement} */ (h('button', { class: 'input-clear', type: 'button', 'aria-label': t('scan.clear.aria'), title: t('scan.clear'), hidden: true,
+    onclick: () => { control.value = ''; control.dispatchEvent(new Event('input', { bubbles: true })); control.focus(); } }, ico('x')));
+  const sync = () => { btn.hidden = !control.value || control.readOnly; };
+  control.addEventListener('input', sync);
+  sync();
+  return h('div', { class: 'input-wrap' }, control, btn);
+}
+
+/**
+ * Card head: the field name and one line of guidance; the label stays a real <label for>.
+ * @param {string} id @param {string} label @param {string} hint
+ */
+function cardHead(id, label, hint) {
+  return h('div', { class: 'scan-card-head' }, h('h2', null, h('label', { for: id }, label)), hint ? h('p', { id: `${id}-hint` }, hint) : null);
 }
 
 /** Session picker: the active purchase session (if any) is preselected. */
@@ -33,10 +55,13 @@ async function sessionPicker() {
 }
 
 /**
+ * The form stays in place while the check runs and after the result: the Check button shows a spinner without
+ * changing size, repeated submits are ignored, and after an error the entered text is still there.
  * @param {string} [initialKind]
  */
 export async function renderScan(initialKind = '') {
   let kind = KINDS.includes(initialKind) ? initialKind : '';
+  let busy = false;
   const picker = await sessionPicker();
   const view = h('section', { class: 'view', 'aria-labelledby': 'scan-h' });
   const formBox = h('div', { class: 'stack' });
@@ -45,41 +70,76 @@ export async function renderScan(initialKind = '') {
 
   function drawKinds() {
     kindsBar.replaceChildren(
-      h('button', { type: 'button', 'aria-pressed': String(!kind), onclick: () => { kind = ''; drawKinds(); drawForm(); } }, ico('sparkle'), t('scan.smart')),
-      ...KINDS.map((k) => h('button', { type: 'button', 'aria-pressed': String(kind === k), onclick: () => { kind = k; drawKinds(); drawForm(); } }, ico(/** @type {any} */ (KIND_ICON)[k]), t(`kind.${k}`))));
+      h('button', { type: 'button', 'aria-pressed': String(!kind), onclick: () => pick('') }, ico('sparkle'), t('scan.smart')),
+      ...KINDS.map((k) => h('button', { type: 'button', 'aria-pressed': String(kind === k), onclick: () => pick(k) }, ico(/** @type {any} */ (KIND_ICON)[k]), t(`kind.${k}`))));
+  }
+  /** @param {string} k */
+  function pick(k) { if (busy) return; kind = k; resultBox.replaceChildren(); drawKinds(); drawForm(); }
+
+  /** Everything the user could change is frozen during the check (not removed, so nothing jumps). @param {boolean} on */
+  function lock(on) {
+    for (const el of formBox.querySelectorAll('input:not([type="file"]):not([type="checkbox"]), textarea')) /** @type {HTMLInputElement} */ (el).readOnly = on;
+    for (const el of [...formBox.querySelectorAll('button:not([type="submit"]), select, input[type="checkbox"]'), ...kindsBar.querySelectorAll('button')]) {
+      if (/** @type {HTMLElement} */ (el).dataset.busyKeep) continue;
+      /** @type {HTMLButtonElement} */ (el).disabled = on;
+    }
+    for (const el of formBox.querySelectorAll('.input-clear')) /** @type {HTMLButtonElement} */ (el).hidden = on || !(/** @type {HTMLInputElement} */ (el.previousElementSibling)?.value);
   }
 
-  /** @param {string} k @param {any} input @param {{rawText?:string, prefill?:any}} [x] */
-  function start(k, input, x = {}) {
-    formBox.hidden = true;
-    kindsBar.hidden = true;
-    resultBox.replaceChildren(renderReveal({ kind: k, input, rawText: x.rawText, prefill: x.prefill, sessionId: picker.value(), onAgain: () => { resultBox.replaceChildren(); formBox.hidden = false; kindsBar.hidden = false; drawForm(); } }));
-    resultBox.querySelector('.reveal')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  /**
+   * @param {string} k @param {any} input @param {{rawText?:string, prefill?:any}} x
+   * @param {HTMLButtonElement|null} btn @param {() => void} retry
+   */
+  function start(k, input, x, btn, retry) {
+    if (busy) return;
+    busy = true;
+    setBusy(btn, true);
+    lock(true);
+    const reveal = renderReveal({
+      kind: k, input, rawText: x.rawText, prefill: x.prefill, sessionId: picker.value(),
+      onAgain: () => { if (busy) return; resultBox.replaceChildren(); drawForm(); view.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); },
+      onRetry: () => { if (!busy) retry(); },
+      onDone: () => { busy = false; setBusy(btn, false); lock(false); },
+    });
+    resultBox.replaceChildren(reveal);
+    reveal.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
-  function drawForm() {
+  /** @param {File} [file] a screenshot attached from another form */
+  function drawForm(file) {
     const err = h('p', { class: 'field-error', role: 'alert' });
-    const submit = (/** @type {string} */ label = t('scan.run')) => h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, ico('scan'), label);
-    /** @type {HTMLElement} */ let form;
+    const runBtn = () => /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary act-run', type: 'submit' }, ico('scan'), t('scan.run')));
+    const attach = () => {
+      const fileIn = /** @type {HTMLInputElement} */ (h('input', { type: 'file', id: 'attach-file', accept: 'image/png,image/jpeg,image/webp', class: 'sr-only', tabindex: '-1' }));
+      fileIn.addEventListener('change', () => { const f = fileIn.files?.[0]; if (f) { kind = 'screenshot'; drawKinds(); drawForm(f); } });
+      return [h('label', { for: 'attach-file', class: 'sr-only' }, t('scan.shot.pick')), fileIn, h('button', { class: 'btn act-attach', type: 'button', onclick: () => fileIn.click() }, ico('image'), t('scan.attach'))];
+    };
+    /** @param {HTMLElement[]} left @param {HTMLButtonElement} run */
+    const actions = (left, run) => h('div', { class: 'form-actions' }, ...left, run);
+    /** @type {HTMLFormElement} */ let form;
     const fail = (/** @type {HTMLElement} */ input, /** @type {string} */ msg) => { input.setAttribute('aria-invalid', 'true'); err.textContent = msg; input.focus(); };
 
     if (!kind) {
-      const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', placeholder: t('scan.smart.ph'), rows: '4', 'aria-describedby': 'smart-detect' }));
+      const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', id: 'smart', placeholder: t('scan.smart.ph'), rows: '4', 'aria-describedby': 'smart-hint smart-detect' }));
       const det = h('p', { class: 'detect', id: 'smart-detect', 'aria-live': 'polite' }, t('scan.detect.none'));
       ta.addEventListener('input', () => { const d = detect(ta.value); det.textContent = d ? t('scan.detected', { kind: t(`kind.${d}`) }) : t('scan.detect.none'); ta.removeAttribute('aria-invalid'); err.textContent = ''; });
-      form = h('form', { class: 'glass card stack', novalidate: true }, field('smart', t('scan.smart'), ta), det, err, submit());
+      const run = runBtn();
+      form = /** @type {HTMLFormElement} */ (h('form', { class: 'glass card stack scan-card', novalidate: true }, cardHead('smart', t('scan.smart'), t('home.scanner.hint')), withClear(ta), det, err, actions(attach(), run)));
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (busy) return;
         const d = detect(ta.value);
         if (!d) return fail(ta, t('scan.detect.none'));
-        start(d, d === 'message' ? ta.value : ta.value.trim(), { rawText: ta.value, prefill: d === 'message' ? undefined : { targetKind: d === 'link' ? 'domain' : d, value: ta.value.trim() } });
+        start(d, d === 'message' ? ta.value : ta.value.trim(), { rawText: ta.value, prefill: d === 'message' ? undefined : { targetKind: d === 'link' ? 'domain' : d, value: ta.value.trim() } }, run, () => form.requestSubmit());
       });
     } else if (kind === 'message') {
-      const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', placeholder: t('scan.message.ph'), rows: '7', maxlength: '10000', 'aria-describedby': 'msg-hint' }));
-      form = h('form', { class: 'glass card stack', novalidate: true }, field('msg', t('scan.message.label'), ta, t('scan.message.note')), err, submit());
-      form.addEventListener('submit', (e) => { e.preventDefault(); if (ta.value.trim().length < 3) return fail(ta, t('common.required')); start('message', ta.value, { rawText: ta.value }); });
+      const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', id: 'msg', placeholder: t('scan.message.ph'), rows: '7', maxlength: '10000', 'aria-describedby': 'msg-hint' }));
+      ta.addEventListener('input', () => { ta.removeAttribute('aria-invalid'); err.textContent = ''; });
+      const run = runBtn();
+      form = /** @type {HTMLFormElement} */ (h('form', { class: 'glass card stack scan-card', novalidate: true }, cardHead('msg', t('scan.message.label'), t('scan.message.note')), withClear(ta), err, actions(attach(), run)));
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (busy) return; if (ta.value.trim().length < 3) return fail(ta, t('common.required')); start('message', ta.value, { rawText: ta.value }, run, () => form.requestSubmit()); });
     } else if (kind === 'screenshot') {
-      form = screenshotForm((text) => start('screenshot', text, { rawText: text }));
+      form = /** @type {any} */ (screenshotForm((text, btn, retry) => start('screenshot', text, { rawText: text }, btn, retry), file)); // a card, not a <form>
     } else if (kind === 'seller') {
       const f = {
         name: /** @type {HTMLInputElement} */ (h('input', { class: 'input', autocomplete: 'off', maxlength: '60' })),
@@ -89,35 +149,42 @@ export async function renderScan(initialKind = '') {
         card: /** @type {HTMLInputElement} */ (h('input', { class: 'input pii', autocomplete: 'off', inputmode: 'numeric', placeholder: t('scan.card.ph') })),
         note: /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', rows: '3', maxlength: '2000' })),
       };
-      form = h('form', { class: 'glass card stack', novalidate: true }, h('p', { class: 'muted small' }, t('scan.seller.hint')),
+      for (const el of Object.values(f)) el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); err.textContent = ''; });
+      const run = runBtn();
+      form = /** @type {HTMLFormElement} */ (h('form', { class: 'glass card stack scan-card', novalidate: true },
+        h('div', { class: 'scan-card-head' }, h('h2', null, t('kind.seller')), h('p', null, t('scan.seller.hint'))),
         field('s-name', t('scan.seller.name'), f.name), field('s-user', t('scan.seller.username'), f.username), field('s-phone', t('scan.seller.phone'), f.phone),
-        field('s-link', t('scan.seller.link'), f.link), field('s-card', t('scan.seller.card'), f.card, t('scan.card.note')), field('s-note', t('scan.seller.note'), f.note, t('scan.message.note')), err, submit());
+        field('s-link', t('scan.seller.link'), f.link), field('s-card', t('scan.seller.card'), f.card, t('scan.card.note')), field('s-note', t('scan.seller.note'), f.note, t('scan.message.note')), err, actions([], run)));
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (busy) return;
         const v = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value.trim()]));
         if (!v.username && !v.phone && !v.link && !v.card && !v.note) return fail(f.username, t('scan.seller.hint'));
-        start('seller', v);
+        start('seller', v, {}, run, () => form.requestSubmit());
       });
     } else {
       const spec = {
         link: { type: 'url', mode: 'url', ph: t('scan.link.ph'), note: t('scan.link.note'), label: t('scan.link.label') },
         card: { type: 'text', mode: 'numeric', ph: t('scan.card.ph'), note: t('scan.card.note'), label: t('scan.card.label') },
-        phone: { type: 'tel', mode: 'tel', ph: t('scan.phone.ph'), note: '', label: t('scan.phone.label') },
-        username: { type: 'text', mode: 'text', ph: t('scan.username.ph'), note: '', label: t('scan.username.label') },
+        phone: { type: 'tel', mode: 'tel', ph: t('scan.phone.ph'), note: t('scan.phone.note'), label: t('scan.phone.label') },
+        username: { type: 'text', mode: 'text', ph: t('scan.username.ph'), note: t('scan.username.note'), label: t('scan.username.label') },
       }[kind];
-      const input = /** @type {HTMLInputElement} */ (h('input', { class: `input${kind === 'card' ? ' pii num' : ''}`, type: spec.type, inputmode: spec.mode, placeholder: spec.ph, autocomplete: 'off', spellcheck: 'false', maxlength: kind === 'link' ? '2048' : '64' }));
+      const id = `in-${kind}`;
+      const input = /** @type {HTMLInputElement} */ (h('input', { class: `input${kind === 'card' ? ' pii num' : ''}`, id, type: spec.type, inputmode: spec.mode, placeholder: spec.ph, autocomplete: 'off', spellcheck: 'false', maxlength: kind === 'link' ? '2048' : '64', 'aria-describedby': `${id}-hint` }));
       if (kind === 'card') input.addEventListener('input', () => { const d = input.value.replace(/\D/g, '').slice(0, 19); input.value = d.replace(/(\d{4})(?=\d)/g, '$1 '); });
       input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); err.textContent = ''; });
-      form = h('form', { class: 'glass card stack', novalidate: true }, field(`in-${kind}`, spec.label, input, spec.note || undefined), err, submit());
+      const run = runBtn();
+      form = /** @type {HTMLFormElement} */ (h('form', { class: 'glass card stack scan-card', novalidate: true }, cardHead(id, spec.label, spec.note), withClear(input), err, actions([], run)));
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (busy) return;
         const v = input.value.trim();
         if (!v) return fail(input, t('common.required'));
-        start(kind, v, { prefill: { targetKind: kind === 'link' ? 'domain' : kind, value: v } });
+        start(kind, v, { prefill: { targetKind: kind === 'link' ? 'domain' : kind, value: v } }, run, () => form.requestSubmit());
       });
     }
     formBox.replaceChildren(form, picker.el || '');
-    /** @type {HTMLElement|null} */ (form.querySelector('input, textarea'))?.focus({ preventScroll: true });
+    /** @type {HTMLElement|null} */ (form.querySelector('input:not([type="file"]), textarea'))?.focus({ preventScroll: true });
   }
 
   drawKinds();
@@ -128,13 +195,14 @@ export async function renderScan(initialKind = '') {
 
 /**
  * Screenshot: validate → decode → local OCR → user confirms/edits the text → analysis.
- * @param {(text:string) => void} onConfirm
+ * @param {(text:string, btn:HTMLButtonElement, retry:() => void) => void} onConfirm
+ * @param {File} [initial] a file attached from the smart/message card
  */
-function screenshotForm(onConfirm) {
+function screenshotForm(onConfirm, initial) {
   const file = /** @type {HTMLInputElement} */ (h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', class: 'sr-only', id: 'shot-file' }));
   const status = h('div', { class: 'stack', 'aria-live': 'polite' });
-  const drop = h('label', { class: 'dropzone', for: 'shot-file' }, ico('image'), h('strong', null, t('scan.shot.pick')), h('span', { class: 'small muted' }, t('scan.shot.hint')));
-  const box = h('div', { class: 'glass card stack' }, file, drop, status);
+  const drop = h('label', { class: 'dropzone', for: 'shot-file' }, ico('image'), h('strong', null, t('scan.shot.pick')));
+  const box = h('div', { class: 'glass card stack scan-card' }, h('div', { class: 'scan-card-head' }, h('h2', null, t('kind.screenshot')), h('p', null, t('scan.shot.hint'))), file, drop, status);
   const handle = async (/** @type {File} */ f) => {
     status.replaceChildren();
     const v = await validateFile(f);
@@ -183,7 +251,7 @@ function screenshotForm(onConfirm) {
       count.textContent = t('scan.shot.elements', { links: c.filter((x) => x.kind === 'web' || x.kind.startsWith('telegram')).length, phones: (ta.value.match(/\+\d[\d\s()-]{8,17}\d/g) || []).length, cards: findCards(ta.value).length, names: c.filter((x) => x.kind === 'handle').length });
     };
     const flagsBox = h('fieldset', { class: 'stack', id: 'shot-flags' });
-    const use = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => { if (ta.value.trim().length >= 3) onConfirm(ta.value); else ta.setAttribute('aria-invalid', 'true'); } }, ico('check'), t('scan.shot.use')));
+    const use = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => { if (ta.value.trim().length >= 3) onConfirm(ta.value, use, () => use.click()); else ta.setAttribute('aria-invalid', 'true'); } }, ico('check'), t('scan.shot.use')));
     const drawFlags = () => {
       const flags = flagTokens(ta.value, words.filter((w) => ta.value.includes(w.text)));
       const boxes = flags.map((f) => /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox' })));
@@ -202,14 +270,15 @@ function screenshotForm(onConfirm) {
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) handle(f); });
+  if (initial) handle(initial);
   return box;
 }
 
 /** Edge Assist → Quick Scan: compact smart input + result in a glass bottom sheet. */
 export function quickScan() {
   const box = h('div', { class: 'stack' });
-  const draw = () => {
-    const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', rows: '3', placeholder: t('scan.smart.ph'), id: 'quick-in' }));
+  const draw = (/** @type {string} */ keep = '') => {
+    const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'input', rows: '3', placeholder: t('scan.smart.ph'), id: 'quick-in' }, keep));
     const det = h('p', { class: 'detect', 'aria-live': 'polite' });
     ta.addEventListener('input', () => { const d = detect(ta.value); det.textContent = d ? t('scan.detected', { kind: t(`kind.${d}`) }) : ''; });
     const form = h('form', { class: 'stack' }, h('label', { for: 'quick-in', class: 'field-label' }, t('scan.smart')), ta, det, h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, ico('scan'), t('scan.run')));
@@ -217,7 +286,8 @@ export function quickScan() {
       e.preventDefault();
       const d = detect(ta.value);
       if (!d) { det.textContent = t('scan.detect.none'); ta.focus(); return; }
-      box.replaceChildren(renderReveal({ kind: d, input: d === 'message' ? ta.value : ta.value.trim(), rawText: ta.value, compact: true, onAgain: draw }));
+      const text = ta.value;
+      box.replaceChildren(renderReveal({ kind: d, input: d === 'message' ? text : text.trim(), rawText: text, compact: true, onAgain: () => draw(), onRetry: () => draw(text) }));
     });
     box.replaceChildren(form);
   };

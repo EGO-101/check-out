@@ -97,10 +97,16 @@ test('[MVP-027][T37] keyboard only: message check from typing to a spoken verdic
   const ta = page.getByLabel('Sotuvchi xabari');
   await ta.focus();
   await page.keyboard.type('Hozir 100% oldindan to‘lang, kartaga tashlang, 5 daqiqa qoldi');
-  await page.keyboard.press('Tab');
-  const focused = await page.evaluate(() => { const e = /** @type {HTMLElement} */ (document.activeElement); const s = getComputedStyle(e); return { tag: e.tagName, text: e.innerText, outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0, shadow: s.boxShadow !== 'none' }; });
-  expect(focused.tag).toBe('BUTTON');
-  expect(focused.outline || focused.shadow, 'focus ring visible').toBe(true);
+  // UI-2 order: field → Clear (inside the field) → Attach screenshot → Check; every stop shows a focus ring
+  const seen = [];
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => { const e = /** @type {HTMLElement} */ (document.activeElement); const s = getComputedStyle(e); return { tag: e.tagName, name: e.getAttribute('aria-label') || e.innerText.trim(), outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0, shadow: s.boxShadow !== 'none' }; });
+    expect(focused.tag).toBe('BUTTON');
+    expect(focused.outline || focused.shadow, `focus ring visible on ${focused.name}`).toBe(true);
+    seen.push(focused.name);
+  }
+  expect(seen).toEqual(['Kiritilgan matnni tozalash', 'Skrinshot biriktirish', 'Tekshirish']);
   await page.keyboard.press('Enter');
   await expect(page.locator('.verdict h2')).toBeVisible();
   const live = await page.locator('[aria-live]').evaluateAll((els) => els.map((e) => e.textContent || '').join(' '));

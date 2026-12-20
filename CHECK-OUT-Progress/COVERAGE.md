@@ -1,6 +1,6 @@
 # Qamrov auditi (avtomatik)
 
-Manba: `CHECK-OUT-Progress\TRACK.csv` · 2026-12-20T12:16:51.925Z
+Manba: `CHECK-OUT-Progress\TRACK.csv` · 2026-12-20T14:40:20.399Z
 
 Asosiy bandlar: 193 · TODO 85 · IN_PROGRESS 0 · PASS 87 · FAIL 0 · PARTIAL 11 · BLOCKED 10
 

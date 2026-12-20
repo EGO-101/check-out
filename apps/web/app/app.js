@@ -42,18 +42,21 @@ export function applyPrefs(patch, sync = false) {
 }
 systemDark.addEventListener('change', () => { if (store.prefs().theme === 'auto') applyPrefs(); });
 
-/** Particles: a handful of slow dots; none in performance mode or reduced motion. */
-function particles() {
-  const box = document.querySelector('.bg-particles');
-  if (!box || box.childElementCount) return;
-  for (let i = 0; i < 14; i++) {
-    const d = h('i');
-    d.style.left = `${Math.random() * 100}%`;
-    d.style.top = `${70 + Math.random() * 40}%`;
-    d.style.animationDelay = `${-Math.random() * 18}s`;
-    d.style.animationDuration = `${14 + Math.random() * 14}s`;
-    box.append(d);
-  }
+/**
+ * On-screen keyboard: when it takes a large part of the viewport, the bottom bar steps aside
+ * (html[data-kb="on"]) so the focused field and the main button stay visible.
+ */
+function keyboardWatch() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const update = () => {
+    const el = document.activeElement;
+    const typing = !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file'].includes(/** @type {HTMLInputElement} */ (el).type)));
+    root.dataset.kb = typing && innerHeight - vv.height > 140 ? 'on' : 'off';
+  };
+  vv.addEventListener('resize', update);
+  addEventListener('focusin', update);
+  addEventListener('focusout', () => setTimeout(update, 50));
 }
 /** Slow parallax of the background with pointer/scroll (cheap: one transform). */
 function parallax() {
@@ -67,22 +70,32 @@ function parallax() {
 }
 
 // ---------------- top bar & nav
-const NAV = [
-  ['home', '#/', 'home'], ['scan', '#/scan', 'scan'], ['pay', '#/pay', 'shield'], ['history', '#/history', 'history'], ['alerts', '#/alerts', 'bell'], ['profile', '#/profile', 'user'],
+/** Main sections (bottom bar on phones, centre of the top bar on desktop). */
+const NAV = [['home', '#/', 'home'], ['scan', '#/scan', 'scan'], ['pay', '#/pay', 'shield'], ['history', '#/history', 'history']];
+/** Secondary sections: nothing is removed, they live under «More». [route, href, icon, label key] */
+const MORE = [
+  ['alerts', '#/alerts', 'bell', 'alerts.title'], ['profile', '#/profile', 'user', 'profile.title'], ['sessions', '#/sessions', 'folder', 'profile.sessions'],
+  ['sos', '#/sos', 'alert', 'home.tool.sos'], ['receipt', '#/receipt', 'card', 'home.tool.receipt'], ['apk', '#/apk', 'shield', 'home.tool.apk'],
+  ['report', '#/report', 'flag', 'report.title'], ['partners', '#/partners', 'chart', 'part.title'], ['about', '#/about', 'info', 'profile.about'],
 ];
+/** route → main section that is marked active */
+const SECTION = { '': 'home', home: 'home', scan: 'scan', receipt: 'more', apk: 'more', pay: 'pay', history: 'history', demo: 'home' };
+const currentRoute = () => location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
 function renderChrome() {
   const p = store.prefs();
   const brand = h('a', { class: 'brand', href: '#/', 'aria-label': 'CHECK-OUT' },
     logo(),
     h('span', { class: 'brand-word' }, 'CHECK-OUT', h('small', null, t('brand.tagline'))));
-  const langBtn = h('button', { class: 'icon-btn lang-btn', type: 'button', 'aria-label': `${t('top.lang')}: ${t(`lang.${p.lang}`)}`, onclick: openLang }, p.lang.toUpperCase());
-  const themeBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('top.theme'), onclick: openTheme }, ico('palette'));
-  const bell = h('a', { class: 'icon-btn', href: '#/alerts', 'aria-label': t('top.notifications') + (api.state.unread ? ` (${api.state.unread})` : '') }, ico('bell'), api.state.unread ? h('span', { class: 'badge-dot' }, String(api.state.unread)) : null);
-  const prof = h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('top.profile') }, ico('user'));
-  topbar.replaceChildren(brand, langBtn, themeBtn, bell, prof);
+  const langBtn = h('button', { class: 'icon-btn lang-btn top-opt', type: 'button', 'aria-label': `${t('top.lang')}: ${t(`lang.${p.lang}`)}`, title: t('top.lang'), onclick: openLang }, p.lang.toUpperCase());
+  const themeBtn = h('button', { class: 'icon-btn top-opt', type: 'button', 'aria-label': t('top.theme'), title: t('top.theme'), onclick: openTheme }, ico('palette'));
+  const bell = h('a', { class: 'icon-btn', href: '#/alerts', 'data-top': 'alerts', 'aria-label': t('top.notifications') + (api.state.unread ? ` (${api.state.unread})` : ''), title: t('top.notifications') }, ico('bell'), api.state.unread ? h('span', { class: 'badge-dot' }, String(api.state.unread)) : null);
+  const prof = h('a', { class: 'icon-btn', href: '#/profile', 'data-top': 'profile', 'aria-label': t('top.profile'), title: t('top.profile') }, ico('user'));
+  // DOM order = visual order on desktop: logo · sections · tools
+  topbar.replaceChildren(brand, nav, h('div', { class: 'top-tools' }, langBtn, themeBtn, bell, prof));
   nav.setAttribute('aria-label', t('nav.main'));
-  const pill = h('span', { class: 'nav-pill', 'aria-hidden': 'true' });
-  nav.replaceChildren(pill, ...NAV.map(([id, href, icon]) => h('a', { href, 'data-nav': id, class: id === 'scan' ? 'nav-scan' : '' }, ico(icon), h('span', null, t(`nav.${id}`)))));
+  nav.replaceChildren(
+    ...NAV.map(([id, href, icon]) => h('a', { class: 'nav-item', href, 'data-nav': id }, ico(icon), h('span', null, t(`nav.${id}`)))),
+    h('button', { class: 'nav-item', type: 'button', 'data-nav': 'more', 'aria-haspopup': 'dialog', onclick: openMore }, ico('more'), h('span', null, t('nav.more'))));
   const skip = document.getElementById('skip');
   if (skip) skip.textContent = t('skip');
   markNav();
@@ -91,22 +104,30 @@ function logo() {
   return h('img', { class: 'brand-mark', src: '/favicon.svg', alt: '', width: '34', height: '34', decoding: 'async' });
 }
 function markNav() {
-  const route = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-  const map = { '': 'home', home: 'home', scan: 'scan', history: 'history', alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile', sessions: 'home', report: 'alerts', demo: 'home', about: 'profile', pay: 'pay', receipt: 'scan', apk: 'scan', sos: 'home', partners: 'profile' };
-  const cur = /** @type {any} */ (map)[route] || 'home';
-  /** @type {HTMLElement|null} */ let active = null;
-  for (const a of nav.querySelectorAll('a')) {
-    const on = a.getAttribute('data-nav') === cur;
-    if (on) { a.setAttribute('aria-current', 'page'); active = /** @type {HTMLElement} */ (a); } else a.removeAttribute('aria-current');
+  const route = currentRoute();
+  const cur = /** @type {any} */ (SECTION)[route] || 'more';
+  for (const el of nav.querySelectorAll('[data-nav]')) {
+    if (el.getAttribute('data-nav') === cur) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
-  const pill = /** @type {HTMLElement|null} */ (nav.querySelector('.nav-pill'));
-  if (pill && active) {
-    const vertical = matchMedia('(min-width: 1024px)').matches;
-    if (vertical) { pill.style.transform = `translateY(${active.offsetTop}px)`; pill.style.width = ''; }
-    else { pill.style.transform = `translateX(${active.offsetLeft - 6}px)`; pill.style.width = `${active.offsetWidth}px`; }
+  const top = { alerts: 'alerts', profile: 'profile', auth: 'profile', dashboard: 'profile' }[route];
+  for (const el of topbar.querySelectorAll('[data-top]')) {
+    if (el.getAttribute('data-top') === top) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
 }
-addEventListener('resize', () => markNav());
+
+/** «More»: every secondary section plus language and theme (they leave the top bar on small phones). */
+function openMore() {
+  const route = currentRoute();
+  const items = [...MORE];
+  if (api.demoMode()) items.push(['demo', '#/demo', 'play', 'home.demo']);
+  const close = sheet(t('nav.more'), h('div', { class: 'stack' },
+    h('ul', { class: 'more-list' }, ...items.map(([id, href, icon, key]) => h('li', null,
+      h('a', { href, 'aria-current': id === route ? 'page' : null, onclick: () => close() }, ico(icon), h('span', null, t(key)), ico('chevron'))))),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { close(); openLang(); } }, ico('globe'), `${t('top.lang')}: ${getLang().toUpperCase()}`),
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { close(); openTheme(); } }, ico('palette'), t('top.theme')))));
+  /** @type {HTMLElement|null} */ (document.querySelector('.sheet .more-list a'))?.focus();
+}
 
 function openLang() {
   const close = sheet(t('top.lang'), h('div', { class: 'stack' }, ...LANGS.map((l) => h('button', { class: 'btn btn-block', type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { applyPrefs({ lang: l }, true); close(); rerender(); } }, t(`lang.${l}`)))));
@@ -215,7 +236,7 @@ addEventListener('offline', () => toast(t('state.offline')));
 // ---------------- boot
 async function boot() {
   applyPrefs();
-  particles();
+  keyboardWatch();
   parallax();
   api.onChange(() => renderChrome());
   lastRoute = location.hash.split('?')[0];
