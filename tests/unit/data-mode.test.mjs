@@ -9,6 +9,7 @@ import { openDb } from '../../apps/api/db.js';
 import { resolveDataMode, sealDataMode } from '../../apps/api/services/data-mode.js';
 import { Reputation, cardKey } from '../../apps/api/services/reputation.js';
 import { prepareCard } from '../../packages/risk/identifiers.js';
+import { MockProvider } from '../../apps/api/services/ai-providers/mock.js';
 
 const opts = (dir, dataMode) => ({ port: 0, dataDir: dir, quiet: true, dataMode, authRateLimit: { limit: 200, windowMs: 60_000 } });
 
@@ -66,6 +67,16 @@ test('[MVP-003][T38] production: no demo source in scan, card, username or reput
     srv.db.prepare('INSERT INTO demo_fixtures (kind, key, display, label, createdAt) VALUES (?,?,?,?,?)').run('card', cardKey('8600999900001116'), '8600 •••• 1116', 'demo_card_reports', Date.now());
     const again = await probe(c);
     assert.equal(again.anyDemo, false, 'planted fixtures stay invisible');
+  } finally { await srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Production refuses simulated AI observations', async () => {
+  const dir = tempDir();
+  const srv = await startServer({ ...opts(dir, 'production'), aiProvider: new MockProvider() });
+  try {
+    const status = (await client(srv).call('GET', '/api/ai/status')).body.ai;
+    assert.equal(status.mode, 'local');
+    assert.equal(status.available, false);
   } finally { await srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -84,24 +84,24 @@ test('[PLAT-E03] link, card, phone and username forms; card UNKNOWN without data
   await page.locator('.kinds').getByRole('button', { name: 'Telefon' }).click();
   await page.getByLabel('Telefon raqami').fill('+7 912 345 67 89');
   await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
-  await expect(page.locator('.verdict h2')).toHaveText('Ehtiyot bo‘ling');
+  await expect(page.locator('.verdict h2')).toHaveText('Ma’lumot yetarli emas');
   expect(external.errors).toEqual([]);
 });
 
 test('[PLAT-E04] server down: link check still answers from on-device rules and says so', async ({ page, external }) => {
   await open(page, '#/scan/link');
-  await page.route('**/api/scan', (r) => r.abort());
+  await page.route('**/api/reputation', (r) => r.abort());
   await page.getByLabel('Havola', { exact: true }).fill('http://paymee.uz/login');
   await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
   await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
   await expect(page.getByText('Server javob bermayapti. Natija faqat qurilmadagi qoidalar asosida.')).toBeVisible();
-  await page.unroute('**/api/scan');
+  await page.unroute('**/api/reputation');
   void external;
 });
 
 test('[PLAT-E05] six visual modes and three languages', async ({ page, external }) => {
   await open(page);
-  for (const palette of ['ruby', 'golden', 'cyber']) {
+  for (const palette of ['ruby', 'emerald', 'cyber']) {
     for (const theme of ['dark', 'light']) {
       await page.evaluate(([p, t]) => { localStorage.setItem('checkout.prefs.v2', JSON.stringify({ ...JSON.parse(localStorage.getItem('checkout.prefs.v2') || '{}'), palette: p, theme: t })); }, [palette, theme]);
       await page.reload();
@@ -121,6 +121,44 @@ test('[PLAT-E05] six visual modes and three languages', async ({ page, external 
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'What are we checking today?' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(external.errors).toEqual([]);
+});
+
+test('[REDESIGN] theme controls, legacy migration, persistence and history filters', async ({ page, external }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '#/profile/appearance', { palette: 'golden' });
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'emerald');
+  await expect(page.locator('.palette-choice')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Qizil' }).click();
+  await page.getByRole('button', { name: 'Kunduzgi' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'ruby');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(page.locator('#boot')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Qizil' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Kunduzgi' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Yashil' }).click();
+  await page.getByRole('button', { name: 'Tungi' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'emerald');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#nav [data-nav="home"]').click();
+  await page.getByRole('button', { name: 'Tekshiruvni boshlash' }).click();
+  await page.getByLabel('Aqlli kiritish').fill('https://payme.uz/home');
+  await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
+  await expect(page.locator('.verdict h2')).toHaveText('Past xavf');
+  await page.locator('#nav [data-nav="history"]').click();
+  await expect(page.locator('.history-entry')).toHaveCount(1);
+  await page.locator('.history-detail summary').click();
+  await expect(page.locator('.history-detail')).toHaveAttribute('open', '');
+  await page.getByLabel('Boshlanish sanasi').fill('2099-01-01');
+  await expect(page.locator('.history-entry')).toHaveCount(0);
+  await page.getByLabel('Boshlanish sanasi').fill('');
+  await page.getByLabel('Saralash').selectOption('oldest');
+  await expect(page.locator('.history-entry')).toHaveCount(1);
+  await page.locator('#nav [data-nav="pay"]').click();
+  await expect(page.getByRole('link', { name: 'Ro‘yxatdan o‘tish' })).toBeVisible();
+  await page.locator('#nav [data-nav="more"]').click();
+  await expect(page.getByRole('dialog', { name: 'Ko‘proq' })).toBeVisible();
   expect(external.errors).toEqual([]);
 });
 

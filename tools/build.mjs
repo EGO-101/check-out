@@ -109,6 +109,18 @@ export function build({ quiet = false } = {}) {
   fs.writeFileSync(swFile, fs.readFileSync(swFile, 'utf8').replace("'__BUILD__'", JSON.stringify(swHash)).replace("'__PRECACHE__'", JSON.stringify(JSON.stringify([...new Set(shell)]))));
   fs.mkdirSync(path.join(ext, 'icons'), { recursive: true });
   for (const s of [16, 32, 48, 128]) fs.writeFileSync(path.join(ext, 'icons', `${s}.png`), iconPng(s));
+  // Extension links: the public site in a release build. A local address only with an explicit
+  // dev override (CHECKOUT_EXT_SITE=<dev URL>); a release build refuses localhost.
+  const extSite = process.env.CHECKOUT_EXT_SITE || '';
+  if (extSite) {
+    if (!/^https?:\/\/[^\s'"]+$/.test(extSite)) throw new Error('CHECKOUT_EXT_SITE: http(s) manzil kerak');
+    const cfg = path.join(ext, 'config.js');
+    fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace(/export const SITE = '[^']*';/, `export const SITE = ${JSON.stringify(extSite.replace(/\/$/, ''))};`));
+  }
+  for (const f of walk(ext)) {
+    if (!/\.(js|html|json|css)$/.test(f) || f.includes(`${path.sep}vendor${path.sep}`)) continue;
+    if (!extSite && /https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])/i.test(fs.readFileSync(f, 'utf8'))) throw new Error(`Kengaytma relizida mahalliy manzil: ${path.relative(root, f)}`);
+  }
   const summary = path.join(root, 'docs', 'evidence', 'summary.json');
   if (fs.existsSync(summary)) fs.copyFileSync(summary, path.join(web, 'evidence-summary.json'));
 

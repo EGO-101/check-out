@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { tempDir } from './helpers.mjs';
 import { startServer } from '../../apps/api/server.js';
 import { prepareCard } from '../../packages/risk/identifiers.js';
+import { Admin } from '../../apps/api/services/admin.js';
 
 let srv; let dir;
 before(async () => { dir = tempDir(); srv = await startServer({ port: 0, dataDir: dir, quiet: true, authRateLimit: { limit: 200, windowMs: 60_000 } }); });
@@ -43,6 +44,17 @@ test('[PLAT-A02] cross-origin POST is refused', async () => {
   assert.equal(r.status, 403);
 });
 
+test('A configured but unimplemented external adapter cannot claim to be enabled', () => {
+  const admin = new Admin(srv.db, { env: { WEB_RISK_API_KEY: 'synthetic-test', AI_API_KEY: 'synthetic-test' } });
+  for (const id of ['google_web_risk', 'ai_explanations']) {
+    const adapter = admin.integrations().find((a) => a.id === id);
+    assert.equal(adapter.configured, true);
+    assert.equal(adapter.available, false);
+    assert.equal(adapter.enabled, false);
+    assert.throws(() => admin.setIntegration('test', id, { enabled: true }), (e) => e.code === 'integration_not_implemented');
+  }
+});
+
 test('[PLAT-A03] history: summaries are masked server-side; filters; delete; stats from own rows only', async () => {
   const a = client(); const b = client();
   await a.call('POST', '/api/auth/register', { login: 'alice_p', password: 'parol12345' });
@@ -52,6 +64,14 @@ test('[PLAT-A03] history: summaries are masked server-side; filters; delete; sta
   assert.ok(!/\d{8}/.test(s.body.scan.summary.replace(/\s/g, '')), s.body.scan.summary);
   assert.deepEqual(s.body.scan.signals.map((x) => x.id), ['rep_demo'], 'unknown rule ids are dropped');
   await a.call('POST', '/api/me/scans', { kind: 'link', level: 'low', score: 0, summary: 'payme.uz', signals: [] });
+  srv.db.prepare('UPDATE scans SET at = ? WHERE id = ?').run(Date.parse('2026-12-18T23:00:00+05:00'), s.body.scan.id);
+  srv.db.prepare("UPDATE scans SET at = ? WHERE kind = 'link' AND summary = 'payme.uz'").run(Date.parse('2026-12-19T00:00:00+05:00'));
+  assert.deepEqual((await a.call('GET', '/api/me/scans?from=2026-12-18&to=2026-12-18')).body.scans.map(x => x.id), [s.body.scan.id]);
+  assert.equal((await a.call('GET', '/api/me/scans?sort=oldest')).body.scans[0].id, s.body.scan.id);
+  assert.equal((await a.call('GET', '/api/me/scans?sort=score')).body.scans[0].id, s.body.scan.id);
+  assert.equal((await a.call('PUT', '/api/me/settings', { palette: 'golden' })).body.user.settings.palette, 'emerald');
+  assert.equal((await a.call('PUT', '/api/me/settings', { palette: 'ruby', theme: 'light' })).body.user.settings.palette, 'ruby');
+  assert.equal((await a.call('PUT', '/api/me/settings', { palette: 'emerald' })).body.user.settings.theme, 'light');
   assert.equal((await a.call('GET', '/api/me/scans?level=high')).body.scans.length, 1);
   assert.equal((await a.call('GET', '/api/me/scans?q=payme')).body.scans.length, 1);
   assert.equal((await b.call('GET', '/api/me/scans')).body.scans.length, 0, 'no cross-user leakage');

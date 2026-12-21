@@ -56,7 +56,7 @@ export const RULES = Object.freeze({
   card_no_source: { sev: 'info', group: 'card' },
   // phone
   phone_invalid: { sev: 'info', group: 'phone' },
-  phone_foreign: { sev: 'medium', group: 'phone' },
+  phone_foreign: { sev: 'info', group: 'phone' },
   phone_uz: { sev: 'info', group: 'phone' },
   phone_uz_unknown_code: { sev: 'low', group: 'phone' },
   // username
@@ -74,11 +74,12 @@ export const RULES = Object.freeze({
   msg_many_cards: { sev: 'medium', group: 'message' },
   msg_brand_mismatch: { sev: 'high', group: 'message' },
   msg_bad_link: { sev: 'medium', group: 'message' },
-  msg_foreign_phone: { sev: 'medium', group: 'message' },
+  msg_foreign_phone: { sev: 'info', group: 'message' },
   msg_prepay_card: { sev: 'medium', group: 'message' },
   msg_fake_delivery: { sev: 'medium', group: 'message' },
   msg_tg_premium: { sev: 'medium', group: 'message' },
   msg_vote_scam: { sev: 'medium', group: 'message' },
+  msg_upfront_fee: { sev: 'medium', group: 'message' },
   // reputation (shared)
   rep_demo: { sev: 'high', group: 'reputation' },
   rep_community: { sev: 'medium', group: 'reputation' },

@@ -7,6 +7,7 @@ import { finalize, sig, reputationSignals, maxLevel } from './core.js';
 import { analyseLink } from './link.js';
 import { prepareCard, validPreparedCard, maskedCard, cardSignals, analysePhone, analyseUsername } from './identifiers.js';
 import { analyse } from '../analysis/analyse.js';
+import { normalizeWithMap, toOriginal } from '../analysis/normalize.js';
 import { findCards } from '../analysis/cards.js';
 import { findCandidates } from '../sources/parse.js';
 import { OFFICIAL } from './link.js';
@@ -19,7 +20,9 @@ export async function checkLink(input, ctx = {}) {
   if (!a.ok) return finalize('link', a.signals, { insufficient: true, subject: a.subject, config: ctx.config, now: ctx.now, recs: ['rec_fix_input'] });
   const rep = await reputationSignals(ctx.reputation, a.domain ? [{ kind: 'domain', key: a.domain }] : []);
   const signals = [...a.signals, ...rep.signals];
-  return finalize('link', signals, { insufficient: !rep.available && !signals.some((s) => s.sev !== 'info'), subject: a.subject, config: ctx.config, now: ctx.now, extra: { domain: a.domain, official: !!a.official }, recs: a.official ? [] : ['rec_type_address'] });
+  // An empty reputation lookup does not verify a website or a Telegram account.
+  const verifiedDomain = !!a.official && a.domain !== 't.me' && a.domain !== 'telegram.me';
+  return finalize('link', signals, { insufficient: !rep.hits && (!verifiedDomain || !rep.available), subject: a.subject, config: ctx.config, now: ctx.now, extra: { domain: a.domain, official: !!a.official }, recs: verifiedDomain ? [] : ['rec_type_address'] });
 }
 
 /**
@@ -56,7 +59,32 @@ export async function checkUsername(input, ctx = {}) {
   return finalize('username', signals, { insufficient: !rep.hits && !negatives, subject: '@' + u.name, config: ctx.config, now: ctx.now, extra: { username: u.name } });
 }
 
-const SECRET = /(?:sms|смс|cмс)[\s-]*(?:kod|код|code)|kod(?:ni)?\s+(?:ayting|yuboring|yozing|tashlang|bering|ayt)|cvv|cvc|pin[\s-]*(?:kod|код|code)|parol(?:ingiz|ni|izni)?\s|код\s+из\s+смс|скажите\s+код|verification\s+code|one[\s-]time\s+(?:code|password)|\botp\b|(?:karta|card)\s*(?:muddati|amal\s+qilish)|срок\s+действия/iu;
+const SECRET = /\b(?:sms[\s-]*(?:kod\w*|code\w*)|otp(?:[\s-]*(?:kod\w*|code\w*))?|kod\w*\s+iz\s+sms|tasdiqlash\s+(?:kod\w*|raqam\w*)|bir\s+martalik\s+(?:kod\w*|parol\w*|raqam\w*)|(?:[4-8]|tort|besh|olti|yetti|sakkiz)\s*xonali\s+(?:raqam\w*|kod\w*)|(?:shest|chetire|pyat|sem|vosem|[4-8])\s+(?:sifr\w*|znak\w*)|karta(?:ning)?\s+orqa\w*(?:\s+taraf\w*)?\s+(?:uch(?:ta)?|3)\s+(?:raqam\w*|kod\w*)|(?:cvv|cvc|pin)(?:\s*kod\w*)?|parol\w*|verification\s+code|one[\s-]time\s+(?:code|password)|code|kod(?:ni|ingiz|ingizni|ini)?)(?!\p{L})/giu;
+const SHARE = /\b(?:ayt(?:ing|vorin[g]?|ib\s+yuboring)?|yubor(?:ing|vorin[g]?|ib\s+yuboring)?|jonat(?:ing|vorin[g]?)?|ber(?:ing|ib\s+yuboring)?|yoz(?:ing)?|tashla(?:ng)?|tashavorin[g]?|soobshite|soobshayte|nazovite|skajite|otpravte|peredayte|prishlite|napishite|prodiktuyte|send|share|tell|give|provide|read\s+out)\b/giu;
+const NEGATED_SHARE = /(?:hech\s+kimga|nikomu\s+ne|\bne|\bnever|\bdo\s+not|\bdont|\bnot\s+to)\s*$/iu;
+const NEED_SECRET = /\b(?:(?:menga|bizga|mne|nam)\b[^.!?;,\n]{0,65}\b(?:kerak|nujen|nujna|nujno)|(?:i|we)\s+need)\b/iu;
+
+/** Find an actual request for a credential. A safety warning mentioning the same words is not a request. @param {string} text */
+function secretRequest(text) {
+  const mapped = normalizeWithMap(text);
+  for (const line of mapped.text.matchAll(/[^.!?;,\n]+/gu)) {
+    const part = line[0];
+    for (const term of part.matchAll(SECRET)) {
+      const termAt = term.index;
+      if (/\b(?:qr|shtrix|tracking|postal|promo|chegirma|discount|coupon|kupon)\s*$/iu.test(part.slice(Math.max(0, termAt - 24), termAt))) continue;
+      const start = line.index + termAt;
+      const span = toOriginal(mapped, start, start + term[0].length);
+      if (!/^(?:code|kod\w*)$/iu.test(term[0]) && NEED_SECRET.test(part) && !/\b(?:kerak\s+emas|ne\s+nujen|ne\s+nujna|ne\s+nujno)\b/iu.test(part)) {
+        return text.slice(span.start, span.end);
+      }
+      for (const action of part.matchAll(SHARE)) {
+        if (Math.abs(action.index - termAt) > 100 || NEGATED_SHARE.test(part.slice(Math.max(0, action.index - 28), action.index))) continue;
+        return text.slice(span.start, span.end);
+      }
+    }
+  }
+  return '';
+}
 const CHEAP = /(?:juda|eng|o['‘’`ʻ]ta)\s+arzon|yarim\s+narx|tekin(?:ga)?\b|bepul\s+beramiz|за\s+полцены|очень\s+дешев|half\s+price|super\s+cheap/iu;
 const DISCOUNT = /(\d{2})\s*%\s*(?:chegirma|skidka|скидк|off)/iu;
 const PAY_ASK = /(?:tashla|yubor|o['‘’`ʻ]?tkaz|jo['‘’`ʻ]?nat|переведи|скинь|отправь|send|transfer)\p{L}*/iu;
@@ -70,6 +98,9 @@ const APO = "['‘’`ʻ]?";
 const FAKE_DELIVERY = new RegExp(`(?:yetkazib\\s+berish|dostavka|доставк|kuryer|kurer|курьер|pochta|почт|yandex\\s*(?:go|delivery)|bts)[^.!?\\n]{0,80}?(?:to${APO}lov|to${APO}la|sug${APO}urta|kafolat\\s+pul|pulni\\s+(?:olish|qabul)|karta\\s+ma${APO}lumot|страхов|оплат|получить\\s+(?:деньги|оплату)|данные\\s+карты)|(?:sug${APO}urta|pulni\\s+(?:olish|qabul)|страхов|получить\\s+оплату)[^.!?\\n]{0,60}?(?:yetkazib\\s+berish|dostavka|доставк|kuryer|курьер)`, 'iu');
 const TG_PREMIUM = new RegExp(`(?:telegram\\s*premium|телеграм\\s*премиум|тг\\s*премиум|premium\\s+obuna)[^.!?\\n]{0,60}?(?:tekin|bepul|sovg${APO}a|yutuq|бесплатн|подар|выигр)|(?:tekin|bepul|sovg${APO}a|бесплатн|подар)[^.!?\\n]{0,40}?(?:telegram\\s*premium|премиум)`, 'iu');
 const VOTE = new RegExp(`ovoz\\s+(?:bering|berib\\s+(?:yuboring|qo${APO}ying)|bersangiz|bera\\s+olasizmi)|ovoz\\s+berish\\s+uchun|проголосу|голосовани|golos(?:ovanie|uyte)`, 'iu');
+const LOAN = /\b(?:kredit\w*|qarz\w*|zaim\w*|loan\w*|credit\w*)\b/iu;
+const FEE = /\b(?:komissiy\w*|yigim\w*|sugurta\w*|strahov\w*|aktivatsiy\w*|activation\s+fee|processing\s+fee|fee)\b/iu;
+const FEE_DEMAND = /\b(?:tolang|tolab\s+bering|yuboring|otkazing|oplatite|perevedite|pay|send)\b/iu;
 
 /**
  * Message Check: the frozen rule analyser (analysis/analyse.js) plus extra signals.
@@ -89,8 +120,13 @@ export async function checkMessage(text, ctx = {}) {
   if (a.status === 'need_info') signals.push(sig('msg_needs_clarity', 'analysis', { note: a.notes[0] || 'payment_terms' }));
 
   const cards = findCards(text);
-  const secret = text.match(SECRET);
-  if (secret) signals.push(sig('msg_secret_code', 'rules', undefined, secret[0].trim()));
+  const secret = secretRequest(text);
+  if (secret) signals.push(sig('msg_secret_code', 'rules', undefined, secret));
+  const normalized = normalizeWithMap(text).text;
+  // A fee demand attached to a promised loan warrants verification, even without a link.
+  if (LOAN.test(normalized) && normalized.split(/[.!?;\n]+/u).some((part) => FEE.test(part) && FEE_DEMAND.test(part) && !/\b(?:hech\s+qanday|tolamang|ne\s+oplatite|never\s+pay|do\s+not\s+pay|dont\s+pay)\b/iu.test(part))) {
+    signals.push(sig('msg_upfront_fee', 'rules'));
+  }
   const cheap = text.match(CHEAP);
   const disc = text.match(DISCOUNT);
   if (cheap) signals.push(sig('msg_too_cheap', 'rules', undefined, cheap[0]));
@@ -100,10 +136,15 @@ export async function checkMessage(text, ctx = {}) {
   if (cards.length && PAY_ASK.test(text) && !a.urgentAdvance) signals.push(sig('msg_prepay_card', 'rules'));
 
   // links in the text: each one analysed on its own, never opened
-  const cands = findCandidates(text).filter((c) => c.kind === 'web');
+  const candidates = findCandidates(text);
+  const cands = candidates.filter((c) => c.kind === 'web' || (c.kind === 'rejected' && ['credentials', 'scheme'].includes(c.reason || '')));
   const links = cands.map((c) => ({ display: c.display, ...analyseLink(c.raw) }));
   for (const l of links) {
-    if (l.signals.some((s) => s.sev === 'high' || s.sev === 'medium')) signals.push(sig('msg_bad_link', 'rules', { domain: l.domain || l.subject }));
+    if (l.signals.some((s) => s.sev === 'high' || s.sev === 'medium')) {
+      const signal = sig('msg_bad_link', 'rules', { domain: l.domain || l.subject });
+      if (l.signals.some((s) => s.sev === 'high')) signal.sev = 'high';
+      signals.push(signal);
+    }
   }
   const brand = text.match(BRAND_WORD)?.[1]?.toLowerCase();
   if (brand) {
@@ -112,7 +153,7 @@ export async function checkMessage(text, ctx = {}) {
     if (off) signals.push(sig('msg_brand_mismatch', 'rules', { brand: own[0] || brand, domain: off.domain || '' }));
   }
   // v1.1 scheme lures: only together with a link that is not an official domain
-  const offLink = links.some((l) => l.domain && !l.official);
+  const offLink = links.some((l) => l.domain && !l.official) || candidates.some((c) => c.kind === 'telegram_public' || c.kind === 'telegram_invite');
   if (offLink && FAKE_DELIVERY.test(text)) signals.push(sig('msg_fake_delivery', 'rules', undefined, (text.match(FAKE_DELIVERY) || [''])[0].slice(0, 80)));
   if (offLink && TG_PREMIUM.test(text)) signals.push(sig('msg_tg_premium', 'rules', undefined, (text.match(TG_PREMIUM) || [''])[0].slice(0, 80)));
   if (offLink && VOTE.test(text)) signals.push(sig('msg_vote_scam', 'rules', undefined, (text.match(VOTE) || [''])[0].slice(0, 80)));
@@ -126,7 +167,9 @@ export async function checkMessage(text, ctx = {}) {
   const phones = [...intl, ...local].map((m) => analysePhone(m[1])).filter((p) => p.ok)
     .filter((p, i, arr) => arr.findIndex((q) => q.e164 === p.e164) === i);
   for (const p of phones) if (p.country !== 'UZ') signals.push(sig('msg_foreign_phone', 'rules', { country: p.country || '?' }));
-  const handles = findCandidates(text).filter((c) => c.kind === 'handle').map((c) => analyseUsername(c.raw)).filter((u) => u.ok);
+  const handles = candidates.filter((c) => c.kind === 'handle' || c.kind === 'telegram_public').map((c) => analyseUsername(c.name || c.raw)).filter((u) => u.ok)
+    .filter((u, i, arr) => arr.findIndex((v) => v.name === u.name) === i);
+  for (const user of handles) signals.push(...user.signals);
 
   // reputation on minimised keys only — the text itself is not sent anywhere
   const cardHashes = await Promise.all(cards.map(async (c) => {

@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/192.png">
-  <link rel="preload" href="/assets/bg-b-sm.webp" as="image" type="image/webp">
+  <script src="/app/theme-init.js"></script>
   <link rel="stylesheet" href="/app/platform.css">
   <script src="/vendor/tesseract/tesseract.min.js" defer></script>
   <script type="module" src="/app/app.js"></script>
@@ -25,10 +25,10 @@
   </div>
   <div class="shell" id="shell">
     <header class="topbar" id="topbar"></header>
+    <nav class="nav" id="nav"></nav>
     <main id="main" tabindex="-1">
       <noscript><p class="banner">CHECK-OUT ishlashi uchun JavaScript yoqilishi kerak.</p></noscript>
     </main>
-    <nav class="nav" id="nav"></nav>
   </div>
   <div id="edge-root"></div>
   <div id="live" class="sr-only" role="status" aria-live="polite"></div>

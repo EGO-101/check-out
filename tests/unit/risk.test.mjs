@@ -52,13 +52,55 @@ test('[PLAT-R03] card: no record → UNKNOWN (“not enough data”); demo recor
   assert.equal(bad.ok, false);
 });
 
-test('[PLAT-R04] phone: UZ format ok → UNKNOWN; foreign → CAUTION; garbage → invalid', async () => {
+test('[PLAT-R04] phone: country code alone does not establish reputation; garbage → invalid', async () => {
   assert.equal((await checkPhone('+998 90 123 45 67', { reputation: rep() })).level, 'unknown');
   assert.equal((await checkPhone('901234567', { reputation: rep() })).subject, '+998 90 123 45 67');
   const f = await checkPhone('+7 912 345 67 89', { reputation: rep() });
-  assert.equal(f.level, 'caution');
+  assert.equal(f.level, 'unknown');
   assert.equal(f.signals[0].params.country, 'RU/KZ');
   assert.ok(ids(await checkPhone('123', {})).includes('phone_invalid'));
+});
+
+test('Public screening: unverified domains and Telegram accounts stay unknown', async () => {
+  for (const url of ['https://example.com', 'https://t.me/random_shop', 'https://t.me/+privateToken']) {
+    const r = await checkLink(url, { reputation: rep() });
+    assert.equal(r.level, 'unknown', url);
+    assert.ok(!JSON.stringify(r).includes('privateToken'));
+  }
+});
+
+test('Credential requests: real requests and warnings are distinguished across languages', async () => {
+  const requests = [
+    'SMS kodni menga ayting.',
+    'Telefoningizga kelgan 6 xonali raqamni menga yuboring.',
+    'Телефонингизга келган 6 хонали рақамни менга юборинг.',
+    'Sizning hisobingiz bloklanadi. Tasdiqlash raqamini aytib yuboring.',
+    'Сообщите код из СМС.',
+    'Назовите шесть цифр из сообщения.',
+    'Send me your verification code.',
+    'Karta orqasidagi uchta raqamni yozing.',
+    'Kodni yuborvoring, bankdanman.',
+    'Мне нужен код из СМС.',
+  ];
+  for (const text of requests) {
+    const r = await checkMessage(text, { reputation: rep() });
+    assert.equal(r.level, 'high', text);
+    assert.ok(ids(r).includes('msg_secret_code'), text);
+  }
+  for (const text of ['SMS kodni hech kimga bermang.', 'CVV kodini hech kimga yubormang.', 'Никому не сообщайте код из СМС.', 'Never share your verification code.', 'Promo kodni yuboring.', 'Mahsulotning QR kodini yuboring.', 'SMS kodini yubormang, telefon raqamingizni yozing.']) {
+    const r = await checkMessage(text, { reputation: rep() });
+    assert.ok(!ids(r).includes('msg_secret_code'), text);
+    assert.notEqual(r.level, 'high', text);
+  }
+});
+
+test('Message analysis checks public Telegram handles and dangerous embedded links', async () => {
+  assert.equal((await checkMessage('Bank yordam xizmati @payme_support_uz', { reputation: rep() })).level, 'high');
+  assert.equal((await checkMessage('Bank yordam xizmati https://t.me/payme_support_uz', { reputation: rep() })).level, 'high');
+  assert.equal((await checkMessage('Mana manzil https://payme.uz@evil.example/', { reputation: rep() })).level, 'high');
+  assert.ok(ids(await checkMessage('Telegram Premium tekin! https://t.me/fake_gift_bot')).includes('msg_tg_premium'));
+  assert.ok(ids(await checkMessage('Sizga kredit tasdiqlandi. Arizani faollashtirish uchun komissiya to‘lang.')).includes('msg_upfront_fee'));
+  assert.ok(!ids(await checkMessage('Kredit uchun komissiya bormi? To‘lov shartlarini bankdan so‘rayman.')).includes('msg_upfront_fee'));
 });
 
 test('[PLAT-R05] username: brand + support word → HIGH; plain name → UNKNOWN', async () => {

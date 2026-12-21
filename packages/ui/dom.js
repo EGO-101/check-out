@@ -43,6 +43,8 @@ export function icon(name) {
     sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z M12 1v2 M12 21v2 M4.2 4.2l1.4 1.4 M18.4 18.4l1.4 1.4 M1 12h2 M21 12h2 M4.2 19.8l1.4-1.4 M18.4 5.6l1.4-1.4',
     moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
     auto: 'M12 2a10 10 0 1 0 0 20z',
+    more: 'M5 12h.01 M12 12h.01 M19 12h.01',
+    close: 'M6 6l12 12 M18 6L6 18',
   };
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');

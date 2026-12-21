@@ -19,8 +19,12 @@ import { quickScan, contractView } from '../risk/quickscan.js';
  * @typedef {{
  *   env:'web'|'extension'|'checker',
  *   getSampleText?: () => string,
- *   scanner?: { prepare: () => Promise<ScanPrep>, capture: () => Promise<{ok:boolean, dataUrl?:string, reason?:string}>, cancel: () => void, onInvalidate?: (cb:(why:string)=>void)=>void },
+ *   scanner?: { prepare: () => Promise<ScanPrep>, capture: () => Promise<{ok:boolean, dataUrl?:string, reason?:string}>, cancel: () => void, onInvalidate?: (cb:(why:string)=>void)=>void, state?: () => Promise<ScanPrep & {code?:string}>, onStateChange?: (cb:()=>void)=>void },
  *   openDeal?: () => void,
+ *   layout?: 'sidepanel',
+ *   openSite?: () => void,
+ *   showEdge?: () => Promise<{ok:boolean, reason?:string}>,
+ *   accent?: { get: () => 'blue'|'red', set: (a:'blue'|'red') => void },
  *   assetBase: string,
  *   onBack?: () => void,
  *   storage?: Storage,
@@ -32,6 +36,8 @@ import { quickScan, contractView } from '../risk/quickscan.js';
 /** @param {HTMLElement} root @param {PanelOptions} opt */
 export function createPanel(root, opt) {
   const checker = opt.env === 'checker';
+  // Chrome side panel (MVP 1.1.0): one field, verdict first. Other surfaces keep their layout.
+  const sp = opt.layout === 'sidepanel';
   const store = checker ? null : opt.storage || window.localStorage;
   const ocr = new OcrRunner({ assetBase: opt.assetBase });
   let imageRequest = 0;
@@ -55,7 +61,10 @@ export function createPanel(root, opt) {
     message: '',
     copyState: '',
     /** @type {any} */ quick: null,
+    /** @type {'message'|'link'|null} user's own type choice (sidepanel) */ kind: null,
+    /** @type {'message'|'link'|'ocr'|'scan'} what the verdict is based on */ basis: 'message',
   };
+  /** @type {HTMLElement|null} */ let spSourceEl = null;
 
   const live = h('div', { class: 'sr-only', 'aria-live': 'polite', role: 'status' });
   const body = h('div', { class: 'panel-body' });
@@ -71,8 +80,9 @@ export function createPanel(root, opt) {
   const head = h('header', { class: 'panel-head' },
     h('div', { class: 'brand' }, h('span', { class: 'logo', 'aria-hidden': 'true' }), h('div', null, h('strong', { class: 'brand-name' }, 'CHECK-OUT'), h('span', { class: 'brand-sub' }, 'Pul yuborishdan oldin tekshiring'))),
     opt.onBack ? h('button', { class: 'btn btn-ghost back-chat', type: 'button', onclick: () => opt.onBack?.() }, icon('back'), 'Yozishmaga qaytish') : null,
+    sp ? h('button', { class: 'btn sp-more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: (e) => openMore(/** @type {HTMLElement} */ (e.currentTarget)) }, icon('more'), 'Ko‘proq') : null,
   );
-  root.replaceChildren(head, banner, live, body, fileInput);
+  root.replaceChildren(...[head, sp ? null : banner, live, body, fileInput].filter((x) => x !== null));
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
       if (st.view === 'osint') { e.preventDefault(); setView(osintFrom); }
@@ -108,29 +118,68 @@ export function createPanel(root, opt) {
   }
 
   // ---------------------------------------------------------------- actions
-  function runAnalysis(text) {
+  /**
+   * @param {string} text
+   * @param {'message'|'link'|'ocr'|'scan'} [basis]
+   * @param {HTMLElement} [busyBtn] sidepanel: shows the wait on the button that started it
+   */
+  async function runAnalysis(text, basis = 'message', busyBtn) {
     st.text = text;
     st.inputVersion++;
+    st.basis = basis;
     const r = analyse(text);
     st.result = r;
     st.resultVersion = st.inputVersion;
     st.quick = null;
     // MVP-040: the same QuickScan contract as the web app (local only here: no reputation lookup).
     const ver = st.inputVersion;
-    void quickScan({ text, source: st.image ? 'ocr' : 'paste' }, { surface: checker ? 'checker' : opt.env === 'extension' ? 'extension' : 'web' }).then((q) => {
+    const source = sp ? (basis === 'ocr' || basis === 'scan' ? 'ocr' : 'paste') : st.image ? 'ocr' : 'paste';
+    const qp = quickScan({ text, source }, { surface: checker ? 'checker' : opt.env === 'extension' ? 'extension' : 'web' }).then((q) => {
       if (ver !== st.inputVersion) return;
       st.quick = { ...contractView(q), meta: q.quickscan };
-      if (st.view === 'result') render();
+      if (!sp && st.view === 'result') render();
     }).catch(() => { /* the status verdict above still stands */ });
     st.source = null;
     st.copyState = '';
     if (store) addHistory(store, r.status);
     opt.onResult?.(r);
+    if (sp) {
+      // One verdict, shown once: wait for the shared QuickScan level (local, ~ms) instead of
+      // re-rendering under the reader. A stuck promise never blocks: 2 s cap, then rules only.
+      busyBtn?.setAttribute('aria-busy', 'true');
+      announce('Tekshirilmoqda…');
+      await Promise.race([qp, new Promise((res) => setTimeout(res, 2000))]);
+      busyBtn?.removeAttribute('aria-busy');
+      if (ver !== st.inputVersion) return;
+      setView('result', '.sp-verdict');
+      const lv = spLevel();
+      announce(`${SP_COPY[lv].label}. ${spHeadline(lv)} ${spStep(lv)}`);
+      if (basis === 'link') {
+        const cands = r.candidates.filter((c) => c.kind !== 'rejected');
+        const c = cands.find((x) => x.kind !== 'handle') || cands[0] || r.candidates[0];
+        if (c) void checkSource(c);
+      }
+      return;
+    }
     setView('result');
     announce(`${STATUS[r.status].label}. ${r.status === 'risk' ? headline(r) : ''}`);
   }
 
   async function checkSource(c) {
+    if (sp && st.view === 'result') {
+      // Sidepanel: refresh only the source box inside "Dalillar"; the verdict and focus stay put.
+      const req = ++st.sourceReq;
+      st.sourceAbort?.abort();
+      const ac = new AbortController();
+      st.sourceAbort = ac;
+      st.source = { candidate: c, status: 'checking' };
+      spSourceEl?.replaceChildren(sourceBlock());
+      const res = await lookup(c, { signal: ac.signal, timeoutMs: 5000 });
+      if (req !== st.sourceReq) return;
+      st.source = { candidate: c, ...res };
+      spSourceEl?.replaceChildren(sourceBlock());
+      return;
+    }
     const req = ++st.sourceReq;
     st.sourceAbort?.abort();
     const ac = new AbortController();
@@ -200,9 +249,10 @@ export function createPanel(root, opt) {
   // ---------------------------------------------------------------- render
   function render() {
     fileInput.hidden = st.view !== 'entry';
+    spSourceEl = null;
     body.replaceChildren(
-      st.view === 'entry' ? viewEntry()
-        : st.view === 'result' ? viewResult()
+      st.view === 'entry' ? (sp ? viewEntrySp() : viewEntry())
+        : st.view === 'result' ? (sp ? viewResultSp() : viewResult())
           : st.view === 'osint' ? osintView({ assetBase: opt.assetBase, storage: () => opt.storage || window.localStorage, candidates: osintCandidates, onBack: () => setView(osintFrom) })
           : st.view === 'link' ? viewLink()
             : st.view === 'reply' ? viewReply()
@@ -268,9 +318,10 @@ export function createPanel(root, opt) {
     );
   }
 
+  /** @param {HTMLElement} opener @param {HTMLTextAreaElement|null} ta */
   function showExamples(opener, ta) {
     const list = h('ul', { class: 'examples' }, ...EXAMPLES.map((ex) => h('li', null,
-      h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { d.close(); ta.value = ex.text; st.text = ex.text; runAnalysis(ex.text); } },
+      h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { d.close(); if (ta) ta.value = ex.text; st.text = ex.text; st.kind = null; void runAnalysis(ex.text); } },
         h('strong', null, ex.label), h('span', { class: 'ex-text' }, ex.text)))));
     const d = openDialog('Boshqa misollar (sun’iy)', h('div', null, h('p', { class: 'hint' }, 'Barcha misollar sun’iy. Tanlangan matn qurilmada tekshiriladi.'), list), opener);
   }
@@ -420,7 +471,7 @@ export function createPanel(root, opt) {
         choose(cands.filter((c) => c.kind !== 'rejected'));
       } },
       h('label', { for: 'link-input' }, 'Kanal yoki sayt manzili'), input, go,
-      h('label', { class: 'check' }, (() => { const cb = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox' })); cb.checked = st.simulateOutage; cb.addEventListener('change', () => { st.simulateOutage = cb.checked; }); return cb; })(), 'Demo: manba uzilishini ko‘rsatish')),
+      sp ? null : h('label', { class: 'check' }, (() => { const cb = /** @type {HTMLInputElement} */ (h('input', { type: 'checkbox' })); cb.checked = st.simulateOutage; cb.addEventListener('change', () => { st.simulateOutage = cb.checked; }); return cb; })(), 'Demo: manba uzilishini ko‘rsatish')),
       out,
       h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openOsint(input.value) }, icon('link'), 'E’lonni OSINT orqali tekshirish'),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => setView(st.result ? 'result' : 'entry') }, icon('back'), 'Orqaga'),
@@ -453,6 +504,7 @@ export function createPanel(root, opt) {
   }
 
   function viewScan() {
+    if (sp) return viewScanSp();
     if (st.message) {
       return h('section', { class: 'view' }, h('h2', null, 'Skanerlab bo‘lmadi'), h('p', { class: 'msg', role: 'alert' }, st.message),
         h('p', null, 'Kengaytma ikonkasini shu tabda qayta bosing yoki matnni qo‘lda joylang.'),
@@ -534,7 +586,7 @@ export function createPanel(root, opt) {
       };
       ta.addEventListener('input', () => { o.edited = ta.value; refresh(); });
       refresh();
-      go.addEventListener('click', () => { const t = ta.value; void cleanupImage().then(() => runAnalysis(t)); });
+      go.addEventListener('click', () => { const t = ta.value; const from = st.image?.source === 'scan' ? 'scan' : 'ocr'; st.kind = null; void cleanupImage().then(() => runAnalysis(t, from)); });
       parts.push(h('label', { for: 'ocr-edit' }, 'Tahrir qilinadigan matn (tahlilga shu ketadi)'), ta, list, go,
         h('p', { class: 'hint' }, `OCR ishonchi: ${Math.round(o.confidence)}%. Matnni skrinshot bilan solishtiring.`));
     }
@@ -555,7 +607,7 @@ export function createPanel(root, opt) {
       h('p', { class: 'hint' }, 'Xabar matni, rasm, havola va ID saqlanmaydi. Ko‘pi bilan 20 yozuv, 7 kun.'),
       hst.items.length ? h('ol', { class: 'history' }, ...hst.items.slice().reverse().map((i) => h('li', null, `${tashkent(new Date(i.at).toISOString(), true)} — ${STATUS[/** @type {'risk'} */ (i.type)]?.label || i.type}`))) : h('p', null, hst.enabled ? 'Hozircha yozuv yo‘q.' : 'Tarix o‘chiq.'),
       h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { clearHistory(store); render(); announce('Tarix tozalandi'); } }, 'Tarixni tozalash'),
-      h('p', { class: 'hint' }, 'Tarixni tozalash sinov bitimlarini o‘chirmaydi: ular lokal serverda alohida, 24 soatlik demo muddati bilan saqlanadi va “Qayta boshlash” bilan tozalanadi.'),
+      sp ? null : h('p', { class: 'hint' }, 'Tarixni tozalash sinov bitimlarini o‘chirmaydi: ular lokal serverda alohida, 24 soatlik demo muddati bilan saqlanadi va “Qayta boshlash” bilan tozalanadi.'),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: goEntry }, icon('back'), 'Orqaga'),
     );
   }
@@ -618,6 +670,327 @@ export function createPanel(root, opt) {
     );
   }
 
+  // ======================================================== Chrome side panel (1.1.0)
+  // Verdict first: Summary → safe next step → the one phrase that caused it. Evidence and
+  // details fold below. Nothing here reads the page, the clipboard or the network.
+
+  const SP_RANK = { unknown: 0, low: 1, caution: 2, high: 3 };
+
+  /** Few words, no link, no card: a "no signal" answer would overstate what was checked. */
+  function spInsufficient() {
+    const r = /** @type {NonNullable<typeof st.result>} */ (st.result);
+    if (r.status !== 'no_signals' || (r.cards || []).length) return false;
+    if (st.basis === 'link') return !r.candidates.length;
+    return st.text.trim().split(/\s+/).length < 6 && !r.candidates.length;
+  }
+
+  /** Display level: the stricter of the rule verdict and QuickScan. Never lowered by either. */
+  function spLevel() {
+    const r = /** @type {NonNullable<typeof st.result>} */ (st.result);
+    const fromRules = r.status === 'risk' ? 'high' : r.status === 'need_info' ? 'caution' : 'low';
+    const q = st.quick?.level;
+    let lv = q && q in SP_RANK && SP_RANK[/** @type {'low'} */ (q)] > SP_RANK[fromRules] ? q : fromRules;
+    if (lv === 'low' && (q === 'unknown' || spInsufficient())) lv = 'unknown';
+    return /** @type {'high'|'caution'|'low'|'unknown'} */ (lv);
+  }
+
+  const SP_COPY = /** @type {const} */ ({
+    high: { label: 'Yuqori xavf', icon: 'stop' },
+    caution: { label: 'Ehtiyot bo‘ling', icon: 'warn' },
+    low: { label: 'Xavf belgisi aniqlanmadi', icon: 'info' },
+    unknown: { label: 'Ma’lumot yetarli emas', icon: 'ask' },
+  });
+  const spSignals = () => /** @type {string[]} */ ((st.quick?.signals || []).map((/** @type {string} */ x) => x.split(':')[0]));
+
+  /** @param {'high'|'caution'|'low'|'unknown'} lv */
+  function spHeadline(lv) {
+    const s = spSignals();
+    if (lv === 'high' || lv === 'caution') {
+      if (s.includes('msg_secret_code')) return 'Kodni hech kimga aytmang.';
+      if (s.includes('msg_bad_link') || s.includes('msg_brand_mismatch')) return 'Havolani ochmang va karta ma’lumotini kiritmang.';
+      return lv === 'high' ? 'Hozircha pul yubormang.' : 'Pul yuborishdan oldin aniqlik kiriting.';
+    }
+    if (lv === 'low') return st.basis === 'link' ? 'Bu sayt yoki kanal ishonchli degani emas.' : 'Bu sotuvchi ishonchli degani emas.';
+    return 'Xulosa qilish uchun ma’lumot kam.';
+  }
+
+  /** One safe next step, in plain words. @param {'high'|'caution'|'low'|'unknown'} lv */
+  function spStep(lv) {
+    const r = /** @type {NonNullable<typeof st.result>} */ (st.result);
+    const s = spSignals();
+    if (s.includes('msg_secret_code')) return 'SMS yoki bank kodini so‘ragan odamga bermang: bu kod hisobingizga kirish kaliti.';
+    if (lv !== 'low' && lv !== 'unknown' && (s.includes('msg_bad_link') || s.includes('msg_brand_mismatch'))) return 'Saytga faqat rasmiy ilova yoki o‘zingiz yozgan manzil orqali kiring.';
+    if (r.paymentBeforeControl) return 'Avval kanal egaligi (creator) sizga o‘tsin, keyin to‘lang.';
+    if (r.urgentAdvance) return 'Shoshilmang: tovarni ko‘rmasdan oldindan to‘lamang.';
+    if ((r.cards || []).length) return 'To‘lashdan oldin bank ilovasida karta egasining ismini sotuvchi aytgan ism bilan solishtiring.';
+    if (r.status === 'need_info') return 'Sotuvchidan to‘lov va egalik tartibini yozma so‘rang.';
+    if (lv === 'high' || lv === 'caution') return 'Pastdagi dalillarni o‘qing va shartlar aniq bo‘lmaguncha to‘lamang.';
+    if (lv === 'unknown') return st.basis === 'link' ? 'Sotuvchining xabarini ham joylab tekshiring.' : 'Sotuvchining to‘liq xabarini yoki kanal havolasini joylang.';
+    return 'Tovarni ko‘rmasdan yoki egalikni olmasdan oldindan pul yubormang.';
+  }
+
+  const SP_BASIS = /** @type {const} */ ({
+    message: { checked: 'Tekshirilgan xabar', badge: 'Xabar matni', how: 'Xabar matni: shoshirish, oldindan to‘lov, pul egalikdan oldin so‘ralishi kabi iboralar, karta raqami, havola va kod so‘rovi qoidalar bo‘yicha tekshirildi.' },
+    link: { checked: 'Tekshirilgan havola', badge: 'Havola', how: 'Havola: manzil tuzilishi va brend mosligi qoidalari hamda CHECK-OUT lokal namuna katalogi. Sayt ochilmaydi, yo‘naltirishga ergashilmaydi.' },
+    ocr: { checked: 'Rasmdan o‘qilgan matn', badge: 'Rasm (OCR)', how: 'Rasm: shu qurilmada OCR bilan o‘qilgan va siz tasdiqlagan matn tekshirildi. Rasm saqlanmaydi.' },
+    scan: { checked: 'Sahifadan o‘qilgan matn', badge: 'Sahifa tasviri (OCR)', how: 'Sahifa: ko‘rinib turgan qism tasviri shu qurilmada OCR bilan o‘qildi; siz tasdiqlagan matn tekshirildi. Tasvir saqlanmaydi.' },
+  });
+
+  function refreshGrant() {
+    if (!body.querySelector('#scan-state') || !opt.scanner?.state) return;
+    void opt.scanner.state().then((s) => {
+      const el = /** @type {HTMLElement|null} */ (body.querySelector('#scan-state'));
+      if (!el) return;
+      el.textContent = s?.ok ? `Ko‘rinib turgan qism · ${s.domain}`
+        : s?.code === 'not_scannable' ? 'Bu sahifada ishlamaydi (ichki sahifa)'
+          : 'Avval sahifada CHECK-OUT belgisini bosing';
+      el.closest('button')?.setAttribute('data-ready', String(!!s?.ok));
+    }, () => {});
+  }
+
+  function viewEntrySp() {
+    const ta = /** @type {HTMLTextAreaElement} */ (h('textarea', { id: 'msg', rows: '4', maxlength: String(MAX_LENGTH + 1000), placeholder: 'Sotuvchi xabarini yoki havolani shu yerga joylang', 'aria-describedby': 'msg-hint' }));
+    ta.value = st.text;
+    const btn = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-primary sp-run', type: 'submit' }, 'Tekshirish'));
+    const hint = h('p', { id: 'msg-hint', class: 'hint' });
+    const clear = /** @type {HTMLButtonElement} */ (h('button', { class: 'sp-clear', type: 'button', 'aria-label': 'Maydonni tozalash', onclick: () => {
+      ta.value = ''; st.kind = null; ta.dispatchEvent(new Event('input')); ta.focus(); announce('Maydon tozalandi.');
+    } }, icon('close')));
+    const kindNote = h('span', { class: 'sp-kind-note', id: 'kind-note' });
+    const radios = /** @type {const} */ (['message', 'link']).map((k) => {
+      const r = /** @type {HTMLInputElement} */ (h('input', { type: 'radio', name: 'sp-kind', value: k, class: 'sp-seg-input', 'aria-describedby': 'kind-note' }));
+      r.addEventListener('change', () => { st.kind = k; sync(); });
+      return h('label', { class: 'sp-seg' }, r, h('span', null, k === 'message' ? 'Xabar' : 'Havola'));
+    });
+    const kindBox = h('fieldset', { class: 'sp-kind' }, h('legend', null, 'Turi'), h('div', { class: 'sp-segs' }, ...radios), kindNote);
+    const chosen = () => {
+      const det = spDetect(ta.value);
+      return st.kind || (det === 'message' || det === 'link' ? det : null);
+    };
+    const sync = () => {
+      const t = ta.value;
+      const empty = t.trim().length === 0;
+      const tooLong = t.length > MAX_LENGTH;
+      const det = spDetect(t);
+      const kind = chosen();
+      for (const l of radios) { const r = /** @type {HTMLInputElement} */ (l.querySelector('input')); r.checked = r.value === kind; }
+      kindBox.hidden = empty;
+      kindNote.textContent = empty ? '' : st.kind ? 'Siz tanladingiz' : det === 'unsure' ? 'Turini tanlang: xabarmi yoki havola?' : 'Avtomatik aniqlandi';
+      kindBox.classList.toggle('need', !empty && !kind);
+      clear.hidden = empty;
+      btn.disabled = empty || tooLong || !kind;
+      hint.textContent = empty ? 'Xabar matnini yoki bitta havolani joylang.' : tooLong ? `Matn ${t.length} belgi. Chegara ${MAX_LENGTH} — keraklisini qoldiring.` : !kind ? 'Tekshirishdan oldin turini tanlang.' : `${t.length} / ${MAX_LENGTH} belgi · matn qurilmadan chiqmaydi`;
+    };
+    ta.addEventListener('input', () => {
+      st.text = ta.value;
+      st.inputVersion++; // new text → old verdict is gone (M01.03)
+      st.result = null; st.source = null;
+      if (!ta.value.trim()) st.kind = null;
+      sync();
+    });
+    sync();
+    const scanBtn = h('button', { class: 'btn sp-alt', id: 'scan-page', type: 'button', 'aria-describedby': 'scan-state', onclick: async () => {
+      const p = await opt.scanner?.prepare();
+      if (!p?.ok) { st.message = p?.reason || 'Sahifani tekshirish uchun ruxsat yo‘q.'; setView('scan', '.msg'); announce(st.message); return; }
+      st.scanDomain = p.domain || ''; st.message = ''; setView('scan', 'h2');
+    } }, icon('scan'), h('span', { class: 'sp-alt-text' }, h('strong', null, 'Sahifani tekshirish'), h('small', { id: 'scan-state' }, 'Joriy oynada ko‘rinib turgan qism')));
+    const imgBtn = h('button', { class: 'btn sp-alt', type: 'button', 'aria-describedby': 'img-state', onclick: () => fileInput.click() },
+      icon('image'), h('span', { class: 'sp-alt-text' }, h('strong', null, 'Skrinshot tanlash'), h('small', { id: 'img-state' }, 'PNG, JPEG, WebP · qurilmada o‘qiladi')));
+    queueMicrotask(refreshGrant);
+    return h('section', { class: 'view sp-entry', 'aria-labelledby': 'entry-h' },
+      h('h2', { id: 'entry-h', class: 'sr-only' }, 'Xabar yoki havolani tekshirish'),
+      h('form', { class: 'stack sp-form', onsubmit: (e) => { e.preventDefault(); const k = chosen(); if (!btn.disabled && k) void runAnalysis(ta.value, k, btn); } },
+        h('label', { for: 'msg', class: 'sp-label' }, 'Xabar yoki havola'),
+        h('div', { class: 'sp-field' }, ta, clear),
+        kindBox, btn, hint),
+      h('div', { class: 'sp-alts', role: 'group', 'aria-label': 'Boshqa usullar' }, scanBtn, imgBtn),
+      h('p', { class: 'fineprint sp-fine' }, icon('shield'), 'Tahlil shu qurilmada bajariladi. Matn va rasm hech qayerga yuborilmaydi. Sinov versiyasi.'),
+    );
+  }
+
+  /** Text shown on screen: card digits masked (masking keeps offsets valid). */
+  const spShown = () => maskCards(st.text, st.result?.cards || []);
+
+  /** The one piece of evidence that matters most. */
+  function spKeyEvidence() {
+    const r = /** @type {NonNullable<typeof st.result>} */ (st.result);
+    const shown = spShown();
+    const e = r.evidence.find((x) => x.ruleId === 'PAY_BEFORE_CONTROL') || r.evidence[0];
+    if (e) return { quote: shown.slice(e.start, e.end), why: WHY[/** @type {keyof typeof WHY} */ (e.ruleId)] || e.reason };
+    const s = spSignals().find((id) => id in SIGNAL);
+    if (s) {
+      const links = st.quick?.links || [];
+      return { quote: s === 'msg_bad_link' && links[0] ? links[0] : '', why: SIGNAL[/** @type {keyof typeof SIGNAL} */ (s)] };
+    }
+    return null;
+  }
+
+  function spMeter(/** @type {number} */ score, /** @type {string} */ lv) {
+    const num = h('span', { class: 'sp-meter-num' }, '0');
+    const fill = h('i', { class: 'sp-meter-fill' });
+    const el = h('div', { class: `sp-meter lv-${lv}`, role: 'img', 'aria-label': `Xavf indikatori ${score} / 100` },
+      h('span', { class: 'sp-meter-k', 'aria-hidden': 'true' }, 'Xavf indikatori'),
+      h('span', { class: 'sp-meter-bar', 'aria-hidden': 'true' }, fill),
+      h('span', { class: 'sp-meter-v', 'aria-hidden': 'true' }, num, h('small', null, '/100')));
+    // Number and bar move from one value, so they can never disagree.
+    const set = (/** @type {number} */ v) => { num.textContent = String(Math.round(v)); fill.style.transform = `scaleX(${v / 100})`; };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !score) set(score);
+    else {
+      set(0);
+      const t0 = performance.now();
+      const step = (/** @type {number} */ now) => { const k = Math.min(1, (now - t0) / 500); set(score * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    return el;
+  }
+
+  function viewResultSp() {
+    const r = st.result;
+    if (!r || st.resultVersion !== st.inputVersion) return viewEntrySp();
+    const basis = SP_BASIS[st.basis];
+    const shown = spShown();
+    const snippet = shown.replace(/\s+/g, ' ').trim();
+    const checked = h('div', { class: 'sp-checked' },
+      h('span', { class: 'sp-checked-text' }, h('small', null, basis.checked), h('span', { class: 'sp-snippet' }, snippet.length > 90 ? snippet.slice(0, 89) + '…' : snippet)),
+      h('button', { class: 'btn sp-edit', type: 'button', onclick: () => { st.kind = st.basis === 'link' ? 'link' : st.basis === 'message' ? 'message' : null; setView('entry', 'textarea'); } }, 'Tahrirlash'));
+    const again = h('button', { class: 'btn btn-secondary sp-again', type: 'button', onclick: () => {
+      st.text = ''; st.kind = null; st.result = null; st.source = null; st.quick = null; st.inputVersion++; goEntry(); announce('Yangi tekshiruv. Maydon bo‘sh.');
+    } }, 'Yangi tekshiruv');
+    if (r.status === 'error' || r.status === 'invalid_input') {
+      return h('section', { class: 'view sp-result', 'aria-labelledby': 'res-h' }, checked,
+        h('div', { class: 'sp-verdict lv-unknown', tabindex: '-1', role: 'group', 'aria-labelledby': 'res-h' },
+          h('p', { class: 'sp-level' }, icon('error'), STATUS[r.status].label),
+          h('h2', { id: 'res-h' }, r.error?.message || 'Tekshiruv yakunlanmadi.'),
+          h('p', { class: 'sp-step' }, 'Matnni tuzating yoki qisqartirib qayta tekshiring.')),
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: () => setView('entry', 'textarea') }, 'Matnni tuzatish'), again);
+    }
+    const lv = spLevel();
+    const copy = SP_COPY[lv];
+    const q = st.quick;
+    const verdict = h('div', { class: `sp-verdict lv-${lv}`, tabindex: '-1', role: 'group', 'aria-labelledby': 'res-h', 'data-level': lv,
+      'data-quick-level': q?.level, 'data-quick-contract': q?.contract },
+    h('p', { class: 'sp-level' }, icon(copy.icon), copy.label),
+    h('h2', { id: 'res-h' }, spHeadline(lv)),
+    h('p', { class: 'sp-step' }, spStep(lv)),
+    q && lv !== 'unknown' ? spMeter(q.score || 0, lv) : null);
+
+    const key = spKeyEvidence();
+    const keyBox = key ? h('section', { class: 'sp-key', 'aria-labelledby': 'key-h' },
+      h('h3', { id: 'key-h' }, 'Eng muhim dalil', h('span', { class: 'sp-badge' }, basis.badge)),
+      key.quote ? h('p', { class: 'sp-quote' }, h('mark', null, key.quote)) : null,
+      h('p', { class: 'sp-why' }, key.why))
+      : h('section', { class: 'sp-key sp-key-none', 'aria-labelledby': 'key-h' },
+        h('h3', { id: 'key-h' }, 'Dalil topilmadi', h('span', { class: 'sp-badge' }, basis.badge)),
+        h('p', { class: 'sp-why' }, lv === 'unknown'
+          ? 'Matn juda qisqa yoki unda pul, to‘lov, havola yoki karta haqida gap yo‘q.'
+          : 'Shoshirish, oldindan to‘lov, pul egalikdan oldin, shubhali havola, karta va kod so‘rovi tekshirildi — topilmadi. Bu kafolat emas.'));
+
+    const a = r.nextAction;
+    const extra = a === 'enter_link' || (a === 'check_link' && st.basis !== 'link')
+      ? h('button', { class: 'btn btn-primary', type: 'button', onclick: () => setView('link', '#link-input') }, icon('link'), a === 'enter_link' ? 'Kanal havolasini tekshirish' : NEXT.check_link)
+      : (a === 'ask_seller' || a === 'clarify') && r.reply ? h('button', { class: 'btn btn-primary', type: 'button', onclick: () => setView('reply', '#reply-text') }, icon('copy'), 'Sotuvchiga javob qoralamasi')
+        : null;
+
+    // Evidence (folded): highlighted original, every rule hit, QuickScan signals, cards, link source.
+    const ev = [];
+    ev.push(h('p', { class: 'sp-sub' }, 'Tekshirilgan matn, topilgan qismlar belgilangan:'));
+    ev.push(h('div', { class: 'original', 'aria-label': 'Asl matn, topilgan qismlar belgilangan' }, ...highlight(shown, r.evidence)));
+    if (r.evidence.length) {
+      ev.push(h('ul', { class: 'sp-ev' }, ...r.evidence.map((e) => h('li', null,
+        h('q', null, shown.slice(e.start, e.end)), h('span', null, e.reason),
+        WHY[/** @type {keyof typeof WHY} */ (e.ruleId)] ? h('small', null, WHY[/** @type {keyof typeof WHY} */ (e.ruleId)]) : null))));
+    }
+    const sigs = spSignals().filter((id) => id in SIGNAL);
+    if (sigs.length) ev.push(h('p', { class: 'sp-sub' }, 'Umumiy tekshiruv belgilari:'), h('ul', { class: 'sp-sigs quick-signals' }, ...sigs.map((id) => h('li', { 'data-signal': id }, SIGNAL[/** @type {keyof typeof SIGNAL} */ (id)]))));
+    if (!r.evidence.length && !sigs.length) ev.push(h('p', { class: 'hint' }, 'Bu matnda xavf belgisi topilmadi.'));
+    if ((r.cards || []).length) ev.push(cardBlock(r.cards));
+    const srcBox = h('div', { class: 'sp-source' }, st.source ? sourceBlock() : null);
+    ev.push(srcBox);
+    if (st.basis === 'link' && !r.candidates.length) ev.push(h('p', { class: 'msg' }, 'Matnda havola yoki @nom topilmadi. Masalan: t.me/kanal_nomi yoki shop.example'));
+    const count = r.evidence.length + sigs.length;
+
+    const details = [
+      h('dl', { class: 'facts' },
+        h('dt', null, 'Asos'), h('dd', null, basis.how),
+        h('dt', null, 'Usul'), h('dd', null, `Qoidaga asoslangan lokal tahlil (${r.version})${q ? ` va umumiy tekshiruv (${q.contract})` : ''}. AI ishlatilmagan.`),
+        q ? [h('dt', null, 'Xavf indikatori'), h('dd', null, `${q.score || 0} / 100 — topilgan belgilar soni va kuchi. Bu firibgarlik ehtimoli emas.`)] : null,
+        h('dt', null, 'Saqlash'), h('dd', null, 'Matn saqlanmaydi. Tarix yoqilgan bo‘lsa, faqat vaqt va natija turi.')),
+      h('div', { class: 'sp-row' },
+        h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => setView('explain') }, 'Tahlil qanday ishladi'),
+        r.reply && !extra ? h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => setView('reply', '#reply-text') }, 'Javob qoralamasi') : null,
+        h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openOsint() }, 'OSINT tekshiruvi')),
+    ];
+    const fold = (/** @type {string} */ title, /** @type {any[]} */ kids, /** @type {string|null} */ badge = null) => h('details', { class: 'sp-fold' },
+      h('summary', null, h('span', null, title), badge ? h('span', { class: 'sp-count' }, badge) : null), h('div', { class: 'sp-fold-body' }, ...kids));
+    const view = h('section', { class: 'view sp-result', 'aria-labelledby': 'res-h' },
+      checked, verdict, keyBox,
+      h('div', { class: 'sp-actions' }, extra, again),
+      fold('Dalillar', ev, count ? String(count) : null),
+      fold('Tafsilotlar', details),
+    );
+    spSourceEl = srcBox;
+    return view;
+  }
+
+  function viewScanSp() {
+    if (st.message) {
+      return h('section', { class: 'view', 'aria-labelledby': 'scan-h' },
+        h('h2', { id: 'scan-h' }, 'Sahifani tekshirib bo‘lmadi'),
+        h('p', { class: 'msg', role: 'alert' }, st.message),
+        h('p', null, 'Boshqa yo‘l: xabar matnini maydonga joylang yoki saqlangan skrinshotni tanlang.'),
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: goEntry }, 'Matnni qo‘lda kiritish'),
+        h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { goEntry(); fileInput.click(); } }, icon('image'), 'Skrinshot tanlash'));
+    }
+    return h('section', { class: 'view', 'aria-labelledby': 'scan-h' },
+      h('h2', { id: 'scan-h' }, 'Sahifani tekshirish'),
+      h('dl', { class: 'facts' },
+        h('dt', null, 'Sahifa'), h('dd', { class: 'wrap' }, st.scanDomain),
+        h('dt', null, 'Nima olinadi'), h('dd', null, 'Joriy oynada hozir ko‘rinib turgan qismning bitta tasviri. Butun sahifa, yashirin qismlar va bufer olinmaydi.'),
+        h('dt', null, 'Keyin'), h('dd', null, 'Tasvir shu qurilmada o‘qiladi (OCR), matnni siz tasdiqlaysiz. Hech narsa yuborilmaydi va saqlanmaydi.')),
+      h('p', { class: 'hint' }, 'Tab, oyna yoki sahifa o‘zgarsa so‘rov bekor qilinadi.'),
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: async (e) => {
+        const b = /** @type {HTMLElement} */ (e.currentTarget);
+        b.setAttribute('aria-busy', 'true');
+        const r = await opt.scanner?.capture();
+        b.removeAttribute('aria-busy');
+        if (!r?.ok || !r.dataUrl) { st.message = r?.reason || 'Tekshiruv bekor qilindi.'; setView('scan', '.msg'); announce(st.message); return; }
+        const blob = await (await fetch(r.dataUrl)).blob();
+        await takeImage(blob, 'scan');
+      } }, 'Ruxsat beraman, tasvirni olish'),
+      h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { opt.scanner?.cancel(); goEntry(); announce('Bekor qilindi. Sahifadan hech narsa olinmadi.'); } }, 'Bekor qilish'),
+    );
+  }
+
+  function openMore(/** @type {HTMLElement} */ opener) {
+    const item = (/** @type {string} */ ic, /** @type {string} */ label, /** @type {string|null} */ sub, /** @type {()=>void} */ fn) => h('li', null,
+      h('button', { class: 'btn sp-more-item', type: 'button', onclick: () => { d.close(); fn(); } }, icon(ic), h('span', null, h('strong', null, label), sub ? h('small', null, sub) : null)));
+    const edgeMsg = h('p', { class: 'hint', role: 'status' });
+    const accent = opt.accent ? h('fieldset', { class: 'sp-kind sp-accent' }, h('legend', null, 'Rang aksenti'),
+      h('div', { class: 'sp-segs' }, .../** @type {const} */ ([['blue', 'Deep Blue'], ['red', 'Premium Red']]).map(([v, l]) => {
+        const r = /** @type {HTMLInputElement} */ (h('input', { type: 'radio', name: 'sp-accent', value: v, class: 'sp-seg-input' }));
+        r.checked = opt.accent?.get() === v;
+        r.addEventListener('change', () => opt.accent?.set(v));
+        return h('label', { class: 'sp-seg' }, r, h('span', null, l));
+      })),
+      h('small', { class: 'hint' }, 'Faqat fon va fokus rangi. Tugma va xavf ranglari o‘zgarmaydi.')) : null;
+    const d = openDialog('Ko‘proq', h('div', { class: 'sp-more-body' },
+      h('ul', { class: 'sp-more' },
+        opt.openSite ? item('open', 'Saytni ochish', 'Yangi tabda jonli CHECK-OUT sayti', opt.openSite) : null,
+        opt.openDeal ? item('shield', 'Sinov bitimi', 'Saytda, yangi tabda · sandbox, hisobga kirish kerak, haqiqiy pul yo‘q', opt.openDeal) : null,
+        item('copy', 'Misollar', 'Sun’iy xabarlar bilan sinab ko‘rish', () => showExamples(opener, null)),
+        item('clock', 'Tekshiruv tarixi', 'Faqat vaqt va natija turi', () => setView('history')),
+        item('link', 'E’lonni OSINT orqali tekshirish', null, () => openOsint()),
+        item('info', 'Karta namunasi', 'Ikki sun’iy namuna', () => setView('cards'))),
+      accent,
+      opt.showEdge ? h('div', { class: 'sp-edge' },
+        h('button', { class: 'btn btn-secondary', type: 'button', onclick: async () => {
+          const r = await opt.showEdge?.();
+          edgeMsg.textContent = r?.ok ? 'Tugma joriy sahifaning o‘ng chetiga qo‘shildi. Sahifa yangilansa yo‘qoladi.' : r?.reason || 'Tugma qo‘shilmadi.';
+        } }, 'Sahifa chetida tugma (ixtiyoriy)'), edgeMsg) : null), opener);
+  }
+
+  opt.scanner?.onStateChange?.(() => { if (st.view === 'entry') refreshGrant(); });
+
   opt.scanner?.onInvalidate?.((why) => {
     if (st.view === 'scan') { st.message = why; setView('scan', '.msg'); announce(why); }
   });
@@ -630,6 +1003,22 @@ export function createPanel(root, opt) {
     chooseImage: () => fileInput.click(),
     state: st,
   };
+}
+
+/**
+ * Sidepanel input type. Only a lone address counts as a link; a sentence (3+ words) is a message;
+ * anything in between is left to the user.
+ * @param {string} text
+ * @returns {'message'|'link'|'unsure'|null}
+ */
+export function spDetect(text) {
+  const t = text.trim();
+  if (!t) return null;
+  const words = t.split(/\s+/);
+  const cands = findCandidates(t.slice(0, MAX_LENGTH)).filter((c) => c.kind !== 'rejected');
+  if (words.length === 1 && cands.length === 1) return 'link';
+  if (words.length >= 3) return 'message';
+  return 'unsure';
 }
 
 /**

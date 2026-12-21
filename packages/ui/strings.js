@@ -33,6 +33,10 @@ export const SIGNAL = Object.freeze({
   msg_fake_delivery: "Soxta yetkazib berish sxemasi",
   msg_tg_premium: "Tekin Telegram Premium va’dasi",
   msg_vote_scam: "Ovoz yig‘ish bahonasi",
+  msg_upfront_fee: "Kredit va’dasiga bog‘langan to‘lov talabi",
+  user_impersonation: "Rasmiy xizmatga o‘xshatilgan nom",
+  user_support_word: "Xizmatga o‘xshatilgan nom",
+  user_new_pattern: "Nom oxirida raqamlar bor",
 });
 
 export const WHY = Object.freeze({

@@ -8,7 +8,7 @@ const QUICK = [['card', 'card'], ['link', 'link'], ['screenshot', 'image'], ['me
 /** One history row (shared with History view). @param {any} it */
 export function historyRow(it) {
   return h('li', { class: 'item' },
-    h('span', { class: `dot lv lv-${it.level}`, 'aria-hidden': 'true' }),
+    h('span', { class: 'history-icon', 'aria-hidden': 'true' }, ico(/** @type {any} */ (KIND_ICON)[it.kind] || 'scan')),
     h('div', { class: 'item-main' },
       h('strong', null, t(`kind.${it.kind}`)),
       h('span', { class: 'pii' }, [it.summary, when(it.at)].filter(Boolean).join(' · '))),
@@ -17,11 +17,12 @@ export function historyRow(it) {
 }
 
 export async function renderHome() {
-  const lens = h('button', { class: 'lens', type: 'button', 'aria-label': t('home.scanner'), onclick: () => { haptic(); location.hash = '#/scan'; } },
-    h('span', { class: 'lens-pulse', 'aria-hidden': 'true' }), h('span', { class: 'lens-pulse p2', 'aria-hidden': 'true' }),
-    h('span', { class: 'lens-ring', 'aria-hidden': 'true' }), h('span', { class: 'lens-ring r2', 'aria-hidden': 'true' }),
-    h('span', { class: 'lens-glass', 'aria-hidden': 'true' }),
-    h('span', { class: 'lens-core' }, ico('scan'), h('strong', null, t('home.scanner')), h('small', null, t('home.scanner.hint'))));
+  const lens = h('button', { class: 'lens', type: 'button', 'aria-label': t('home.scanner'), 'aria-describedby': 'scanner-hint', onclick: () => { haptic(); location.hash = '#/scan'; } },
+    h('span', { class: 'lens-orb', 'aria-hidden': 'true' },
+      h('span', { class: 'lens-pulse' }), h('span', { class: 'lens-pulse p2' }),
+      h('span', { class: 'lens-ring' }), h('span', { class: 'lens-ring r2' }),
+      h('span', { class: 'lens-glass' }), h('span', { class: 'lens-core' }, ico('shield'))),
+    h('span', { class: 'lens-action' }, t('home.scanner'), h('span', { class: 'lens-arrow' }, ico('chevron'))));
 
   const quick = h('nav', { class: 'quick', 'aria-label': t('scan.choose') },
     ...QUICK.map(([k, i]) => h('a', { href: `#/scan/${k}` }, h('span', { class: 'q-ico' }, ico(i)), t(`quick.${k}`))));
@@ -31,7 +32,7 @@ export async function renderHome() {
     recent.removeAttribute('aria-busy');
     if (!items.length) recent.replaceChildren(h('li', { class: 'empty' }, ico('history'), h('p', null, t('home.recent.empty'))));
     else recent.replaceChildren(...items.slice(0, 4).map(historyRow));
-  }).catch(() => recent.replaceChildren(h('li', { class: 'banner warn' }, ico('alert'), t('state.serverDown'))));
+  }).catch(() => { recent.removeAttribute('aria-busy'); recent.replaceChildren(h('li', { class: 'banner warn' }, ico('alert'), t('state.serverDown'))); });
 
   const alertsBox = h('ul', { class: 'list' }, h('li', { class: 'skel' }));
   api.alerts().then((list) => {
@@ -42,9 +43,12 @@ export async function renderHome() {
   }).catch(() => alertsBox.replaceChildren(h('li', { class: 'banner warn' }, ico('alert'), navigator.onLine ? t('state.serverDown') : t('state.offline'))));
 
   const tips = h('div', { class: 'tips' }, ...['tip.1', 'tip.2', 'tip.3', 'tip.4'].map((k, i) => h('div', { class: 'tip' }, ico(['shield', 'lock', 'link', 'card'][i]), h('span', null, t(k)))));
+  const question = t('home.question');
+  const lastSpace = question.lastIndexOf(' ');
 
-  return h('section', { class: 'view' },
-    h('div', { class: 'hero' }, h('h1', null, t('home.question')), lens, quick),
+  return h('section', { class: 'view home-view' },
+    api.demoMode() ? h('p', { class: 'banner warn demo-notice' }, ico('info'), t('home.demo.notice')) : null,
+    h('div', { class: 'hero' }, h('h1', null, question.slice(0, lastSpace + 1), h('span', null, question.slice(lastSpace + 1))), lens, h('p', { class: 'scanner-hint small muted', id: 'scanner-hint' }, t('home.scanner.hint')), quick),
     h('div', { class: 'home-grid' },
       h('div', { class: 'stack' },
         h('section', { class: 'section', 'aria-labelledby': 'rec-h' },

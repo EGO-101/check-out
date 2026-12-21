@@ -71,6 +71,7 @@ export function renderReveal(o) {
     // 1. the summary: level, then the one action that matters now
     verdict.replaceChildren(
       h('h2', { id: 'verdict-h' }, ico(/** @type {any} */ (LEVEL_ICON)[result.level] || 'question'), t(`level.${result.level}`)),
+      h('p', { class: 'result-meta small muted' }, ico('history'), `${t(`kind.${o.kind}`)} · ${when(Date.now())}`),
       recs[0] ? h('p', { class: 'verdict-do' }, t(`rec.${recs[0]}`)) : null,
       h('p', { class: 'verdict-why' }, t(`level.${result.level}.d`)));
     verdict.classList.add('lv', `lv-${result.level}`, 'enter');

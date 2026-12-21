@@ -35,6 +35,7 @@ function summaryOf(kind, r) {
     const parts = [...(e?.cards || []).map((/** @type {any} */ c) => c.masked), ...(e?.links || []).map((/** @type {any} */ l) => l.domain), ...(e?.phones || []).map((/** @type {any} */ p) => maskPhoneDisplay(p.display)), ...(e?.usernames || [])].filter(Boolean);
     return parts.slice(0, 4).join(', ');
   }
+  if (kind === 'link') return r.extra?.domain || '';
   if (kind === 'phone') return maskPhoneDisplay(r.subject);
   return String(r.subject || '').slice(0, 80);
 }
@@ -65,7 +66,16 @@ export async function run(kind, input, opt = {}) {
       return local();
     }
   };
-  if (kind === 'link') result = await remote('link', input, () => checkLink(input, { config: ctx.config }));
+  let reputationError = /** @type {any} */ (null);
+  const reputation = /** @type {import('../../../packages/risk/core.js').Reputation} */ (async (items) => {
+    stage('reputation');
+    try { return await rep(items); } catch (e) { reputationError = e; offline = true; stage('offline'); throw e; }
+  });
+  if (kind === 'link') {
+    stage('rules');
+    result = await checkLink(input, { config: ctx.config, reputation });
+    if (reputationError?.status) throw reputationError;
+  }
   else if (kind === 'phone') result = await remote('phone', input, () => checkPhone(input, { config: ctx.config }));
   else if (kind === 'username') result = await remote('username', input, () => checkUsername(input, { config: ctx.config }));
   else if (kind === 'card') {
@@ -76,12 +86,12 @@ export async function run(kind, input, opt = {}) {
   } else if (kind === 'message' || kind === 'screenshot') {
     stage('local');
     // MVP-040: the same QuickScan contract as the extension; the web app adds the reputation lookup.
-    result = await quickScan({ text: String(input ?? ''), source: kind === 'screenshot' ? 'ocr' : 'paste' }, { surface: 'web', config: ctx.config, reputation: async (items) => { stage('reputation'); try { return await rep(items); } catch (e) { offline = true; stage('offline'); throw e; } } });
+    result = await quickScan({ text: String(input ?? ''), source: kind === 'screenshot' ? 'ocr' : 'paste' }, { surface: 'web', config: ctx.config, reputation });
   } else if (kind === 'seller') {
     stage('local');
     const i = input || {};
     const card = i.card ? await prepareCard(i.card) : null;
-    result = await checkSeller({ ...i, card: card && card.ok ? card.card : null }, { ...ctx, reputation: async (items) => { stage('reputation'); try { return await rep(items); } catch (e) { offline = true; stage('offline'); throw e; } } });
+    result = await checkSeller({ ...i, card: card && card.ok ? card.card : null }, { ...ctx, reputation });
   } else throw new Error(`unknown kind ${kind}`);
   stage('done');
   const entry = { kind, level: result.level, score: result.score, summary: summaryOf(kind, result), demo: !!(opt.demo || result.demo), signals: result.signals.map((/** @type {any} */ s) => ({ id: s.id, sev: s.sev })), sessionId: opt.sessionId || null };

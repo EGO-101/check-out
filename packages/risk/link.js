@@ -81,7 +81,8 @@ export function analyseLink(raw) {
   try { url = new URL(scheme ? input : `https://${input}`); } catch { return { ok: false, signals: [sig('link_invalid', 'format')], subject: input.slice(0, 60) }; }
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   if (!host.includes('.') && !/^\[/.test(host)) return { ok: false, signals: [sig('link_invalid', 'format')], subject: input.slice(0, 60) };
-  const subject = `${host}${url.pathname !== '/' ? url.pathname.slice(0, 40) : ''}`;
+  const privateInvite = ['t.me', 'telegram.me', 'www.t.me'].includes(host) && /^\/(\+|joinchat\/)/i.test(url.pathname);
+  const subject = privateInvite ? `${host}/+••••` : `${host}${url.pathname !== '/' ? url.pathname.slice(0, 40) : ''}`;
   if (scheme === 'http') signals.push(sig('link_no_https', 'rules'));
   if (url.username || url.password || /@/.test(input.split(/[/?#]/).slice(0, 3).join('/'))) signals.push(sig('link_credentials', 'rules'));
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[')) {

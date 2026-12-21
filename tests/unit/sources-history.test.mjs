@@ -153,3 +153,36 @@ test('[M02.05][T09] browser-internal pages cannot be scanned', async () => {
   g.onActionClicked(ch.state.tabs[0]);
   assert.equal((await g.prepare()).ok, false);
 });
+
+test('[EXT-1.1] panel status reads nothing: grant state, Web Store refused, edge tab only with grant', async () => {
+  const ch = fakeChrome();
+  const g = createScanGuard(ch);
+  const none = await g.state();
+  assert.equal(none.ok, false);
+  assert.equal(none.code, 'no_grant');
+  assert.equal(g.grantTab(), null);
+  g.onActionClicked(ch.state.tabs[0]);
+  const s = await g.state();
+  assert.deepEqual(s, { ok: true, domain: '127.0.0.1:5178' });
+  assert.equal(g.grantTab(), 1);
+  assert.equal(ch.state.captures, 0, 'state() never captures');
+  g.onTabActivated({ tabId: 2 });
+  assert.equal((await g.state()).ok, false, 'tab switch clears the status');
+  for (const url of ['https://chromewebstore.google.com/detail/x', 'https://chrome.google.com/webstore/x', 'chrome://extensions/', 'file:///C:/a.pdf']) {
+    ch.state.tabs[0].url = url;
+    g.onActionClicked(ch.state.tabs[0]);
+    const r = await g.state();
+    assert.equal(r.code, 'not_scannable', url);
+    assert.equal((await g.prepare()).ok, false, url);
+  }
+  assert.equal(ch.state.captures, 0);
+});
+
+test('[EXT-1.1] internal page without a URL reports "not scannable", not "page changed"', async () => {
+  const ch = fakeChrome();
+  delete ch.state.tabs[0].url; // Chrome gives no URL for chrome:// pages even after the icon click
+  const g = createScanGuard(ch);
+  g.onActionClicked(ch.state.tabs[0]);
+  assert.equal((await g.state()).code, 'not_scannable');
+  assert.equal((await g.prepare()).code, 'not_scannable');
+});

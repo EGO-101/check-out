@@ -22,7 +22,7 @@ test('[MVP-027] contrast: text tokens and accent buttons meet WCAG AA in 3 palet
     const tok = (/** @type {string} */ v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
     const res = [];
     const root = document.documentElement;
-    for (const palette of ['ruby', 'golden', 'cyber']) for (const theme of ['dark', 'light']) {
+    for (const palette of ['ruby', 'emerald', 'cyber']) for (const theme of ['dark', 'light']) {
       root.dataset.palette = palette; root.dataset.theme = theme;
       const bg = rgb(tok('--bg'));
       const accent = rgb(tok('--accent'), bg);

@@ -18,8 +18,8 @@ export const state = {
   csrf: '',
   serverUp: true,
   /** @type {Record<string, any>} */ rules: {},
-  sources: { demo: true, community: true },
-  /** MVP-003: 'production' hides every demo entry point. @type {'demo'|'production'} */ dataMode: 'demo',
+  sources: { demo: false, community: false },
+  /** Assume production privacy until the server explicitly confirms demo mode. @type {'demo'|'production'} */ dataMode: 'production',
   unread: 0,
 };
 const listeners = new Set();
@@ -94,13 +94,18 @@ export async function scanRemote(kind, input) { return (await call('POST', '/api
 export async function reputation(items) { return (await call('POST', '/api/reputation', { items })).results; }
 
 // ---- history (account or device)
-/** @param {{kind?:string, level?:string, q?:string}} [f] */
+/** @param {{kind?:string, level?:string, q?:string, from?:string, to?:string, sort?:string}} [f] */
 export async function history(f = {}) {
   if (state.user) {
     const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
     return (await call('GET', `/api/me/scans${q ? '?' + q : ''}`)).scans;
   }
-  return store.localHistory().filter((h) => (!f.kind || h.kind === f.kind) && (!f.level || h.level === f.level) && (!f.q || h.summary.toLowerCase().includes(f.q.toLowerCase())));
+  const from = f.from ? Date.parse(`${f.from}T00:00:00+05:00`) : -Infinity;
+  const to = f.to ? Date.parse(`${f.to}T00:00:00+05:00`) + 86400_000 : Infinity;
+  return store.localHistory().filter((h) => {
+    const at = Date.parse(h.at);
+    return (!f.kind || h.kind === f.kind) && (!f.level || h.level === f.level) && (!f.q || h.summary.toLowerCase().includes(f.q.toLowerCase())) && at >= from && at < to;
+  }).sort((a, b) => f.sort === 'oldest' ? Date.parse(a.at) - Date.parse(b.at) : f.sort === 'score' ? b.score - a.score || Date.parse(b.at) - Date.parse(a.at) : Date.parse(b.at) - Date.parse(a.at));
 }
 /** @param {any} entry {kind, level, score, summary, demo, signals, sessionId} */
 export async function saveScan(entry) {

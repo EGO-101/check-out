@@ -65,13 +65,24 @@ export class History {
     return this.row(r);
   }
 
-  /** @param {string} userId @param {{kind?:string, level?:string, q?:string}} [f] */
+  /** @param {string} userId @param {{kind?:string, level?:string, q?:string, from?:string, to?:string, sort?:string}} [f] */
   list(userId, f = {}) {
-    const where = ['userId = ?']; const args = [userId];
+    const where = ['userId = ?'];
+    /** @type {(string|number)[]} */
+    const args = [userId];
     if (f.kind && SCAN_KINDS.includes(f.kind)) { where.push('kind = ?'); args.push(f.kind); }
     if (f.level && LEVELS.includes(f.level)) { where.push('level = ?'); args.push(f.level); }
     if (f.q) { where.push('summary LIKE ?'); args.push(`%${String(f.q).slice(0, 60).replace(/[%_]/g, '')}%`); }
-    return this.db.prepare(`SELECT * FROM scans WHERE ${where.join(' AND ')} ORDER BY at DESC LIMIT 300`).all(...args).map((r) => this.row(r));
+    if (f.from && /^\d{4}-\d{2}-\d{2}$/.test(f.from)) {
+      const from = Date.parse(`${f.from}T00:00:00+05:00`);
+      if (Number.isFinite(from)) { where.push('at >= ?'); args.push(from); }
+    }
+    if (f.to && /^\d{4}-\d{2}-\d{2}$/.test(f.to)) {
+      const to = Date.parse(`${f.to}T00:00:00+05:00`);
+      if (Number.isFinite(to)) { where.push('at < ?'); args.push(to + 86400_000); }
+    }
+    const order = f.sort === 'oldest' ? 'at ASC' : f.sort === 'score' ? 'score DESC, at DESC' : 'at DESC';
+    return this.db.prepare(`SELECT * FROM scans WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT 300`).all(...args).map((r) => this.row(r));
   }
 
   /** @param {string} userId @param {string} sid */

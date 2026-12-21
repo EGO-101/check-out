@@ -14,7 +14,7 @@ const read = (/** @type {string} */ k, /** @type {any} */ d) => { try { const v 
 const write = (/** @type {string} */ k, /** @type {any} */ v) => { try { ls?.setItem(k, JSON.stringify(v)); } catch { /* storage full or private mode */ } };
 
 /**
- * @typedef {{palette:'ruby'|'golden'|'cyber', theme:'light'|'dark'|'auto', lang:'uz'|'ru'|'en', saveHistory:boolean,
+ * @typedef {{palette:'ruby'|'emerald'|'cyber', theme:'light'|'dark'|'auto', lang:'uz'|'ru'|'en', saveHistory:boolean,
  *   privacyMode:boolean, notifications:boolean, perfMode:boolean, edgeAssist:boolean, edgeSide:'left'|'right', aiConsent:'ask'|'never'|'auto', simpleMode:boolean}} Prefs
  */
 /** @type {Prefs} */
@@ -26,9 +26,34 @@ function initialLang() {
 }
 
 /** @returns {Prefs} */
-export function prefs() { return { ...DEFAULTS, lang: initialLang(), ...read(PREF_KEY, {}) }; }
+export function prefs() {
+  const p = { ...DEFAULTS, lang: initialLang(), ...read(PREF_KEY, {}) };
+  p.palette = normalizePalette(p.palette);
+  if (!['light', 'dark', 'auto'].includes(p.theme)) p.theme = DEFAULTS.theme;
+  return p;
+}
+/** @param {unknown} value @returns {Prefs['palette']} */
+export function normalizePalette(value) {
+  if (value === 'golden') return 'emerald';
+  return value === 'emerald' || value === 'ruby' ? value : 'cyber';
+}
+/** Device choices take precedence over account defaults on this device. */
+export function localAppearance() {
+  const saved = read(PREF_KEY, {}) || {};
+  /** @type {Partial<Prefs>} */
+  const appearance = {};
+  if (['cyber', 'ruby', 'emerald', 'golden'].includes(saved.palette)) appearance.palette = normalizePalette(saved.palette);
+  if (['light', 'dark', 'auto'].includes(saved.theme)) appearance.theme = saved.theme;
+  return appearance;
+}
 /** @param {Partial<Prefs>} p */
-export function savePrefs(p) { const next = { ...prefs(), ...p }; write(PREF_KEY, next); return next; }
+export function savePrefs(p) {
+  const next = { ...prefs(), ...p };
+  next.palette = normalizePalette(next.palette);
+  if (!['light', 'dark', 'auto'].includes(next.theme)) next.theme = DEFAULTS.theme;
+  write(PREF_KEY, next);
+  return next;
+}
 
 /**
  * @typedef {{id:string, kind:string, level:string, score:number, summary:string, at:string, demo:boolean, sessionId:string|null, signals:{id:string,sev:string}[]}} HistItem

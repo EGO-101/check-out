@@ -1,6 +1,23 @@
 # CHANGELOG — CHECK-OUT MVP 2.0
 
+## 2026-12-21 — Web dizayn va xavf tahlili
+
+- Ko‘k, qizil, yashil mavzular, kunduz/tun rejimi, mobil Liquid Glass navigatsiyasi va desktop sidebar.
+- Tarixda sana oralig‘i, saralash va statistika. Bitim mehmon sahifasi va guruhlangan Ko‘proq menyusi.
+- Noma’lum domen va akkauntlar uchun ehtiyotkor natija, maxfiy kod so‘rovlarini kontekstda aniqlash, kredit komissiyasi va shubhali havola belgilarini yaxshilash.
+- Web havola tekshiruvida to‘liq URL qurilmada qoladi. Reputatsiya API va tarixda domen ishlatiladi. Production rejimida mock AI bloklanadi.
+- 215 unit test va 90 brauzer testi o‘tdi. Real jinoyat registrlari va to‘lov hamkori ulanmagan. Ommaviy Render muhiti DEMO holatida.
+
 ## 2026-12-20 — Sessiya 3 davomi
+
+### EXT-1.1: Chrome kengaytmasi 1.1.0 — ikki qadamli oqim, xulosa birinchi
+- Belgini bir bosish yon panelni ochadi (`action.onClicked` → `sidePanel.open`, popup yo‘q). Bosish faqat `activeTab` ruxsatini yozadi: sahifa, skrinshot va bufer o‘qilmaydi. Panel ochilmasa, shu tab uchun bitta «Panelni ochish» tugmali zaxira popup qo‘yiladi.
+- Panel: logo + «Pul yuborishdan oldin tekshiring», bitta «Xabar yoki havola» maydoni, tur avtomatik («Xabar»/«Havola»), noaniq bo‘lsa foydalanuvchi tanlaydi; «Tekshirish» + «Sahifani tekshirish» (joriy oynada ko‘rinib turgan qism · domen) + «Skrinshot tanlash». Aksent, misollar, tarix, OSINT, karta namunasi, «Saytni ochish», «Sinov bitimi» va ixtiyoriy chet tugma «Ko‘proq» ichida.
+- Natija: «Yuqori xavf» → «Hozircha pul yubormang.» → bitta xavfsiz qadam → eng muhim ibora (manba belgisi: Xabar matni / Havola / Rasm (OCR) / Sahifa tasviri). Xavf indikatori ball va chiziq bilan bitta qiymatdan, «firibgarlik ehtimoli emas». Dalillar va Tafsilotlar yopiladigan bo‘limlarda. Kiritish «Tekshirilgan xabar · Tahrirlash» qatoriga yig‘iladi, «Yangi tekshiruv» tozalaydi va fokusni qaytaradi. «Belgi topilmadi» endi «ishonchli» emas, qisqa matn esa «Ma’lumot yetarli emas».
+- Sahifa tekshiruvi: domen va nima olinishini ko‘rsatadigan tasdiq; bekor qilish hech narsa olmaydi; ichki sahifa sababi tushuntiriladi (xato tuzatildi: URL’siz `chrome://` tab «sahifa o‘zgardi» deb ko‘rsatilardi); Web Store sahifalari ham rad etiladi.
+- Havolalar: `127.0.0.1` demo manzil olib tashlandi; «Saytni ochish» → jonli sayt, «Sinov bitimi» → `/#/pay` (sandbox), yangi tabda. Build relizda `http(s)://localhost|127.0.0.1` topsa to‘xtaydi; mahalliy manzil faqat `CHECKOUT_EXT_SITE` bilan.
+- Ruxsatlar o‘zgarmadi (`activeTab, scripting, sidePanel`). Faqat yon panel uchun `layout: 'sidepanel'` qo‘shildi: veb demo, Android overlay va tekshiruvchi eski ko‘rinishda qoladi.
+- Dalil: `tests/e2e/extension.spec.mjs` (12 test), `tests/unit/sources-history.test.mjs` (+2), `tools/ext-shots.mjs`, `CHECK-OUT-Progress/evidence/EXT-1.1`. Unit 210/210, e2e 88/88, lint 0, typecheck OK. Haqiqiy Chrome’da toolbar bosish qo‘lda tekshirilishi kerak (RESULT.md).
 
 ### UI-3: birinchi ekranda xulosa — «Xulosa → Dalillar → Tafsilotlar»
 - Skaner: «Aqlli kiritish» birinchi; 7 tur «Turni qo‘lda tanlash» ostida (to‘g‘ridan-to‘g‘ri tur havolasi yoki skrinshot biriktirilganda ochiq).

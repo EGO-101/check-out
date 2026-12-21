@@ -16,8 +16,13 @@ const STEP_OF = { OFFERED: 1, AGREED: 3, HOLD_PENDING: 3, HELD: 4, DELIVERY_PEND
 const som = (/** @type {number} */ minor) => `${num(Math.round(minor / 100))} so‘m`;
 const sandbox = () => h('span', { class: 'demo-tag', title: t('pay.sandbox.d') }, 'SANDBOX');
 const back = (/** @type {string} */ href) => h('a', { class: 'icon-btn', href, 'aria-label': t('common.back') }, ico('back'));
-const need = () => h('section', { class: 'view' }, h('div', { class: 'glass card stack' }, h('h1', null, t('pay.title')), h('p', null, t('pay.signin')),
-  h('a', { class: 'btn btn-primary', href: '#/auth/signin' }, t('profile.signin'))));
+const need = () => h('section', { class: 'view' },
+  h('div', { class: 'view-head' }, h('h1', null, t('pay.title')), sandbox()),
+  h('div', { class: 'glass card pay-welcome stack' },
+    h('span', { class: 'pay-symbol' }, ico('shield')), h('h2', null, t('pay.intro.title')), h('p', { class: 'muted' }, t('pay.intro')),
+    h('div', { class: 'grid-2 pay-benefits' }, ...['agree', 'hold', 'confirm', 'deliver'].map((step) => h('div', { class: 'tip' }, ico('check'), t(`pay.step.${step}`)))),
+    h('p', { class: 'banner' }, ico('info'), t('pay.sandbox.d')), h('p', null, t('pay.signin')),
+    h('div', { class: 'row' }, h('a', { class: 'btn btn-primary', href: '#/auth/signin' }, t('profile.signin')), h('a', { class: 'btn', href: '#/auth/signup' }, t('profile.signup')))));
 const errText = (/** @type {any} */ x) => (x?.status === 403 && x?.code === 'pay_sandbox_only' ? t('pay.closed') : t(`pay.err.${x?.code}`) !== `pay.err.${x?.code}` ? t(`pay.err.${x?.code}`) : (x?.message || x?.code || 'error'));
 
 /** #/pay, #/pay/new, #/pay/join/<token>, #/pay/<id> @param {string} arg @param {string} [arg2] */

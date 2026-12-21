@@ -79,7 +79,9 @@ export class Accounts {
 
   /** @param {any} row */
   publicUser(row) {
-    return { login: row.login, name: row.name || '', role: row.role || 'user', mfa: !!row.mfaEnabled, createdAt: new Date(Number(row.createdAt)).toISOString(), settings: JSON.parse(row.settings || '{}') };
+    const settings = JSON.parse(row.settings || '{}');
+    if (settings.palette === 'golden') settings.palette = 'emerald';
+    return { login: row.login, name: row.name || '', role: row.role || 'user', mfa: !!row.mfaEnabled, createdAt: new Date(Number(row.createdAt)).toISOString(), settings };
   }
 
   /** @param {any} body */
@@ -221,7 +223,7 @@ export class Accounts {
     if (['light', 'dark', 'auto'].includes(body?.theme)) out.theme = body.theme;
     if (['paradox', 'blue', 'red'].includes(body?.accent)) out.accent = body.accent;
     if (typeof body?.saveHistory === 'boolean') out.saveHistory = body.saveHistory;
-    if (['ruby', 'golden', 'cyber'].includes(body?.palette)) out.palette = body.palette;
+    if (['ruby', 'emerald', 'cyber', 'golden'].includes(body?.palette)) out.palette = body.palette === 'golden' ? 'emerald' : body.palette;
     if (['uz', 'ru', 'en'].includes(body?.lang)) out.lang = body.lang;
     if (['left', 'right'].includes(body?.edgeSide)) out.edgeSide = body.edgeSide;
     for (const k of ['privacyMode', 'notifications', 'perfMode', 'edgeAssist']) if (typeof body?.[k] === 'boolean') out[k] = body[k];

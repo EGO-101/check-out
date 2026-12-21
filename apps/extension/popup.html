@@ -7,32 +7,14 @@
   <script type="module" src="popup.js"></script>
 </head>
 <body>
+  <!-- Fallback only: shown when this Chrome did not open the side panel from the icon click. -->
   <main class="menu" aria-labelledby="title">
     <header class="head">
       <span class="mark" aria-hidden="true"></span>
       <h1 id="title">CHECK-OUT</h1>
     </header>
-    <ul class="actions">
-      <li>
-        <button type="button" id="scan">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M7 12h10"/></svg>
-          <span>Sahifani skanerlash</span>
-        </button>
-      </li>
-      <li>
-        <button type="button" id="open">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5H5v14h14v-6M14 4h6v6M20 4l-9 9"/></svg>
-          <span>Ilovani ochish</span>
-        </button>
-      </li>
-      <li>
-        <button type="button" id="edge">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM17 8v8"/></svg>
-          <span>Chetda tugma ko‘rsatish</span>
-        </button>
-      </li>
-    </ul>
-    <p class="note" id="note" role="status"></p>
+    <button type="button" id="open">Panelni ochish</button>
+    <p class="note" id="note" role="status">Brauzer panelni avtomatik ochmadi. Tugmani bosing.</p>
   </main>
 </body>
 </html>

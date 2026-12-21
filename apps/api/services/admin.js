@@ -8,9 +8,9 @@ import { AppError } from '../engine.js';
 import { RULES } from '../../../packages/risk/core.js';
 
 /**
- * Integration adapters. None of them connects anywhere unless an operator enables it AND the
- * matching environment variable is set. Official registries stay disabled until a signed
- * agreement and an approved API exist — the code never tries to reach them on its own.
+ * Integration catalogue. Only the local reputation adapters are implemented here.
+ * External providers must remain disabled until their actual adapter is implemented.
+ * AI provider configuration is managed separately by the AI service.
  */
 export const ADAPTERS = Object.freeze([
   { id: 'demo_fixtures', kind: 'local', env: null, note: 'integration_demo' },
@@ -90,8 +90,9 @@ export class Admin {
     return ADAPTERS.map((a) => {
       // MVP-003: the demo source does not exist in production, whatever the stored toggle says.
       const configured = a.id === 'demo_fixtures' && this.mode !== 'demo' ? false : a.env === null ? true : !!this.env[a.env];
-      const enabled = !configured ? false : a.kind === 'local' ? (rows[a.id] ? !!rows[a.id].enabled : true) : !!rows[a.id]?.enabled;
-      return { id: a.id, kind: a.kind, env: a.env, configured, enabled, note: a.note };
+      const available = configured && a.kind === 'local';
+      const enabled = available && (rows[a.id] ? !!rows[a.id].enabled : true);
+      return { id: a.id, kind: a.kind, env: a.env, configured, available, enabled, note: a.note };
     });
   }
   /** @param {string} actorId @param {string} id @param {any} b */
@@ -102,6 +103,7 @@ export class Admin {
     if (want && a.id === 'demo_fixtures' && this.mode !== 'demo') throw new AppError(409, 'demo_disabled', 'demo');
     if (want && a.env && !this.env[a.env]) throw new AppError(409, 'integration_not_configured', a.env);
     if (want && a.kind === 'official') throw new AppError(409, 'integration_requires_agreement', 'official');
+    if (want && a.kind !== 'local') throw new AppError(409, 'integration_not_implemented', 'Adapter hali ishlamaydi.');
     this.db.prepare('INSERT INTO integrations (id, enabled, updatedAt, updatedBy) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled, updatedAt=excluded.updatedAt, updatedBy=excluded.updatedBy').run(id, want ? 1 : 0, this.now(), actorId);
     this.audit(actorId, 'integration.update', id, { enabled: want });
     return this.integrations().find((x) => x.id === id);

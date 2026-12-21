@@ -32,21 +32,22 @@ async function open(page, hash = '#/', prefs = {}) {
 const box = (loc) => loc.boundingBox();
 const MSG = 'Avval 100% oldindan to‘lov qiling, kartaga 8600 1234 5678 9012 ga tashlang. Bugun ulgurmasangiz boshqasiga sotaman.';
 
-test('[UI-2.01] desktop: logo left, sections centre, tools right; active item has background and a line', async ({ page, external }) => {
+test('[UI-2.01] desktop: header and left glass sidebar; active item has background and a line', async ({ page, external }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '#/scan');
   const logo = await box(page.locator('.brand'));
   const nav = await box(page.locator('#nav'));
   const tools = await box(page.locator('.top-tools'));
-  expect(logo.x).toBeLessThan(nav.x);
-  expect(nav.x + nav.width).toBeLessThan(tools.x);
-  expect(Math.abs(nav.x + nav.width / 2 - 720)).toBeLessThan(40);
-  expect(nav.y).toBeLessThan(40); // in the top bar, not a side rail
+  const main = await box(page.locator('main'));
+  expect(logo.x).toBeLessThan(tools.x);
+  expect(nav.x + nav.width).toBeLessThanOrEqual(main.x);
+  expect(nav.y).toBeGreaterThan(logo.y + logo.height);
+  expect(nav.height).toBeGreaterThan(nav.width);
   const active = page.locator('#nav [aria-current="page"]');
   await expect(active).toHaveText('Tekshirish');
   const look = await active.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, line: getComputedStyle(el, '::after').height }));
   expect(look.bg).not.toBe('rgba(0, 0, 0, 0)');
-  expect(look.line).toBe('2px');
+  expect(look.line).toBe('20px');
   for (const n of ['Asosiy', 'Tekshirish', 'Bitim', 'Tarix']) await expect(page.locator('#nav').getByRole('link', { name: n })).toBeVisible();
   await expect(page.locator('.top-tools').getByRole('link', { name: /Bildirishnomalar|Profil/ }).first()).toBeVisible();
 });
@@ -104,7 +105,7 @@ test('[UI-2.04] empty submit, keyboard Clear, error keeps the text, retry works'
   await expect(input).toHaveValue('');
   await expect(input).toBeFocused();
   // server error → its own state, text still there
-  await page.route('**/api/scan', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"code":"boom","message":"boom"}' }));
+  await page.route('**/api/reputation', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"code":"boom","message":"boom"}' }));
   await input.fill('olx.uz.secure-pay.top/login');
   await input.press('Enter');
   await expect(page.locator('.reveal')).toHaveAttribute('data-state', 'error');
@@ -113,7 +114,7 @@ test('[UI-2.04] empty submit, keyboard Clear, error keeps the text, retry works'
   await expect(input).toHaveValue('olx.uz.secure-pay.top/login');
   await expect(input).toBeVisible();
   await page.screenshot({ path: path.join(shots, 'error-state.png') });
-  await page.unroute('**/api/scan');
+  await page.unroute('**/api/reputation');
   await page.getByRole('button', { name: 'Qayta urinish' }).click();
   await expect(page.locator('.reveal')).toHaveAttribute('data-state', 'ready');
   await expect(page.locator('.verdict h2')).toHaveText('Yuqori xavf');
@@ -124,7 +125,7 @@ test('[UI-2.05] slow network: the card folds into one line, the verdict card sho
   let calls = 0;
   let release;
   const gate = new Promise((r) => { release = r; });
-  await page.route('**/api/scan', async (r) => { calls++; await gate; await r.fallback(); });
+  await page.route('**/api/reputation', async (r) => { calls++; await gate; await r.fallback(); });
   const input = page.getByLabel('Havola', { exact: true });
   await input.fill('olx.uz.secure-pay.top/login');
   const btn = page.getByRole('button', { name: 'Tekshirish', exact: true });

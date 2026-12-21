@@ -81,7 +81,8 @@ export async function startServer(opt = {}) {
   const admin = new Admin(db, { mode: dataMode });
   const scans = new ScanService({ reputation, admin });
   // AI provider: explicit option (tests) → env (real provider) → mock only when CHECKOUT_AI_PROVIDER=mock → none (LOCAL mode).
-  const aiProvider = opt.aiProvider !== undefined ? opt.aiProvider : (providerFromEnv() ?? (process.env.CHECKOUT_AI_PROVIDER === 'mock' ? new MockProvider() : null));
+  const configuredAi = opt.aiProvider !== undefined ? opt.aiProvider : (providerFromEnv() ?? (process.env.CHECKOUT_AI_PROVIDER === 'mock' ? new MockProvider() : null));
+  const aiProvider = !isDemo && configuredAi?.id === 'mock' ? null : configuredAi;
   const ai = new AiAnalysis(db, { provider: aiProvider, log });
   // MVP-028: metrics + alerts; optional HTTPS webhook and daily token budget come only from the environment.
   const obs = new Observability(db, { log, ai, webhook: process.env.CHECKOUT_ALERT_WEBHOOK, tokenBudget: Number(process.env.CHECKOUT_AI_DAILY_TOKENS) || 0, ...(opt.observability || {}) });
@@ -391,7 +392,7 @@ export async function startServer(opt = {}) {
     if (p === '/api/me/settings' && method === 'PUT') return sendJson(res, 200, { user: accounts.saveSettings(s.userId, body) });
     if (p === '/api/me' && method === 'DELETE') { await accounts.deleteAccount(s.userId, body); clearUserCookie(res, accounts.secure); return sendJson(res, 200, { ok: true }); }
     let m;
-    if (p === '/api/me/scans' && method === 'GET') return sendJson(res, 200, { scans: history.list(s.userId, { kind: url.searchParams.get('kind') || '', level: url.searchParams.get('level') || '', q: url.searchParams.get('q') || '' }) });
+    if (p === '/api/me/scans' && method === 'GET') return sendJson(res, 200, { scans: history.list(s.userId, { kind: url.searchParams.get('kind') || '', level: url.searchParams.get('level') || '', q: url.searchParams.get('q') || '', from: url.searchParams.get('from') || '', to: url.searchParams.get('to') || '', sort: url.searchParams.get('sort') || '' }) });
     if (p === '/api/me/scans' && method === 'POST') { limit(scanLimiter, req, res); return sendJson(res, 201, { scan: history.add(s.userId, body) }); }
     if (p === '/api/me/scans' && method === 'DELETE') { history.clear(s.userId); return sendJson(res, 200, { scans: [] }); }
     if ((m = p.match(/^\/api\/me\/scans\/(C-[0-9a-f]{16})$/)) && method === 'DELETE') { history.remove(s.userId, m[1]); return sendJson(res, 200, { ok: true }); }

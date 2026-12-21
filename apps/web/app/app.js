@@ -24,12 +24,11 @@ const root = document.documentElement;
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 
 // ---------------- theme & preferences
-const META_COLOR = { ruby: { dark: '#0D080A', light: '#F6EFF0' }, golden: { dark: '#100D08', light: '#F5EEDF' }, cyber: { dark: '#050D19', light: '#EAF2FA' } };
+const META_COLOR = { ruby: { dark: '#0D080A', light: '#F6EFF0' }, emerald: { dark: '#03160F', light: '#E9F6EF' }, cyber: { dark: '#050D19', light: '#EAF2FA' } };
 /** @param {Partial<import('./store.js').Prefs>} [patch] @param {boolean} [sync] */
 export function applyPrefs(patch, sync = false) {
   const p = patch ? store.savePrefs(patch) : store.prefs();
   const mode = p.theme === 'auto' ? (systemDark.matches ? 'dark' : 'light') : p.theme;
-  root.classList.add('theme-switching');
   root.dataset.palette = p.palette;
   root.dataset.theme = mode;
   root.dataset.perf = p.perfMode ? 'on' : 'off';
@@ -70,7 +69,7 @@ function parallax() {
 }
 
 // ---------------- top bar & nav
-/** Main sections (bottom bar on phones, centre of the top bar on desktop). */
+/** Main sections (bottom bar on phones, glass sidebar on desktop). */
 const NAV = [['home', '#/', 'home'], ['scan', '#/scan', 'scan'], ['pay', '#/pay', 'shield'], ['history', '#/history', 'history']];
 /** Secondary sections: nothing is removed, they live under «More». [route, href, icon, label key] */
 const MORE = [
@@ -90,8 +89,7 @@ function renderChrome() {
   const themeBtn = h('button', { class: 'icon-btn top-opt', type: 'button', 'aria-label': t('top.theme'), title: t('top.theme'), onclick: openTheme }, ico('palette'));
   const bell = h('a', { class: 'icon-btn', href: '#/alerts', 'data-top': 'alerts', 'aria-label': t('top.notifications') + (api.state.unread ? ` (${api.state.unread})` : ''), title: t('top.notifications') }, ico('bell'), api.state.unread ? h('span', { class: 'badge-dot' }, String(api.state.unread)) : null);
   const prof = h('a', { class: 'icon-btn', href: '#/profile', 'data-top': 'profile', 'aria-label': t('top.profile'), title: t('top.profile') }, ico('user'));
-  // DOM order = visual order on desktop: logo · sections · tools
-  topbar.replaceChildren(brand, nav, h('div', { class: 'top-tools' }, langBtn, themeBtn, bell, prof));
+  topbar.replaceChildren(brand, h('div', { class: 'top-tools' }, langBtn, themeBtn, bell, prof));
   nav.setAttribute('aria-label', t('nav.main'));
   nav.replaceChildren(
     ...NAV.map(([id, href, icon]) => h('a', { class: 'nav-item', href, 'data-nav': id }, ico(icon), h('span', null, t(`nav.${id}`)))),
@@ -120,12 +118,19 @@ function openMore() {
   const route = currentRoute();
   const items = [...MORE];
   if (api.demoMode()) items.push(['demo', '#/demo', 'play', 'home.demo']);
-  const close = sheet(t('nav.more'), h('div', { class: 'stack' },
-    h('ul', { class: 'more-list' }, ...items.map(([id, href, icon, key]) => h('li', null,
-      h('a', { href, 'aria-current': id === route ? 'page' : null, onclick: () => close() }, ico(icon), h('span', null, t(key)), ico('chevron'))))),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { close(); openLang(); } }, ico('globe'), `${t('top.lang')}: ${getLang().toUpperCase()}`),
-      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { close(); openTheme(); } }, ico('palette'), t('top.theme')))));
+  const groups = [
+    ['more.account', ['alerts', 'profile', 'sessions']],
+    ['more.security', ['sos', 'receipt', 'apk', 'report']],
+    ['more.platform', ['partners', 'about', 'demo']],
+  ];
+  const close = sheet(t('nav.more'), h('div', { class: 'more-groups' },
+    ...groups.map(([title, ids]) => h('section', { class: 'stack' }, h('h3', null, t(/** @type {string} */ (title))),
+      h('ul', { class: 'more-list' }, ...items.filter(([id]) => ids.includes(id)).map(([id, href, icon, key]) => h('li', null,
+        h('a', { href, 'aria-current': id === route ? 'page' : null, onclick: () => close() }, ico(icon), h('span', null, t(key)), ico('chevron'))))))),
+    h('section', { class: 'stack' }, h('h3', null, t('profile.appearance')),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { close(); openLang(); } }, ico('globe'), `${t('top.lang')}: ${getLang().toUpperCase()}`),
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { close(); openTheme(); } }, ico('palette'), t('top.theme'))))));
   /** @type {HTMLElement|null} */ (document.querySelector('.sheet .more-list a'))?.focus();
 }
 
@@ -133,23 +138,28 @@ function openLang() {
   const close = sheet(t('top.lang'), h('div', { class: 'stack' }, ...LANGS.map((l) => h('button', { class: 'btn btn-block', type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { applyPrefs({ lang: l }, true); close(); rerender(); } }, t(`lang.${l}`)))));
 }
 function openTheme() {
-  const body = h('div', { class: 'stack' });
-  const draw = () => body.replaceChildren(...appearanceControls(() => draw()));
-  draw();
-  sheet(t('top.theme'), body);
+  sheet(t('top.theme'), h('div', { class: 'stack' }, ...appearanceControls()));
 }
-/** Shared theme controls (sheet + profile). @param {() => void} after */
-export function appearanceControls(after) {
+/** Shared theme controls (sheet + profile). */
+export function appearanceControls() {
   const p = store.prefs();
+  /** @param {Event} event */
+  const select = (event) => {
+    const button = /** @type {HTMLButtonElement} */ (event.currentTarget);
+    for (const item of button.parentElement?.querySelectorAll('button') || []) item.setAttribute('aria-pressed', String(item === button));
+  };
   const seg = (/** @type {string} */ label, /** @type {string[]} */ opts, /** @type {string} */ cur, /** @type {(v:string)=>void} */ set, /** @type {(v:string)=>string} */ txt) =>
-    h('div', { class: 'field' }, h('span', { class: 'field-label' }, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, ...opts.map((o) => h('button', { type: 'button', 'aria-pressed': String(cur === o), onclick: () => { set(o); after(); } }, txt(o)))));
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, ...opts.map((o) => h('button', { type: 'button', 'aria-pressed': String(cur === o), onclick: (/** @type {Event} */ e) => { set(o); select(e); } }, txt(o)))));
   return [
-    seg(t('theme.palette'), ['ruby', 'golden', 'cyber'], p.palette, (v) => applyPrefs({ palette: /** @type {any} */ (v) }, true), (v) => t(`theme.${v}`)),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, t('theme.palette')),
+      h('div', { class: 'palette-picker', role: 'group', 'aria-label': t('theme.palette') },
+        ...['cyber', 'ruby', 'emerald'].map((v) => h('button', { type: 'button', class: 'palette-choice', 'data-choice': v, 'aria-pressed': String(p.palette === v), onclick: (/** @type {Event} */ e) => { applyPrefs({ palette: store.normalizePalette(v) }, true); select(e); } },
+          h('span', { class: 'palette-preview', 'aria-hidden': 'true' }), h('span', null, t(`theme.${v}`)))))),
     seg(t('theme.mode'), ['light', 'dark', 'auto'], p.theme, (v) => applyPrefs({ theme: /** @type {any} */ (v) }, true), (v) => t(`theme.${v}`)),
     h('label', { class: 'setting' }, h('div', null, h('strong', null, t('perf.mode')), h('span', { class: 'small muted' }, t('perf.mode.d'))),
-      h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: p.perfMode, onchange: (/** @type {any} */ e) => { applyPrefs({ perfMode: e.target.checked }, true); after(); } })),
+      h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: p.perfMode, onchange: (/** @type {any} */ e) => { applyPrefs({ perfMode: e.target.checked }, true); } })),
     h('label', { class: 'setting' }, h('div', null, h('strong', null, t('simple.mode')), h('span', { class: 'small muted' }, t('simple.mode.d'))),
-      h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('simple.mode'), checked: !!p.simpleMode, onchange: (/** @type {any} */ e) => { applyPrefs({ simpleMode: e.target.checked }, true); after(); } })),
+      h('input', { class: 'switch', type: 'checkbox', role: 'switch', 'aria-label': t('simple.mode'), checked: !!p.simpleMode, onchange: (/** @type {any} */ e) => { applyPrefs({ simpleMode: e.target.checked }, true); } })),
   ];
 }
 
@@ -235,6 +245,7 @@ addEventListener('offline', () => toast(t('state.offline')));
 
 // ---------------- boot
 async function boot() {
+  const localAppearance = store.localAppearance();
   applyPrefs();
   keyboardWatch();
   parallax();
@@ -242,7 +253,7 @@ async function boot() {
   lastRoute = location.hash.split('?')[0];
   await api.init();
   const s = api.state.user?.settings;
-  if (s) applyPrefs(Object.fromEntries(Object.entries(s).filter(([k]) => ['palette', 'theme', 'lang', 'saveHistory', 'privacyMode', 'notifications', 'perfMode', 'edgeAssist', 'edgeSide'].includes(k))));
+  if (s) applyPrefs({ ...Object.fromEntries(Object.entries(s).filter(([k]) => ['palette', 'theme', 'lang', 'saveHistory', 'privacyMode', 'notifications', 'perfMode', 'edgeAssist', 'edgeSide'].includes(k))), ...localAppearance });
   await rerender();
   document.getElementById('boot')?.classList.add('gone');
   setTimeout(() => document.getElementById('boot')?.remove(), 600);

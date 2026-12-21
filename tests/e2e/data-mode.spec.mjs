@@ -46,3 +46,20 @@ test('[MVP-003][T38] production server: no demo entry, demo route closed, no DEM
   expect(r.result.signals.filter((s) => s.source === 'demo')).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('Production web link checks keep URL credentials, path, query and fragment on-device', async ({ page }) => {
+  test.skip(!PROD, 'PROD_BASE_URL is set by tools/e2e.mjs');
+  await open(page, PROD, '#/scan/link');
+  const requests = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/api/') && req.method() === 'POST') requests.push(req.postData() || '');
+  });
+  await page.getByLabel('Havola', { exact: true }).fill('https://example.com/private-path?token=private-query#private-fragment');
+  await page.getByRole('button', { name: 'Tekshirish', exact: true }).click();
+  await expect(page.locator('.verdict h2')).toHaveText('Ma’lumot yetarli emas');
+  expect(requests.some((s) => s.includes('example.com'))).toBe(true);
+  expect(requests.join(' ')).not.toContain('private-path');
+  expect(requests.join(' ')).not.toContain('private-query');
+  expect(requests.join(' ')).not.toContain('private-fragment');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('checkout.history.v2') || '')).not.toContain('private-path');
+});

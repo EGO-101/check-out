@@ -205,7 +205,7 @@ export async function renderScan(initialKind = '') {
   drawKinds();
   drawManual();
   drawForm();
-  view.append(h('div', { class: 'view-head' }, h('h1', { id: 'scan-h' }, t('scan.title'))), checked, collapser, resultBox);
+  view.append(h('div', { class: 'view-head' }, h('h1', { id: 'scan-h' }, t('scan.title')), api.demoMode() ? h('span', { class: 'demo-tag', title: t('home.demo.notice'), 'aria-label': t('home.demo.notice') }, 'DEMO') : null), checked, collapser, resultBox);
   return view;
 }
 

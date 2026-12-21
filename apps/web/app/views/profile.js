@@ -87,7 +87,7 @@ export async function renderAppearance() {
       h('div', { class: 'field' }, h('span', { class: 'field-label' }, t('edge.side')), h('div', { class: 'seg', role: 'group', 'aria-label': t('edge.side') }, ...['left', 'right'].map((s) => h('button', { type: 'button', 'aria-pressed': String(q.edgeSide === s), onclick: () => { applyPrefs({ edgeSide: /** @type {any} */ (s) }, true); rerender(); } }, t(`edge.${s}`))))),
     ];
   };
-  const draw = () => box.replaceChildren(...appearanceControls(draw), ...edge());
+  const draw = () => box.replaceChildren(...appearanceControls(), ...edge());
   draw();
   void p;
   return h('section', { class: 'view', 'aria-labelledby': 'ap-h' }, h('div', { class: 'view-head' }, h('a', { class: 'icon-btn', href: '#/profile', 'aria-label': t('common.back') }, ico('back')), h('h1', { id: 'ap-h' }, t('profile.appearance'))), box);

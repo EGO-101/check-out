@@ -230,12 +230,12 @@ const VIEWS = {
     const NOTE = {
       integration_demo: 'Sun’iy demo yozuvlar. Hakaton va sinov uchun.',
       integration_community: 'Moderatsiyadan o‘tgan shikoyatlar soni (tasdiqlanmagan deb ko‘rsatiladi).',
-      integration_web_risk: 'Tijorat litsenziyali URL reputatsiyasi. WEB_RISK_API_KEY serverda bo‘lishi shart; kalit hech qachon brauzerga berilmaydi.',
+      integration_web_risk: 'Tashqi URL reputatsiyasi adapteri hali ulanmagan. API kalitining o‘zi tekshiruvni yoqmaydi.',
       integration_official: 'Bank / CERT-CBU / IIV registri. Faqat rasmiy kelishuv va tasdiqlangan API bilan. Hozir yoqib bo‘lmaydi.',
-      integration_ai: 'Ixtiyoriy AI izohlari. AI_API_KEY serverda va ZDR shartnomasi kerak.',
+      integration_ai: 'AI provider holati va boshqaruvi alohida AI bo‘limida ko‘rsatiladi.',
     };
     return h('div', { class: 'stack' }, table(['Adapter', 'Turi', 'Sozlangan', 'Holat', 'Izoh'], list.map((/** @type {any} */ a) => {
-      const on = /** @type {HTMLInputElement} */ (h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: a.enabled, disabled: a.kind === 'official' || !a.configured, 'aria-label': `${a.id} yoqilgan` }));
+      const on = /** @type {HTMLInputElement} */ (h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: a.enabled, disabled: !a.available, 'aria-label': `${a.id} yoqilgan` }));
       on.addEventListener('change', async () => { try { await api.call('PUT', `/api/admin/integrations/${a.id}`, { enabled: on.checked }); toast('Saqlandi'); } catch (x) { on.checked = !on.checked; toast(/** @type {any} */ (x).message); } });
       return h('tr', null, h('td', null, h('strong', null, a.id)), h('td', null, a.kind), h('td', null, a.configured ? 'ha' : `yo‘q (${a.env})`), h('td', null, on), h('td', { class: 'small' }, /** @type {any} */ (NOTE)[a.note] || ''));
     })));
