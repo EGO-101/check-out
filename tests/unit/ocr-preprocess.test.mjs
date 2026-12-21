@@ -44,6 +44,14 @@ test('[MVP-017] enhance: low contrast is stretched to full range; light-on-dark 
   assert.ok(assess(inv).mean > 180 && !assess(inv).lightText, 'background became light');
 });
 
+test('Enhancement preserves sparse strokes on a bright screenshot', () => {
+  const data = new Uint8ClampedArray(100 * 100 * 4).fill(255);
+  for (let i = 0; i < 10; i++) data.fill(20, i * 4, i * 4 + 3);
+  const result = enhance({ data, width: 100, height: 100 });
+  assert.equal(result.data[0], 0);
+  assert.equal(result.data[400], 255);
+});
+
 test('[MVP-017] rotate: quarter turns keep pixels; four turns return the original', () => {
   const p = page(60, 20);
   const r90 = rotate(p, 90);

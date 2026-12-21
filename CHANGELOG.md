@@ -7,6 +7,7 @@
 - Noma’lum domen va akkauntlar uchun ehtiyotkor natija, maxfiy kod so‘rovlarini kontekstda aniqlash, kredit komissiyasi va shubhali havola belgilarini yaxshilash.
 - Web havola tekshiruvida to‘liq URL qurilmada qoladi. Reputatsiya API va tarixda domen ishlatiladi. Production rejimida mock AI bloklanadi.
 - 215 unit test va 90 brauzer testi o‘tdi. Real jinoyat registrlari va to‘lov hamkori ulanmagan. Ommaviy Render muhiti DEMO holatida.
+- CI’da aniqlangan kichik ekran matn sig‘ishi va OCR tafovutlari tuzatildi. Sifatli tasvir pikseliga ortiqcha ishlov berilmaydi, kam sonli matn piksellari saqlanadi, OCR tasdiqlashda matnni tahrirlash tekshirildi. 216 unit test va to‘rtta maqsadli brauzer sinovi o‘tdi.
 
 ## 2026-12-20 — Sessiya 3 davomi
 

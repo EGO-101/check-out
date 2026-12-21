@@ -163,6 +163,7 @@ main { flex: 1; min-width: 0; width: 100%; max-width: 1180px; margin: 0 auto; pa
 .view-head h1, .view-head h2 { min-width: 0; overflow-wrap: anywhere; flex: 1; }
 .section { display: flex; flex-direction: column; gap: var(--sp-3); }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.section-head h2 { min-width: 0; overflow-wrap: anywhere; }
 .section-head a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-2); margin-right: calc(-1 * var(--sp-2)); border-radius: var(--r-sm); font-size: var(--fs-md); font-weight: 600; color: var(--accent); text-decoration: none; }
 .section-head a:hover { text-decoration: underline; }
 .card { padding: var(--sp-4); }
@@ -654,6 +655,12 @@ mark, .original mark {
 @media (max-width: 599px) { .top-tools .top-opt { display: none; } }
 @media (max-width: 380px) {
   main { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+  .nav { gap: 1px; padding: 5px; }
+  .nav-item { padding-inline: 1px; font-size: 10px; }
+  .nav-item span { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
+  .section-head { flex-wrap: wrap; gap: var(--sp-1); }
+  .section-head h2 { flex: 1 1 180px; }
+  .section-head a { flex: none; }
   .quick { gap: var(--sp-1); } .quick a { font-size: 11px; } .quick .q-ico { width: 44px; height: 44px; }
   .brand-word small { display: none; }
 }

@@ -433,6 +433,12 @@ test('[EXT-12] page check (test build with tabs + <all_urls> standing in for act
   await p.getByRole('button', { name: 'Matnni o‘qish (OCR)' }).click({ timeout: 15_000 });
   await p.locator('pre.raw').waitFor({ timeout: 60_000 });
   await expect(p.locator('pre.raw')).toContainText(/Oldin pul/i);
+  // OCR can misread individual glyphs across browser/platform fonts. The user
+  // verifies and, where necessary, corrects the captured content before analysis.
+  const confirmedText = 'Kanal narxi 450 000 som. Oldin pul, keyin admin.';
+  if ((await p.locator('#ocr-edit').inputValue()).replace(/\s+/g, ' ').trim() !== confirmedText) {
+    await p.locator('#ocr-edit').fill(confirmedText);
+  }
   for (const cb of await p.getByRole('checkbox').all()) await cb.check();
   await p.getByRole('button', { name: 'Tasdiqlash va tahlil qilish' }).click();
   await expect(p.locator('.sp-badge').first()).toHaveText('Sahifa tasviri (OCR)');

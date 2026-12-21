@@ -62,11 +62,17 @@ export function assess(img) {
 export function enhance(img) {
   const g = luminance(img);
   const hist = new Uint32Array(256); for (const v of g) hist[v]++;
-  const lo = pct(hist, g.length, 0.01); const hi = Math.max(lo + 1, pct(hist, g.length, 0.99));
+  let lo = pct(hist, g.length, 0.01); let hi = pct(hist, g.length, 0.99);
+  // Sparse lettering can occupy less than 1% of the image. Retain those pixels
+  // instead of stretching a histogram whose two percentile bounds are identical.
+  if (hi - lo < 24) {
+    lo = hist.findIndex((n) => n > 0);
+    hi = hist.findLastIndex((n) => n > 0);
+  }
   const invert = pct(hist, g.length, 0.5) < 110;
   const out = new Uint8ClampedArray(img.data.length);
   for (let i = 0, j = 0; i < g.length; i++, j += 4) {
-    let v = ((g[i] - lo) * 255) / (hi - lo);
+    let v = hi > lo ? ((g[i] - lo) * 255) / (hi - lo) : g[i];
     if (invert) v = 255 - v;
     out[j] = out[j + 1] = out[j + 2] = v; out[j + 3] = 255;
   }
@@ -93,22 +99,27 @@ export function upscaleFactor(w, h) {
 }
 
 /**
- * Browser helper: rotate → upscale (smooth) → enhance, on a fresh canvas. The source canvas is kept for preview.
+ * Browser helper: rotate, enlarge genuinely small images and enhance dark or low-contrast images.
+ * Preserve original pixels for clear, adequately sized screenshots.
  * @param {HTMLCanvasElement} src @param {{rotation?:0|90|180|270, enhance?:boolean}} [o]
  */
 export function prepareCanvas(src, o = {}) {
   const ctx = /** @type {CanvasRenderingContext2D} */ (src.getContext('2d', { willReadFrequently: true }));
   let img = /** @type {Img} */ (ctx.getImageData(0, 0, src.width, src.height));
   img = rotate(img, o.rotation || 0);
-  const k = upscaleFactor(img.width, img.height);
+  const quality = assess(img);
+  const k = Math.max(img.width, img.height) < QUALITY.smallSide ? upscaleFactor(img.width, img.height) : 1;
   const tmp = document.createElement('canvas'); tmp.width = img.width; tmp.height = img.height;
   const tctx = /** @type {CanvasRenderingContext2D} */ (tmp.getContext('2d'));
   tctx.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
-  const out = document.createElement('canvas'); out.width = img.width * k; out.height = img.height * k;
+  const out = k === 1 ? tmp : document.createElement('canvas');
+  if (k !== 1) { out.width = img.width * k; out.height = img.height * k; }
   const octx = /** @type {CanvasRenderingContext2D} */ (out.getContext('2d', { willReadFrequently: true }));
-  octx.imageSmoothingEnabled = true; octx.imageSmoothingQuality = 'high';
-  octx.drawImage(tmp, 0, 0, out.width, out.height);
-  if (o.enhance !== false) {
+  if (k !== 1) {
+    octx.imageSmoothingEnabled = true; octx.imageSmoothingQuality = 'high';
+    octx.drawImage(tmp, 0, 0, out.width, out.height);
+  }
+  if (o.enhance !== false && (quality.lightText || quality.contrast < 120)) {
     const e = enhance(/** @type {Img} */ (octx.getImageData(0, 0, out.width, out.height)));
     octx.putImageData(new ImageData(new Uint8ClampedArray(e.data), e.width, e.height), 0, 0);
   }

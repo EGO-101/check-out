@@ -223,7 +223,8 @@ export function createPanel(root, opt) {
     const c = document.createElement('canvas');
     const { x, y, w, h: hh } = st.image.sel;
     // Keep tall screenshots within mobile canvas memory limits.
-    const scale = Math.min(3, Math.max(1, 1400 / w), 4096 / Math.max(w, hh), Math.sqrt(4_000_000 / (w * hh)));
+    const desiredScale = w < 500 ? Math.max(1, 1400 / w) : 1;
+    const scale = Math.min(3, desiredScale, 4096 / Math.max(w, hh), Math.sqrt(4_000_000 / (w * hh)));
     c.width = Math.max(1, Math.floor(w * scale)); c.height = Math.max(1, Math.floor(hh * scale));
     const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
     g.imageSmoothingQuality = 'high';
